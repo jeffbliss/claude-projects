@@ -77,17 +77,17 @@ function start(){mode='play';paused=false;time=score=penned=streak=streakT=topSt
   dog.x=dog.tx;dog.y=dog.ty;say('Push sheep to their color');beep(392,.1);beep(523,.2,'triangle',.16,523,.1);}
 const mk=(k,x,y)=>({k,x,y,vx:0,vy:0,a:rnd(0,TAU),t:rnd(0,2),ph:rnd(0,9),fear:0,in:0,held:null,face:1});
 function edge(){const s=Math.random()*4|0;return s===0?[-8,rnd(T+20,B-20)]:s===1?[W+8,rnd(T+20,B-20)]:s===2?[rnd(L+20,R-20),HUD-4]:[rnd(L+20,R-20),H+8];}
-function flock(){const[x,y]=edge(),n=Math.min(goal()-sheep.length,2+Math.random()*3|0),k=Math.random()*kinds()|0;for(let i=0;i<n;i++){const s=mk(Math.random()<.7?k:Math.random()*kinds()|0,x+rnd(-9,9),y+rnd(-9,9));s.in=2.2;sheep.push(s);}}
+function flock(){const[x,y]=edge(),n=Math.min(goal()-sheep.length,2+Math.random()*3|0),k=Math.random()*kinds()|0;for(let i=0;i<n;i++){const s=mk(Math.random()<.7?k:Math.random()*kinds()|0,x+rnd(-9,9),y+rnd(-9,9));s.in=2.2;sheep.push(s);if(i===0&&level>3&&Math.random()<.35&&!sheep.some(o=>o.ram)){s.ram=true;if(!ramSeen){ramSeen=true;say('Rams only move for a bark',3);}}}}
 function say(s,t=2.4){toast=s;toastT=t;}
 function pop(s,x,y,c=INK,k=2){s=String(s);const w=s.length*2*k;pops.push({s,x:clamp(x,w+3,W-w-3),y:clamp(y,HUD+16,H-24),c,k,t:1});}
 function burst(x,y,c,n=8){for(let i=0;i<n;i++){const a=rnd(0,TAU),v=rnd(20,85);bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-20,c,t:rnd(.25,.6)});}}
 function doBark(){if(mode!=='play'||paused||bark>0)return;bark=3;waves.push({x:dog.x,y:dog.y,t:0});beep(420,.09,'square',.09,210);beep(380,.12,'square',.09,170,.12);
-  for(const s of sheep){const d=hyp(s.x-dog.x,s.y-dog.y)||1;if(d<95&&!s.held){const v=190*(1-d/130);s.vx+=(s.x-dog.x)/d*v;s.vy+=(s.y-dog.y)/d*v;s.fear=1;}}
+  for(const s of sheep){const d=hyp(s.x-dog.x,s.y-dog.y)||1;if(d<95&&!s.held){const v=(s.ram?330:190)*(1-d/130);s.vx+=(s.x-dog.x)/d*v;s.vy+=(s.y-dog.y)/d*v;s.fear=1;}}
   for(const w of wolves)if(hyp(w.x-dog.x,w.y-dog.y)<95)scare(w);}
 function scare(w){if(w.flee||w.wait>0)return;const saved=w.prey;if(saved){saved.held=null;w.prey=null;}w.flee=true;const p=saved?75:25;score+=p;pop((saved?'Rescue +':'+')+p,w.x,w.y-8,RUST);burst(w.x,w.y,WOLF,10);beep(700,.25,'triangle',.14,200);}
 function lose(w){lives--;streak=0;shake=.4;sheep=sheep.filter(s=>s!==w.prey);w.dead=true;pop('Sheep lost',w.x,w.y,RUST);beep(220,.4,'sawtooth',.1,70);
   if(lives<=0){mode='over';overT=0;newBest=score>best;if(newBest){best=score;save();}[330,262,196].forEach((f,i)=>beep(f,.25,'triangle',.16,f,.3+i*.2));}}
-function pen(s,q){s.dead=true;penned++;streak++;streakT=3;topStreak=Math.max(topStreak,streak);const p=10*Math.min(streak,25);score+=p;pops=pops.filter(o=>!o.pen);pop('+'+p,clamp(s.x,L+34,R-34),clamp(s.y,T+26,B-20),INK,streak>9?3:2);pops[pops.length-1].pen=true;burst(s.x,s.y,KIND[s.k].c,9);beep(NOTE(Math.min(streak,16)),.14,'triangle',.15);
+function pen(s,q){s.dead=true;penned++;streak++;streakT=3;topStreak=Math.max(topStreak,streak);const p=10*Math.min(streak,25)+(s.ram?200:0);score+=p;pops=pops.filter(o=>!o.pen);pop('+'+p,clamp(s.x,L+34,R-34),clamp(s.y,T+26,B-20),INK,streak>9?3:2);pops[pops.length-1].pen=true;burst(s.x,s.y,KIND[s.k].c,9);beep(NOTE(Math.min(streak,16)),.14,'triangle',.15);
   if(streak%10===0){if(lives<3){lives++;pop('+1 life',dog.x,dog.y-18,RUST);}else{score+=250;pop('Good dog! +250',dog.x,dog.y-18,RUST);}beep(784,.2,'triangle',.15,1046,.1);}
   if(penned>=level*14){level++;setGates();say(level===3?'Gold sheep. Gates moved!':level===6?'Blue sheep. Gates moved!':SEASONS[(level-1)%4][0]+'. Gates moved!');[523,659,784].forEach((f,i)=>beep(f,.14,'triangle',.13,f,.2+i*.1));}}
 
@@ -96,7 +96,7 @@ function update(dt){
   let dx=dog.tx-dog.x,dy=dog.ty-dog.y,d=hyp(dx,dy),v=Math.min(210,d*9);dog.vx=d>1?dx/d*v:0;dog.vy=d>1?dy/d*v:0;dog.x=clamp(dog.x+dog.vx*dt,5,W-5);dog.y=clamp(dog.y+dog.vy*dt,HUD+6,H-5);if(Math.abs(dog.vx)>8)dog.face=Math.sign(dog.vx);dog.run+=v*dt;
   for(const s of sheep){if(s.held||s.dead)continue;
     let ax=0,ay=0,flee=0;const sx=s.x-dog.x,sy=s.y-dog.y,sd=hyp(sx,sy)||1;
-    if(sd<56){flee=1-sd/56;ax+=sx/sd*flee*620;ay+=sy/sd*flee*620;s.fear=1;}
+    if(sd<56&&!s.ram){flee=1-sd/56;ax+=sx/sd*flee*620;ay+=sy/sd*flee*620;s.fear=1;}
     for(const w of wolves)if(!w.flee&&w.wait<=0){const wx=s.x-w.x,wy=s.y-w.y,wd=hyp(wx,wy)||1;if(wd<30){ax+=wx/wd*(1-wd/30)*190;ay+=wy/wd*(1-wd/30)*190;}}
     let cx=0,cy=0,n=0;for(const o of sheep)if(o!==s&&!o.held){const ox=o.x-s.x,oy=o.y-s.y,od=hyp(ox,oy)||1;if(od<10){ax-=ox/od*(10-od)*34;ay-=oy/od*(10-od)*34;}else if(od<44&&o.k===s.k){cx+=ox;cy+=oy;n++;}}
     if(n){ax+=cx/n*(s.fear>0?3.2:.7);ay+=cy/n*(s.fear>0?3.2:.7);}
@@ -125,8 +125,8 @@ function update(dt){
   }
   wolves=wolves.filter(w=>!w.dead);
 }
-let wolfSeen=false;
-function drawSheep(s){const k=KIND[s.k],x=s.x|0,y=s.y|0,st=(s.ph/4|0)%2;rect(x-4,y+4,9,1,SHADE);rect(x-3,y+2,1,2+st,INK);rect(x+2,y+2,1,3-st,INK);rect(x-5,y-3,10,5,INK);rect(x-4,y-4,8,7,INK);rect(x-4,y-3,8,5,k.c);rect(x-3,y-4,2,1,k.c);rect(x+1,y-4,2,1,k.c);const f=s.face>0?x+3:x-6;rect(f,y-4,3,4,k.f);rect(f+(s.face>0?1:1),y-3,1,1,s.k===0?CREAM:INK);}
+let wolfSeen=false,ramSeen=false;
+function drawSheep(s){const k=KIND[s.k],x=s.x|0,y=s.y|0,st=(s.ph/4|0)%2;rect(x-4,y+4,9,1,SHADE);rect(x-3,y+2,1,2+st,INK);rect(x+2,y+2,1,3-st,INK);rect(x-5,y-3,10,5,INK);rect(x-4,y-4,8,7,INK);rect(x-4,y-3,8,5,k.c);rect(x-3,y-4,2,1,k.c);rect(x+1,y-4,2,1,k.c);const f=s.face>0?x+3:x-6;rect(f,y-4,3,4,k.f);rect(f+1,y-3,1,1,s.k===0?CREAM:INK);if(s.ram){const h=s.face>0?x+2:x-4;rect(h,y-7,3,1,INK);rect(h-1,y-6,5,3,INK);rect(h,y-6,3,2,STONE);rect(h+1,y-5,1,1,INK);}if(s.held&&(time*6|0)%2){rect(x-3,y-19,7,12,RUST);text('!',x+1,y-18,CREAM,2,.5);}}
 function drawBeast(x,y,f,ph,c,m,ear){x|=0;y|=0;const r=(ph/7|0)%2;rect(x-5,y+4,11,1,SHADE);rect(x-4,y+1,1,3+r,c);rect(x-2,y+1,1,4-r,c);rect(x+2,y+1,1,3+r,c);rect(x+4,y+1,1,4-r,c);rect(x-5,y-3,10,5,c);rect(x-1,y-1,3,3,m);rect(f>0?x+3:x-7,y-6,5,5,c);rect(f>0?x+8:x-9,y-4,2,2,m);rect(f>0?x+4:x-7,y-8,1,2,ear);rect(f>0?x+6:x-5,y-8,1,2,ear);rect(f>0?x+5:x-5,y-5,1,1,m);rect(f>0?x-8:x+5,y-5+r,3,2,c);}
 const heart=(x,y,c)=>{rect(x,y+1,7,2,c);rect(x+1,y,2,1,c);rect(x+4,y,2,1,c);rect(x+1,y+3,5,1,c);rect(x+2,y+4,3,1,c);rect(x+3,y+5,1,1,c);};
 function panel(w,h){const x=(W-w)/2|0,y=(H-h)/2+8|0;rect(x-2,y-2,w+4,h+4,INK);rect(x,y,w,h,CREAM);return y;}
