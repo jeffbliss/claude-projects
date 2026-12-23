@@ -22,7 +22,7 @@ export class Search {
   }
 
   setCities(cities) {
-    this.#cities = cities.map(city => ({ city, name: plain(city.name), full: plain(`${city.name} ${city.region} ${city.country}`) }));
+    this.#cities = cities.map(city => ({ city, name: plain(city.name), full: plain(`${city.name} ${city.region} ${city.country}`), short: city.shortRegion && plain(`${city.name} ${city.shortRegion}`) }));
     if (document.activeElement === this.input) this.#update();
   }
 
@@ -31,7 +31,7 @@ export class Search {
     if (!query) return [];
     const ranked = [[], [], []];
     for (const entry of this.#cities) {
-      const rank = entry.name === query ? 0 : entry.full.startsWith(query) ? 1 : entry.full.includes(` ${query}`) && entry.name.includes(query.split(' ')[0]) ? 2 : -1;
+      const rank = entry.name === query || entry.short === query ? 0 : entry.full.startsWith(query) || entry.short.startsWith(query) ? 1 : entry.full.includes(` ${query}`) && entry.name.includes(query.split(' ')[0]) ? 2 : -1;
       if (rank >= 0 && ranked[rank].length < LIMIT) ranked[rank].push(entry.city);
     }
     return ranked.flat().slice(0, LIMIT);
