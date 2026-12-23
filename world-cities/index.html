@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>City atlas</title>
+<meta name="description" content="A map of the world's cities. Click one for quick facts from Wikipedia and a link to its article.">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="style.css">
+<link rel="preload" href="data/countries-50m.json" as="fetch" crossorigin>
+<link rel="preload" href="data/cities.json" as="fetch" crossorigin>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<canvas id="map" tabindex="0" role="application" aria-label="World map of cities. Arrow keys pan, plus and minus zoom. To open a city from the keyboard, use the search box."></canvas>
+
+<header>
+  <h1>City atlas</h1>
+  <div class="search">
+    <label for="search" class="unseen">Find a city</label>
+    <input id="search" type="search" placeholder="Find a city" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+    <ul id="results" role="listbox" aria-label="Matching cities" hidden></ul>
+  </div>
+  <p id="status" role="status">Loading the map…</p>
+</header>
+
+<div class="zoom">
+  <button id="zoom-in" type="button" aria-label="Zoom in"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></button>
+  <button id="zoom-out" type="button" aria-label="Zoom out"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12"/></svg></button>
+  <button id="zoom-world" type="button" aria-label="Show the whole world"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M3 10h14M10 3c5 4 5 10 0 14M10 3c-5 4-5 10 0 14"/></svg></button>
+</div>
+
+<section id="card" role="dialog" aria-labelledby="card-name" tabindex="-1" hidden></section>
+
+<footer>Facts and photos: <a href="https://en.wikipedia.org/">Wikipedia</a>. Cities: <a href="https://www.geonames.org/">GeoNames</a> and <a href="https://www.wikidata.org/">Wikidata</a>. Borders: <a href="https://www.naturalearthdata.com/">Natural Earth</a>.</footer>
+<noscript><p class="noscript">City atlas needs JavaScript to draw the map.</p></noscript>
+</body>
+</html>
