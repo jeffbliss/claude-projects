@@ -55,7 +55,7 @@ const kinds=()=>level<2?2:level<4?3:level<7?4:5,crowd=()=>Math.min(10,5+(level>>
 const say=(s,t=2)=>{toast=s;toastT=t;};
 
 function resize(){const ow=W,oh=H;S=Math.max(2,Math.round(Math.min(innerWidth,innerHeight)/270));W=cv.width=Math.ceil(innerWidth/S);H=cv.height=Math.ceil(innerHeight/S);
-  if(ow){for(const o of loose){o.x*=W/ow;o.y=HUD+(o.y-HUD)*(H-HUD)/(oh-HUD);}lead(clamp(me.x*W/ow,12,W-12),clamp(me.y*H/oh,HUD+14,H-12));geese=[];}else lead(W/2,H/2);
+  if(ow){for(const o of loose){o.x*=W/ow;o.y=HUD+(o.y-HUD)*(H-HUD)/(oh-HUD);}lead(clamp(me.x*W/ow,12,W-12),clamp(me.y*H/oh,HUD+14,H-12));geese=[];}else lead(W/2,H*.7);
   paint();}
 function lead(x,y){me.x=x;me.y=y;me.a=0;trail=[];for(let i=0;i<260;i++)trail.push({x:x-i,y});}
 function paint(){bg.width=W;bg.height=H;g=bx;const p=POND[(level-1)%4];rect(0,0,W,H,p[0]);
