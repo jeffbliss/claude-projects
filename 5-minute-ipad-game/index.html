@@ -52,14 +52,14 @@ function beep(f,d=.12,type='triangle',v=.16,to=f,at=0) { if (!ac||muted) return;
 const NOTE = i => 262*2**([0,2,4,7,9][i%5]/12+Math.floor(i/5));
 
 // ---- state
-let mode='title', paused=false, time=0, score=0, lives=3, hauled=0, level=1, chain=0, chainT=0, spawnT=0, shake=0, overT=0, newBest=false;
+let mode='title', paused=false, time=0, score=0, lives=3, hauled=0, level=1, chain=0, chainT=0, spawnT=0, shake=0, overT=0, newBest=false, herdBest=0;
 let animals=[], foxes=[], rope=[], bits=[], pops=[], flash=null, drawing=null, toast='', toastT=0;
 const kinds = () => level<3?2:level<6?3:4;
 const foxGoal = () => level<2?0:level<5?1:level<9?2:level<14?3:4;
-const patience = () => Math.max(11, 25-level*.9);
+const patience = () => Math.max(13, 32-level*1.4);
 const maxRope = () => (W+H)*.95;
 
-function start() { mode='play'; paused=false; score=0;lives=3;hauled=0;level=1;chain=0;chainT=0;spawnT=2; animals=[];foxes=[];bits=[];pops=[];rope=[];drawing=null;flash=null;newBest=false; shake=0;
+function start() { mode='play'; paused=false; score=0;herdBest=0;lives=3;hauled=0;level=1;chain=0;chainT=0;spawnT=2; animals=[];foxes=[];bits=[];pops=[];rope=[];drawing=null;flash=null;newBest=false; shake=0;
   for (let i=0;i<3;i++) { add(0,W*.32+i*20-20,H*.5+(i%2)*18); add(1,W*.7+i*20-20,H*.55+(i%2)*18); }
   say('Circle matching animals'); beep(392,.1); beep(523,.2,'triangle',.16,523,.1); }
 function add(k,x,y) { const edge=x===undefined; if (edge) { const s=Math.random()*3|0; x=s===0?-8:s===1?W+8:rnd(20,W-20); y=s===2?H+8:rnd(HUD+20,H-20); }
@@ -87,7 +87,7 @@ function closeLoop(poly) {
   if (caught.length) { score+=caught.length*100; caught.forEach(f=>{burst(f.x,f.y,RUST,16);}); foxes=foxes.filter(f=>!caught.includes(f)); pop('Fox trapped +'+caught.length*100,cx,cy-16,DARKRED); beep(300,.25,'triangle',.18,900); foxT=6; }
   if (!got.length) return;
   chain=Math.min(chain+1,8); chainT=4.5;
-  const n=got.length, dog=got.some(a=>a.k===9), pts=10*n*n*chain*(dog?2:1); score+=pts; hauled+=n;
+  const n=got.length, dog=got.some(a=>a.k===9), pts=10*n*n*chain*(dog?2:1); score+=pts; hauled+=n; herdBest=Math.max(herdBest,n);
   animals=animals.filter(a=>!got.includes(a));
   got.forEach((a,i)=>{burst(a.x,a.y,[CREAM,GOLD,PINK,BLUE][a.k]??STONE); beep(NOTE(chain+i),.12,'triangle',.13,NOTE(chain+i),i*.05);});
   pop('+'+pts,cx,cy,INK,n>=4?3:2);
@@ -128,7 +128,7 @@ function update(dt) {
   for (const p of pops) { p.t-=dt; p.y-=14*dt; } pops=pops.filter(p=>p.t>0);
   if (mode==='over') { overT+=dt; return; } if (mode!=='play') return;
   if (chain&&(chainT-=dt)<=0) chain=0;
-  spawnT-=dt; if (spawnT<=0||animals.length<3) { spawnT=Math.max(.55,1.75-level*.08); if (animals.length<28) add(level>1&&Math.random()<.06?9:Math.random()*kinds()|0); }
+  spawnT-=dt; if (spawnT<=0||animals.length<3) { spawnT=Math.max(.55,2.5-level*.17); if (animals.length<28) add(level>1&&Math.random()<.06?9:Math.random()*kinds()|0); }
   foxT-=dt; if (foxes.length<foxGoal()&&foxT<=0) { foxT=3; const l=Math.random()<.5; foxes.push({x:l?-10:W+10,y:rnd(HUD+30,H-20),a:l?0:Math.PI,turn:2,stun:1.2,ph:0}); }
   for (const a of animals) { a.t-=dt; if (a.bolt>0) a.bolt-=dt; walk(a,dt,a.sp*(a.bolt>0?5:a.t<5?1.5:1)); }
   const gone=animals.find(a=>a.t<=0); if (gone) { animals.splice(animals.indexOf(gone),1); hurt('Ran away!',gone.x,gone.y); if (mode!=='play') return; }
@@ -159,6 +159,8 @@ function draw() {
   for (const o of [...animals,...foxes].sort((a,b)=>a.y-b.y)) o.k===undefined?fox(o):animal(o.k,o.x,o.y,Math.cos(o.a),o.ph,o.t);
   for (let i=1;i<rope.length;i++) line(rope[i-1].x,rope[i-1].y,rope[i].x,rope[i].y,INK,4);
   for (let i=1;i<rope.length;i++) line(rope[i-1].x,rope[i-1].y,rope[i].x,rope[i].y,i%4<2?CREAM:GOLD,2);
+  if (rope.length>8) { const a=rope[0],b=rope[rope.length-1]; if (Math.hypot(a.x-b.x,a.y-b.y)<48) { const g=animals.filter(o=>inside(rope,o.x,o.y)), bad=new Set(g.filter(o=>o.k<9).map(o=>o.k)).size>1;
+    if (g.length) { const y=Math.max(HUD+14,b.y-34), s=bad?'!':String(g.length); rect(b.x-9,y-3,18,21,INK); rect(b.x-7,y-1,14,17,bad?RUST:CREAM); text(s,b.x,y,bad?CREAM:INK,s.length>1?2:3,.5); } } }
   if (rope[0]) { disc(rope[0].x,rope[0].y,4,INK); disc(rope[0].x,rope[0].y,2,CREAM); }
   for (const b of bits) rect(b.x,b.y,2,2,b.c);
   for (const p of pops) { const w=p.s.length*4*p.k-p.k; rect(p.x-w/2-3,p.y-3,w+6,5*p.k+6,CREAM); text(p.s,p.x,p.y|0,p.c,p.k,.5); }
@@ -173,7 +175,7 @@ function draw() {
   if (mode==='title') { const y=panel(190,206); text('Roundup',W/2,y+13,INK,5,.5);
     [0,1,2,3].forEach(k=>animal(k,W/2-51+k*34,y+63,1,k)); text('Draw a loop around',W/2,y+82,INK,2,.5); text('matching animals.',W/2,y+95,INK,2,.5); text('Bigger herds pay more.',W/2,y+113,BROWN,2,.5); text('Collies double it.',W/2,y+126,BROWN,2,.5); text('Keep rope off foxes.',W/2,y+144,DARKRED,2,.5); text('Catch the hasty first!',W/2,y+157,DARKRED,2,.5);
     if (time%1<.7) text('Tap to play',W/2,y+180,INK,3,.5); }
-  if (mode==='over') { const y=panel(180,120); text('Game over',W/2,y+13,INK,4,.5); text(score,W/2,y+42,RUST,5,.5); text(newBest?'New best!':'Best '+best,W/2,y+75,BROWN,2,.5); if (overT>.9) text('Tap to play',W/2,y+94,INK,3,.5); }
+  if (mode==='over') { const y=panel(180,134); text('Game over',W/2,y+13,INK,4,.5); text(score,W/2,y+42,RUST,5,.5); text(newBest?'New best!':'Best '+best,W/2,y+75,BROWN,2,.5); text('Biggest herd '+herdBest,W/2,y+88,BROWN,2,.5); if (overT>.9) text('Tap to play',W/2,y+108,INK,3,.5); }
   for (let i=0;i<fb.length;i++) out[i]=PAL[fb[i]]; ctx.putImageData(img,0,0);
 }
 let last=0; function frame(t) { const dt=Math.min(.05,(t-last)/1000||0); last=t; if (!paused) update(dt); draw(); requestAnimationFrame(frame); }
