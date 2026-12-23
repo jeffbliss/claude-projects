@@ -49,14 +49,24 @@ const CARDS = [
   ['paper', 'town', 101, 85, 'The Decorah Posten', 'Until 1972, one of the largest Norwegian-language newspapers in the country was published right here.'],
   ['fest', 'town', 70, 80, 'Nordic Fest', 'It began in 1967 and grew out of the Luther College Women\'s Club\'s yearly party for Norwegian Constitution Day.'],
   ['seed', 'town', 104, 74, 'Seed Savers Exchange', 'Six miles from town, the 890-acre Heritage Farm keeps heirloom seeds alive. It has more than 13,000 members around the world.'],
-  ['drift', 'town', 8, 104, 'The Driftless Area', 'The last glaciers missed this corner of Iowa. That is why it has bluffs and springs instead of flat fields.']
+  ['drift', 'town', 8, 104, 'The Driftless Area', 'The last glaciers missed this corner of Iowa. That is why it has bluffs and springs instead of flat fields.'],
+  // added with the festival days
+  ['stabbur', 'park', 16, 36, 'The stabbur', 'A storehouse for food, built on stone pillars to keep out mice. Hans Erikson built this one in Byron, Minnesota. It moved here in 1988.'],
+  ['koren', 'park', 35, 32, 'One room, one winter', 'In the winter of 1853 to 1854, four adults and two children shared this one-room log house. Elisabeth Koren wrote it all down in her diary.'],
+  ['church', 'park', 45, 36, 'The church that came along', 'The museum was looking for an altar carved by Osten Pladsen, and ended up with the whole church. It moved here from North Dakota in 1992.'],
+  ['school', 'park', 44, 20, 'The Rovang schoolhouse', 'Built in 1879. Children of Norwegian immigrants came for two weeks each term to keep up their language, reading, writing and religion.'],
+  ['gruff', 'park', 38, 7, 'De tre bukkene Bruse', 'That is "The Three Billy Goats Gruff" in Norwegian. Asbj\u00f8rnsen and Moe printed it with their other folktales in the 1840s.'],
+  ['mabes', 'town', 101, 61, 'Mabe\'s Pizza', 'It began in 1953 as a small lunchroom. Four generations of the same family later, it is on Water Street and still going.'],
+  ['troutrun', 'town', 116, 103, 'Trout Run', 'The stream is stocked every week from April through October. Of all the trout in Iowa, only the brook trout is native.'],
+  ['kano', 'town', 34, 51, 'Kanol\u00f8pet', 'The Nordic Fest canoe race runs on Friday evening, from Pulpit Rock Campground to the Twin Bridges. Two people to a canoe.'],
+  ['single', 'town', 82, 24, 'Dirt trails', 'The wooded hills north of the river are laced with mountain bike trails. Van Peenen, the largest park in town, covers 120 acres.']
 ].map(a => ({ id: a[0], map: a[1], x: a[2], y: a[3], title: a[4], text: a[5] }));
-const NISSER = [['n1', 'town', 12, 22], ['n2', 'town', 43, 33], ['n3', 'town', 68, 15], ['n4', 'town', 94, 26], ['n5', 'town', 122, 9], ['n6', 'town', 10, 70], ['n7', 'town', 36, 74], ['n8', 'town', 108, 58], ['n9', 'town', 119, 96], ['n10', 'town', 26, 106], ['n11', 'museum', 42, 3], ['n12', 'luther', 57, 4]].map(a => ({ id: a[0], map: a[1], x: a[2], y: a[3] }));
+const NISSER = [['n1', 'town', 12, 22], ['n2', 'town', 43, 33], ['n3', 'town', 68, 15], ['n4', 'town', 94, 26], ['n5', 'town', 122, 9], ['n6', 'town', 10, 70], ['n7', 'town', 36, 74], ['n8', 'town', 108, 58], ['n9', 'town', 119, 96], ['n10', 'town', 26, 106], ['n11', 'museum', 42, 3], ['n12', 'luther', 57, 4], ['n13', 'park', 9, 6], ['n14', 'park', 36, 25], ['n15', 'town', 71, 25], ['n16', 'town', 43, 53]].map(a => ({ id: a[0], map: a[1], x: a[2], y: a[3] }));
 const LAMPS = [50, 56, 62, 68, 74, 82, 88, 94];
 
 function buildTown() {
   const m = newMap('town', 128, 112, G, { music: 'town', keep: [] });
-  m.keep = [...CARDS, ...NISSER].filter(c => c.map === 'town').map(c => [c.x, c.y]);
+  m.keep = [...CARDS.slice(0, 21), ...NISSER.slice(0, 12)].filter(c => c.map === 'town').map(c => [c.x, c.y]); // later finds get their own clearings
   // woods and bluffs
   F(m, 48, 2, 80, 35, WD); F(m, 0, 0, 128, 3, WD); F(m, 0, 0, 4, 112, WD); F(m, 7, 54, 28, 22, G); F(m, 0, 103, 94, 9, WD);
   F(m, 52, 8, 22, 6, CL); F(m, 80, 10, 18, 7, CL); F(m, 102, 5, 14, 5, CL); F(m, 108, 18, 18, 4, CL); F(m, 8, 52, 26, 3, CL); F(m, 6, 52, 3, 14, CL);
@@ -116,7 +126,66 @@ function buildTown() {
   forest(m, 0, 0, 128, 7, .5, ['oak', 'pine', 'oak']); forest(m, 0, 0, 4, 112, .5, ['oak', 'pine']); forest(m, 48, 14, 80, 24, .28, ['oak', 'pine', 'birch', 'bush']); forest(m, 0, 102, 84, 10, .34, ['oak', 'pine', 'birch']); forest(m, 124, 36, 4, 76, .5, ['oak', 'pine']);
   forest(m, 6, 15, 38, 18, .07, ['oak', 'birch', 'oak', 'bush']); forest(m, 7, 55, 27, 36, .1, ['oak', 'birch', 'bush', 'rock']); forest(m, 43, 67, 56, 15, .05, ['oak', 'bush', 'birch']); forest(m, 28, 87, 82, 14, .05, ['oak', 'bush']); forest(m, 96, 40, 28, 72, .07, ['oak', 'birch', 'bush', 'rock']); forest(m, 50, 52, 36, 3, .1, ['bush', 'birch']);
   for (let i = 0; i < 260; i++) { const x = rnd() * 128 | 0, y = rnd() * 112 | 0; if (gAt(m, x, y) === G) F(m, x, y, 1, 1, FL); }
+  festivalSites(m);
   for (let x = 0; x < 128; x++) { block(m, x, 0); block(m, x, 111); } for (let y = 0; y < 112; y++) { block(m, 0, y); block(m, 127, y); }
+  return finish(m);
+}
+// Takes trees, bushes and rocks out of an area
+function clearing(m, x, y, w, h) { m.objs = m.objs.filter(o => { const tx = (o.x + o.img.width / 2) / T | 0, ty = Math.round(o.y / T) - 1, hit = tx >= x && tx < x + w && ty >= y && ty <= y + h && (o.tree || o.img === A.bush || o.img === A.rock); if (hit) m.solid[ty * m.w + tx] = 0; return !hit; }); }
+
+// Places the festival days need. They go in after the woods, so the rest of town keeps its shape.
+const SINGLE = [[111, 34], [107, 31], [110, 27], [105, 23], [100, 26], [103, 31], [97, 33], [92, 29], [96, 23], [91, 20], [84, 21], [80, 26], [84, 31], [77, 33], [72, 29], [76, 23], [70, 21], [67, 27], [70, 34]];
+const PORCHES = [[47.5, 95], [80.5, 95], [89.5, 95], [35, 82], [50.5, 82], [60.5, 82], [91, 82], [106, 82]];
+function festivalSites(m) {
+  [...CARDS.slice(21), ...NISSER.slice(12)].forEach(c => { if (c.map === 'town') clearing(m, c.x - 1, c.y - 1, 3, 4); });
+  // Heritage Park gate, beside the Old Stone Mill
+  clearing(m, 26, 57, 15, 8); F(m, 30, 61, 12, 2, DT); [27, 28, 33].forEach(x => put(m, A.fenceH, x, 60)); m.objs.push({ img: A.gate, x: 31 * T - 28, y: 61 * T }); block(m, 29, 60); block(m, 32, 60);
+  m.labels.push({ name: 'Heritage Park gate', x: 31 * T, y: 62 * T }); m.warps.push({ x: 30 * T, y: 60 * T, w: 32, h: 15, up: 1, to: 'park', tx: 24, ty: 36 });
+  // Pulpit Rock Campground, where the canoe race starts
+  clearing(m, 33, 50, 12, 7); put(m, A.tent[0], 36, 53, { sw: 2 }); put(m, A.tent[1], 40, 54, { sw: 2 }); put(m, A.canoe, 38, 50, { sw: 3 }); m.labels.push({ name: 'Pulpit Rock Campground', x: 40 * T, y: 52 * T });
+  // College Drive and downtown
+  bld(m, 41, 58, { w: 4, f: 1, wall: 'siding', col: '#f3ead6', roof: 'flat', awn: '#d9507a', sign: 'cone', name: 'The Whippy Dip' }); m.things.push({ k: 'order', x: 42, y: 58, w: 2 }); F(m, 41, 59, 5, 1, SW);
+  clearing(m, 60, 68, 7, 8); bld(m, 62, 73, { w: 4, f: 2, col: '#7f8a7a', roof: 'flat', awn: '#3a4a5a', sign: 'news', name: 'Decorah Leader', d: 3 }); F(m, 62, 74, 4, 1, SW);
+  clearing(m, 94, 52, 8, 8); bld(m, 98, 59, { w: 4, f: 2, col: '#b5543f', roof: 'flat', awn: '#a8232f', sign: 'pizza', name: 'Mabe\'s Pizza', to: 'mabes', tx2: 7, ty2: 8, d: 3 });
+  // fishing spots: the thing sits on the water, the sign on the bank
+  [[120, 98, 119, 96, 'trout'], [120, 72, 118, 71, 'trout'], [70, 48, 72, 49, 'river'], [27, 50, 25, 51, 'river']].forEach(a => { clearing(m, a[2] - 2, a[3] - 2, 5, 6); m.things.push({ k: 'spot', x: a[0], y: a[1], water: a[4] }); put(m, A.fishSign, a[2], a[3], { sw: 0 }); });
+  clearing(m, 56, 17, 5, 6); clearing(m, 109, 33, 5, 5);
+  // the singletrack, cut through the woods north of the river
+  const dirt = []; for (let i = 0; i < SINGLE.length - 1; i++) { const [a, b] = SINGLE[i], [c, d] = SINGLE[i + 1], n = Math.hypot(c - a, d - b) * 2; for (let k = 0; k <= n; k++) dirt.push([Math.round(a + (c - a) * k / n), Math.round(b + (d - b) * k / n)]); }
+  dirt.push([70, 35], [70, 36]); for (const [x, y] of dirt) { clearing(m, x - 1, y - 1, 4, 4); for (const [i, j] of [[0, 0], [1, 0], [0, 1]]) if ([WD, G, FL].includes(gAt(m, x + i, y + j))) F(m, x + i, y + j, 1, 1, DT); }
+}
+
+// Heritage Park, the outdoor half of Vesterheim. The buildings are real, the floor plan is squeezed to fit.
+const TROUGH = ['LLLLL', 'ILLLL', 'LLLIL'], TROUGH_START = ['20321', '01032', '20210'], TROUGH_DONE = ['12013', '00202', '30013'], TROUGH_FIXED = ['01', '32']; // fixed as column, row
+function buildPark() {
+  const m = newMap('park', 48, 40, G, { music: 'park', keep: [], nobike: 'Bikes wait at the gate. These buildings have been through enough.' });
+  F(m, 0, 0, 48, 3, WD); F(m, 0, 0, 3, 15, WD); F(m, 45, 0, 3, 15, WD); F(m, 0, 18, 2, 22, WD); F(m, 46, 18, 2, 22, WD); F(m, 0, 38, 48, 2, WD);
+  F(m, 0, 15, 48, 3, WA); F(m, 23, 14, 3, 5, DT); F(m, 23, 15, 3, 3, BR); F(m, 23, 18, 3, 22, DT); F(m, 3, 27, 42, 2, DT); F(m, 19, 33, 5, 2, DT); F(m, 30, 25, 2, 2, DT); F(m, 40, 25, 2, 2, DT); F(m, 33, 35, 12, 1, DT); F(m, 25, 35, 8, 1, DT);
+  m.warps.push({ x: 23 * T, y: 38.7 * T, w: 48, h: 14, down: 1, to: 'town', tx: 31, ty: 61 });
+  // the mill, its wheel and the troughs that feed it
+  bld(m, 3, 25, { w: 5, f: 1, wall: 'log', col: '#7d5a3c', rc: '#5d8f4a', name: 'Norsvin Mill', d: 3 }); F(m, 10, 20, 10, 6, ST); m.things.push({ k: 'wheel', x: 8, y: 23, w: 2, h: 3 }, { k: 'pipe', x: 18, y: 18, w: 2, h: 2, shape: 'I', rot: 0, fixed: 1, feed: 1 });
+  TROUGH.forEach((row, j) => [...row].forEach((shape, i) => { const rot = +TROUGH_START[j][i], done = +TROUGH_DONE[j][i], fixed = TROUGH_FIXED.includes(`${i}${j}`); m.things.push({ k: 'pipe', x: 10 + i * 2, y: 20 + j * 2, w: 2, h: 2, i, j, shape, rot: fixed ? done : rot, start: fixed ? done : rot, done, fixed }); }));
+  put(m, A.sign, 20, 26, { look: ['TURN THE TROUGHS UNTIL THE WATER REACHES THE WHEEL.', 'The stone ones are bolted down. Knut Norsvin brought these millstones over from Norway, and his grandson gave the museum a mill to keep them in.'] });
+  // smithy, school and church
+  bld(m, 28, 24, { w: 6, f: 1, wall: 'log', col: '#6b4a34', rc: '#4a4038', chim: 1, name: 'Mikkelson-Skree Blacksmith Shop', d: 3 }); m.things.push({ k: 'anvil', x: 29, y: 26 });
+  bld(m, 37, 24, { w: 7, f: 1, wall: 'siding', col: '#efe8d8', rc: '#6a4a44', chim: 1, name: 'Rovang Parochial Schoolhouse, 1879', d: 3 });
+  bld(m, 37, 34, { w: 7, f: 2, wall: 'siding', col: '#f6f1e6', rc: '#4f5a6b', tower: 'steeple', arch: 1, name: 'Bethania Lutheran Church', d: 4 });
+  bld(m, 29, 33, { w: 5, f: 1, wall: 'log', col: '#8a6544', rc: '#5b4a3a', chim: 1, name: 'Egge-Koren House, 1852', d: 3 });
+  // the storehouse and its yard: mice leave through the gap in the west fence
+  for (let x = 4; x < 19; x++) { put(m, A.fenceH, x, 30); put(m, A.fenceH, x, 37); } for (let y = 30; y < 38; y++) { if (y !== 33 && y !== 34) { put(m, A.fenceV, 3, y); put(m, A.fenceV, 19, y); } }
+  put(m, A.stabbur, 11, 33, { sw: 4, sh: 2 }); m.labels.push({ name: 'Erikson-Hansen Stabbur', x: 11.5 * T, y: 35 * T }); put(m, A.cat, 14, 34, { sw: 0, look: 'The storehouse cat opens one eye, looks at the mice, and closes it again.' });
+  put(m, A.sign, 20, 32, { look: 'STABBUR. A storehouse on stone pillars, so mice can\'t climb in. (Someone has added: "Nobody told them about the yard.")' });
+  for (let i = 0; i < 7; i++) m.crit.push(['mouse', 5 + i * 2, i % 2 ? 31.8 : 36]);
+  // well, hens, apple tree, cow
+  put(m, A.well, 27, 31, { sw: 2 }); put(m, A.coop, 28, 37, { sw: 2 }); put(m, A.apples, 21, 37); put(m, A.fenceH, 34, 21); put(m, A.fenceH, 35, 21); put(m, A.fenceH, 36, 21);
+  m.crit.push(['hen', 30, 36.6], ['hen', 31, 37], ['hen', 26.8, 36.2], ['cow', 35, 20.6]);
+  [['ku', 35, 21], ['smie', 32, 24], ['kirke', 38, 34], ['bronn', 27, 31], ['hone', 28, 37], ['epletre', 21, 37]].forEach(a => m.things.push({ k: 'nail', id: a[0], x: a[1], y: a[2] }));
+  // the meadow over the bridge
+  m.things.push({ k: 'goats', x: 23, y: 15, w: 3, h: 2 }); [[16, 4], [16, 12], [32, 4], [32, 12]].forEach(p => put(m, A.hay, ...p)); m.objs.push({ img: A.gate, x: 24.5 * T - 28, y: 39 * T }); [[37, 9], [40, 9], [37, 11], [40, 11]].forEach(p => put(m, A.bench, ...p, { sw: 0 })); m.labels.push({ name: 'Story hour meadow', x: 39 * T, y: 10 * T });
+  forest(m, 0, 0, 48, 4, .55, ['oak', 'pine', 'oak']); forest(m, 0, 0, 13, 15, .2, ['oak', 'birch', 'pine']); forest(m, 43, 0, 5, 15, .35, ['oak', 'pine']); forest(m, 0, 18, 3, 22, .5, ['oak', 'pine']); forest(m, 45, 18, 3, 22, .4, ['oak', 'birch']);
+  CARDS.concat(NISSER).forEach(c => { if (c.map === 'park') clearing(m, c.x - 1, c.y - 1, 3, 4); }); clearing(m, 0, 32, 4, 5);
+  for (let i = 0; i < 60; i++) { const x = rnd() * 48 | 0, y = rnd() * 40 | 0; if (gAt(m, x, y) === G) F(m, x, y, 1, 1, FL); }
+  for (let x = 0; x < 48; x++) { block(m, x, 0); if (x < 23 || x > 25) block(m, x, 39); } for (let y = 0; y < 40; y++) { block(m, 0, y); block(m, 47, y); }
   return finish(m);
 }
 function room(m, x, y, w, h, t = WF) { F(m, x, y, w, h, t); }
@@ -124,7 +193,7 @@ function buildInteriors() {
   let m = newMap('home', 17, 13, WALL, { indoor: 1, music: 'home', wall: '#cfd9c4', floor: '#c08e5c' }); room(m, 1, 3, 15, 9); F(m, 6, 6, 5, 3, CP);
   put(m, A.sofa, 8, 5, { sw: 2 }); put(m, A.table, 13, 7, { sw: 2 }); put(m, A.bed, 2, 6, { sw: 2, sh: 2, bed: 1 }); put(m, A.rack[0], 5, 3, { sw: 2 }); [[14, 10], [13, 10], [14, 9], [3, 10], [11, 3]].forEach(p => put(m, A.box, ...p, { box: 1 })); m.warps.push({ x: 7.4 * T, y: 11.6 * T, w: 20, h: 10, down: 1, to: 'town', tx: 60, ty: 95 }); F(m, 7, 12, 2, 1, WF);
   const shop = (id, wall, rack, tx, col) => { const s = newMap(id, 15, 11, WALL, { indoor: 1, music: 'shop', wall, floor: '#b98652', carpet: col }); room(s, 1, 3, 13, 7); F(s, 6, 6, 3, 4, CP); put(s, A.counter, 7, 4, { sw: 4 }); [[2, 4], [12, 4], [2, 7], [12, 7]].forEach(p => put(s, A.rack[rack], ...p, { sw: 2 })); F(s, 7, 10, 1, 1, CP); s.warps.push({ x: 6.7 * T, y: 9.7 * T, w: 26, h: 10, down: 1, to: 'town', tx, ty: 60 }); return finish(s); };
-  shop('quilt', '#d8c4dc', 1, 62, '#5a3a8a'); shop('books', '#bcd4cc', 0, 68, '#2f5f57'); shop('candy', '#f4d0d8', 2, 74, '#d9507a'); shop('hotel', '#e4d0a4', 0, 82, '#24407e'); shop('coop', '#d4e0b8', 3, 94, '#3f7f42');
+  shop('quilt', '#d8c4dc', 1, 62, '#5a3a8a'); shop('books', '#bcd4cc', 0, 68, '#2f5f57'); shop('candy', '#f4d0d8', 2, 74, '#d9507a'); shop('hotel', '#e4d0a4', 0, 82, '#24407e'); shop('coop', '#d4e0b8', 3, 94, '#3f7f42'); shop('mabes', '#f2dcc0', 3, 99, '#b0303a');
   finish(MAPS.home);
   m = newMap('icecave', 15, 11, WALL, { indoor: 1, music: 'hush', wall: '#7d8fa8', trim: '#5b6b84' }); room(m, 2, 3, 11, 7, ST); F(m, 3, 3, 8, 3, ICE); F(m, 7, 10, 1, 1, ST); m.warps.push({ x: 6.7 * T, y: 9.7 * T, w: 26, h: 10, down: 1, to: 'town', tx: 87, ty: 18 }); finish(m);
 
