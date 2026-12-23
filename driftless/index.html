@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Driftless</title>
+<meta name="claude:search" content="A 16-bit style adventure game set in Decorah, Iowa during Nordic Fest week. You play Alton, newly arrived from Asheville, and explore the town on foot and by bike, solve puzzles in the Vesterheim museum and Luther College, and face stubborn animals with a canoe paddle. Top-down view like a classic Zelda game. Saves in the browser.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="description" content="A 16-bit adventure about moving to Decorah, Iowa, the week of Nordic Fest.">
+<style>
+@font-face { font-family: Pixelify; src: url(pixelify.woff2) format('woff2'); font-display: swap; }
+:root { color-scheme: dark; --ink: #2a1c2a; --paper: #fbf3df; --red: #ba2b3a; --blue: #24407e; --gold: #ffd84a; }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; overflow: hidden; background: #1c1626; color: var(--paper); font: 18px/1.35 Pixelify, ui-monospace, Menlo, Consolas, monospace; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+canvas#game { position: fixed; inset: 0; image-rendering: pixelated; touch-action: none; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.box { background: var(--paper); color: var(--ink); border: 3px solid var(--ink); border-radius: 6px; box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 5px var(--blue), 0 4px 0 rgba(20, 12, 24, .45); }
+#hud { position: fixed; top: max(8px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right)); display: flex; gap: 10px; align-items: flex-start; pointer-events: none; text-shadow: 0 2px 0 var(--ink), 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 -2px 0 var(--ink); }
+#hearts { display: flex; flex-wrap: wrap; gap: 2px; max-width: 170px; }
+#hearts i { width: 24px; height: 22px; background: var(--heart) center/contain no-repeat; image-rendering: pixelated; filter: grayscale(1) brightness(.45); }
+#hearts i.full { filter: none; } #hearts i.half { filter: brightness(.72) saturate(.8); opacity: .85; }
+#info { flex: 1; } #day { color: var(--gold); } #goal { font-size: 18px; } #goal.new { animation: pop .8s; }
+@keyframes pop { 0%, 60% { color: var(--gold); transform: translateY(3px); } 100% { color: inherit; transform: none; } }
+#cups { font-size: 16px; opacity: .95; }
+#bM { pointer-events: auto; padding: 6px 14px; min-height: 44px; background: var(--blue); color: #fff; border: 3px solid var(--ink); border-radius: 6px; text-shadow: none; }
+#boss { position: fixed; bottom: max(18px, env(safe-area-inset-bottom)); left: 50%; translate: -50%; width: min(440px, 80vw); text-align: center; text-shadow: 0 2px 0 var(--ink), 2px 0 0 var(--ink), -2px 0 0 var(--ink); pointer-events: none; }
+#boss div { height: 16px; border: 3px solid var(--ink); background: #5a3a44; border-radius: 4px; } #bfill { display: block; height: 100%; background: linear-gradient(#ff8a5a 50%, #d9503f 50%); transition: width .2s; }
+#toast, #place, #hint { position: fixed; left: 50%; translate: -50%; padding: 6px 14px; opacity: 0; transition: opacity .2s; pointer-events: none; text-align: center; max-width: 90vw; }
+#toast { top: 104px; } #place { bottom: 22%; background: var(--ink); color: #fff; border-radius: 5px; } #hint { bottom: 15%; background: var(--gold); color: var(--ink); border-radius: 5px; }
+.on { opacity: 1 !important; } .touch #hint { display: none; }
+#dlg { position: fixed; left: 50%; translate: -50%; bottom: max(14px, env(safe-area-inset-bottom)); width: min(720px, calc(100vw - 20px)); min-height: 128px; padding: 18px 22px 20px; font-size: 21px; z-index: 5; cursor: pointer; }
+#who { color: var(--red); margin-bottom: 2px; } #dlg.more::after { content: ''; position: absolute; right: 18px; bottom: 14px; border: 8px solid transparent; border-top: 10px solid var(--red); border-bottom: 0; animation: bob .7s infinite alternate; } @keyframes bob { to { transform: translateY(4px); } }
+#opts { display: flex; flex-wrap: wrap; gap: 10px; } #opts:not(:empty) { margin-top: 12px; } #opts button { min-height: 44px; padding: 6px 18px; background: var(--blue); color: #fff; border: 3px solid var(--ink); border-radius: 6px; }
+#touch { display: none; } .touch #touch:not([hidden]) { display: block; }
+#stick { position: fixed; left: max(20px, env(safe-area-inset-left)); bottom: max(26px, env(safe-area-inset-bottom)); width: 128px; height: 128px; border-radius: 50%; background: rgba(28, 22, 38, .38); border: 3px solid rgba(255, 255, 255, .45); touch-action: none; display: grid; place-items: center; } #stick i { width: 54px; height: 54px; border-radius: 50%; background: rgba(255, 255, 255, .7); }
+.pad { position: fixed; border-radius: 50%; border: 3px solid var(--ink); color: #fff; touch-action: none; font-size: 16px; padding: 0; line-height: 1; } #bA { right: max(22px, env(safe-area-inset-right)); bottom: max(34px, env(safe-area-inset-bottom)); width: 88px; height: 88px; background: var(--red); } #bB { right: 122px; bottom: 28px; width: 64px; height: 64px; background: var(--blue); } #bC { right: 104px; bottom: 104px; width: 64px; height: 64px; background: #7a5234; }
+.touch #boss { bottom: 178px; }
+#title { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; padding: max(5vh, 20px) 16px 12vh; gap: 8px; text-align: center; overflow: auto; }
+h1 { margin: 0; font-size: clamp(52px, 13vw, 104px); line-height: .95; font-weight: 400; color: var(--paper); text-shadow: 0 4px 0 var(--red), 0 8px 0 var(--blue), 0 12px 0 rgba(28, 22, 38, .5); }
+#title > p { margin: 10px 0 0; font-size: 20px; text-shadow: 0 2px 0 var(--ink), 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 -2px 0 var(--ink); }
+#slots { width: min(400px, 100%); display: grid; gap: 8px; padding: 18px; margin-top: 14px; } .slot { display: flex; gap: 8px; } .slot button { flex: 1; min-height: 48px; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 14px; background: #fff; border: 3px solid var(--ink); border-radius: 6px; text-align: left; color: var(--ink); } .slot button:hover, .slot button:focus-visible { background: var(--gold); } .slot b { font-weight: 400; font-size: 20px; } .slot span { font-size: 16px; } .slot .del { flex: none; justify-content: center; background: #f0dcd0; font-size: 16px; } .small { font-size: 16px; margin: 4px 0 0; color: var(--ink); }
+.keys { font-size: 16px !important; max-width: 560px; }
+dialog { border: 0; padding: 0; width: min(820px, calc(100vw - 20px)); max-height: calc(100dvh - 20px); overflow: hidden; } dialog[open] { display: flex; flex-direction: column; } dialog::backdrop { background: rgba(20, 12, 24, .65); }
+nav { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px 16px 10px; } nav button { min-height: 44px; padding: 4px 14px; background: #fff; border: 3px solid var(--ink); border-radius: 6px; } nav button[aria-selected=true] { background: var(--blue); color: #fff; } #close { margin-left: auto; background: var(--red); color: #fff; }
+.pane { overflow: auto; padding: 4px 20px 22px; user-select: text; } .pane h3 { margin: 14px 0 4px; font-weight: 400; font-size: 22px; color: var(--red); } .pane p, .pane ul { margin: 0; } .pane ul { padding: 0; list-style: none; display: grid; gap: 8px; } .pane b { color: var(--blue); font-weight: 400; } #map { width: 100%; max-height: 66dvh; object-fit: contain; display: block; }
+label { display: flex; gap: 12px; align-items: center; min-height: 48px; } input[type=checkbox] { width: 26px; height: 26px; accent-color: var(--red); } input[type=range] { flex: 1; max-width: 260px; accent-color: var(--red); } .btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; } .btns button { min-height: 46px; padding: 6px 18px; background: var(--blue); color: #fff; border: 3px solid var(--ink); border-radius: 6px; }
+#loading { position: fixed; inset: 0; display: grid; place-items: center; background: #1c1626; font-size: 24px; }
+@media (max-width: 600px) { #dlg { font-size: 19px; padding: 16px 18px; } #info { font-size: 16px; } #goal { font-size: 16px; } #hearts { max-width: 108px; } }
+@media (prefers-reduced-motion: reduce) { #dlg.more::after, #goal.new { animation: none; } }
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Game screen"></canvas>
+<div id="hud" hidden><div><div id="hearts" role="img"></div><div id="cups"></div></div><div id="info"><div id="day"></div><div id="goal" aria-live="polite"></div></div><button id="bM">Map</button></div>
+<div id="boss" hidden><span id="bname"></span><div><i id="bfill"></i></div></div>
+<div id="toast" class="box" role="status"></div><div id="place"></div><div id="hint"></div>
+<div id="touch" hidden><div id="stick"><i></i></div><button class="pad" id="bA">Swing</button><button class="pad" id="bB">Bike</button><button class="pad" id="bC">Coffee</button></div>
+<div id="dlg" class="box" hidden><div id="who"></div><div id="txt" aria-live="polite"></div><div id="opts"></div></div>
+<main id="title" hidden>
+  <h1>Driftless</h1>
+  <p>Nordic Fest week in Decorah, Iowa</p>
+  <div id="slots" class="box"></div>
+  <p class="keys">Move with arrows or WASD. Space to talk and swing. B bike, C coffee, M map. Touch and gamepads work too.</p>
+</main>
+<dialog id="menu" class="box"><nav role="tablist"><button id="tab-map" role="tab">Map</button><button id="tab-journal" role="tab">Journal</button><button id="tab-settings" role="tab">Settings</button><button id="close">Close</button></nav>
+  <div class="pane" id="p-map"><canvas id="map" aria-label="Map of Decorah"></canvas><p>Red is you, yellow is your goal, and white dots are postcards you haven't found.</p></div>
+  <div class="pane" id="p-journal" hidden></div>
+  <div class="pane" id="p-settings" hidden><label><input type="checkbox" id="easy"> Easygoing: half damage, and animals are slower and calm down sooner</label><label><input type="checkbox" id="arrow"> Show the arrow to the next goal</label><label>Sound <input type="range" id="vol" min="0" max="100"></label><p id="stat"></p><div class="btns"><button id="savebtn">Save now</button><button id="quit">Save and quit to title</button></div><h3>What's real</h3><p>The parks, streets, museum, college, shops and postcard facts are real. The people, what they say, the museum and campus floor plans, and the animals' behavior are made up. The game isn't connected with any of the places in it.</p></div>
+</dialog>
+<div id="loading">Painting Decorah...</div>
+<script src="art.js"></script><script src="world.js"></script><script src="audio.js"></script><script src="game.js"></script><script src="story.js"></script>
+</body>
+</html>
