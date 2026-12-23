@@ -196,7 +196,7 @@ const BOSS = {
     }, ring(b, cx, cy, dt, r) { b.bats.forEach((w, i) => { if (w.dive) { w.k += dt * 1.5 * pace(); w.x = w.sx + (w.tx - w.sx) * Math.min(1, w.k); w.y = w.sy + (w.ty - w.sy) * Math.min(1, w.k); if (w.k > 1.1) w.dive = 0; } else { w.a += dt * 2.6; const x = cx + Math.cos(w.a) * r * 1.8, y = cy + Math.sin(w.a) * r * .8; w.x += (x - w.x) * Math.min(1, dt * 5); w.y += (y - w.y) * Math.min(1, dt * 5); } }); }
   },
   turtle: {
-    name: 'The snapping turtle', hp: 15, at: [94, 98], from: [86.5, 98.5], r: [83, 94, 99, 102.6], size: 20, tip: 'The shell is too hard. Stand by a fence post and dodge the bite, so the turtle clamps down on the post instead.',
+    name: 'The snapping turtle', hp: 15, at: [94, 98], from: [86.5, 98.5], r: [83, 94, 99, 102.6], size: 20, exit: [80, 101], tip: 'The shell is too hard. Stand by a fence post and dodge the bite, so the turtle clamps down on the post instead.',
     init(b) { b.posts = [[87, 96.5], [95, 96.5], [87, 101.5], [95, 101.5]].map(p => [p[0] * T, p[1] * T]); },
     step(b, dt) {
       b.t -= dt; b.flash = (b.flash || 0) - dt; const a = Math.atan2(P.y - b.y, P.x - b.x), d = dist(b.x, b.y, P.x, P.y); for (const p of b.posts) { const q = dist(P.x, P.y, p[0], p[1]); if (q < 10) { P.x = p[0] + (P.x - p[0]) / (q || 1) * 10; P.y = p[1] + (P.y - p[1]) / (q || 1) * 10; } }
