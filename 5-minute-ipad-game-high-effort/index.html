@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#33302e">
+<title>Good Dog</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #33302e; overscroll-behavior: none; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="Good Dog: run a sheepdog with your finger, push sheep through the gate that matches their color, and chase off wolves."></canvas>
+<script>
+'use strict';
+// A sibling to Roundup: there you rope the herd, here you are the dog and the herd runs from you.
+// All drawing is whole-pixel rects in fixed colors; seasons swap only the three ground colors.
+const INK='#33302e', CREAM='#f6eedd', STONE='#cdc3ae', WOOD='#7a5a43', RUST='#b4523c', GOLD='#d39a3a', BLUE='#5b7f91', WOLF='#6d6a70', SHADE='#5a4a40';
+const SEASONS=[['Spring','#a9ba86','#98aa75','#e9b7ab'],['Summer','#c3b878','#b1a566','#f6eedd'],['Autumn','#c99f6c','#b88c5a','#b4523c'],['Winter','#dcdcd2','#c6c8c0','#9fb0b5']];
+const KIND=[{c:CREAM,f:INK},{c:'#4d4340',f:STONE},{c:GOLD,f:SHADE},{c:BLUE,f:CREAM}];
+const cv=document.getElementById('c'), ctx=cv.getContext('2d',{alpha:false}), bg=document.createElement('canvas'), bx=bg.getContext('2d');
+const HUD=26, M=16, GATE=34, TAU=Math.PI*2; // GATE is half the opening
+let W,H,S,L,T,R,B,g=ctx;
+const rnd=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), hyp=Math.hypot;
+function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h);}
+function ring(x,y,r,c,n=1){const k=Math.max(12,r*3|0);for(let i=0;i<k;i++){const a=i/k*TAU;rect(x+Math.cos(a)*r,y+Math.sin(a)*r,n,n,c);}}
+const F = {A:'25755',B:'65656',C:'34443',D:'65556',E:'74647',F:'74644',G:'34553',H:'55755',I:'72227',J:'11152',K:'55655',L:'44447',M:'57755',N:'65555',O:'25552',P:'65644',Q:'25563',R:'65655',S:'34216',T:'72222',U:'55557',V:'55552',W:'55775',X:'55255',Y:'55222',Z:'71247',0:'75557',1:'26227',2:'61247',3:'61216',4:'55711',5:'74616',6:'34757',7:'71122',8:'75757',9:'75716','+':'02720','!':'22202','.':'00002',',':'00024','-':'00700',':':'02020',"'":'22000','?':'61202'};
+function text(s,x,y,c,k=2,al=0) { s=String(s).toUpperCase(); x=Math.round(x-(s.length*4-1)*k*al); for (const ch of s) { const g=F[ch]; if (g) for (let j=0;j<5;j++) for (let i=0;i<3;i++) if (g[j]>>(2-i)&1) rect(x+i*k,y+j*k,k,k,c); x+=4*k; } }
+
+// ---- sound
+let ac, muted=false, best=0;
+try{muted=localStorage.goodDogMuted==='1';best=+localStorage.goodDogBest||0;}catch{}
+const save=()=>{try{localStorage.goodDogBest=best;localStorage.goodDogMuted=muted?1:0;}catch{}};
+function beep(f,d=.12,type='triangle',v=.16,to=f,at=0) { if (!ac||muted) return; const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain(); o.type=type; o.frequency.setValueAtTime(f,t); o.frequency.exponentialRampToValueAtTime(to,t+d); g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.001,t+d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t+d); }
+const NOTE=i=>262*2**([0,2,4,7,9][i%5]/12+Math.floor(i/5));
+
+// ---- state
+let mode='title',paused=false,time=0,score=0,lives=3,penned=0,level=1,streak=0,streakT=0,topStreak=0,bark=0,spawnT=0,wolfT=0,shake=0,overT=0,newBest=false,toast='',toastT=0;
+let sheep=[],wolves=[],gates=[],bits=[],pops=[],waves=[];
+const dog={x:0,y:0,vx:0,vy:0,tx:0,ty:0,face:1,run:0};
+const kinds=()=>level<3?2:level<6?3:4;
+const goal=()=>Math.min(26,9+level*2);
+const wolfMax=()=>level<2?(time>40?1:0):level<5?1:level<9?2:3;
+
+function resize(){
+  const ow=W,oh=H; S=Math.max(2,Math.round(Math.min(innerWidth,innerHeight)/270));
+  W=cv.width=Math.ceil(innerWidth/S);H=cv.height=Math.ceil(innerHeight/S);L=M;R=W-M;T=HUD+M-4;B=H-M;
+  if(ow)for(const a of[...sheep,...wolves,dog]){a.x*=W/ow;a.y*=H/oh;}else{dog.x=dog.tx=W/2;dog.y=dog.ty=H/2;}
+  gates.forEach(place);paint();
+}
+function place(q){const cx=(L+R)/2,cy=(T+B)/2;[q.x,q.y]=[[L,cy],[R,cy],[cx,T],[cx,B]][q.s];q.v=q.s<2;}
+function setGates(){
+  // Two gates always face each other on the long axis; later kinds use the short sides.
+  const long=W>=H?[0,1]:[2,3],short=W>=H?[2,3]:[0,1],mix=a=>a.sort(()=>Math.random()-.5);
+  const old=gates.map(q=>q.s).join();
+  for(let i=0;i<8;i++){const n=kinds(),sides=n===2?mix([...long]):mix([...long,...(n===3?[short[Math.random()*2|0]]:short)]);gates=sides.map((s,k)=>({s,k}));if(gates.map(q=>q.s).join()!==old)break;}
+  gates.forEach(place);paint();
+}
+function paint(){
+  bg.width=W;bg.height=H;g=bx;const p=SEASONS[(level-1)%4];rect(0,0,W,H,p[2]);rect(L,T,R-L,B-T,p[1]);
+  for(let i=0;i<W*H/420;i++){const x=rnd(L+3,R-6),y=rnd(T+3,B-5);rect(x,y,1,3,p[2]);rect(x+2,y-1,1,4,p[2]);}
+  for(let i=0;i<W*H/2600;i++){const x=rnd(L+5,R-6),y=rnd(T+5,B-6);rect(x-1,y,3,1,p[3]);rect(x,y-1,1,3,p[3]);}
+  const open=(s,v)=>gates.some(q=>q.s===s&&Math.abs(v-(q.v?q.y:q.x))<GATE);
+  for(let x=L;x<=R;x++)for(const[s,y]of[[2,T],[3,B]])if(!open(s,x)){rect(x,y-5,1,1,WOOD);rect(x,y-2,1,1,WOOD);if((x-L)%12<2)rect(x,y-7,1,8,WOOD);}
+  for(let y=T;y<=B;y++)for(const[s,x]of[[0,L],[1,R]])if(!open(s,y)){rect(x-1,y-5,1,1,WOOD);rect(x+1,y-5,1,1,WOOD);if((y-T)%12<2)rect(x-1,y-5,3,2,WOOD);}
+  for(const q of gates){const c=KIND[q.k].c,G=GATE;
+    if(q.v){const x=q.s?R:0;rect(x,q.y-G,M,G*2,c);for(let i=0;i<5;i++)rect(q.s?R-3-i*4:L+2+i*4,q.y-G+i*3,2,G*2-i*6,c);for(const y of[q.y-G,q.y+G]){rect(q.x-3,y-9,6,11,INK);rect(q.x-2,y-8,4,9,c);}}
+    else{const y=q.s===3?B:HUD-2;rect(q.x-G,y,G*2,q.s===3?M:T-HUD+2,c);for(let i=0;i<5;i++)rect(q.x-G+i*3,q.s===3?B-3-i*4:T+2+i*4,G*2-i*6,2,c);for(const x of[q.x-G,q.x+G]){rect(x-3,q.y-9,6,11,INK);rect(x-2,q.y-8,4,9,c);}}
+  }
+  g=ctx;
+}
+function start(){mode='play';paused=false;time=score=penned=streak=streakT=topStreak=bark=0;lives=3;level=1;spawnT=3;wolfT=6;sheep=[];wolves=[];bits=[];pops=[];waves=[];gates=[];newBest=false;setGates();
+  for(let i=0;i<8;i++)sheep.push(mk(i%2,(L+R)/2+rnd(-50,50),(T+B)/2+rnd(-45,45)));
+  dog.x=dog.tx;dog.y=dog.ty;say('Push sheep to their color');beep(392,.1);beep(523,.2,'triangle',.16,523,.1);}
+const mk=(k,x,y)=>({k,x,y,vx:0,vy:0,a:rnd(0,TAU),t:rnd(0,2),ph:rnd(0,9),fear:0,in:0,held:null,face:1});
+function edge(){const s=Math.random()*4|0;return s===0?[-8,rnd(T+20,B-20)]:s===1?[W+8,rnd(T+20,B-20)]:s===2?[rnd(L+20,R-20),HUD-4]:[rnd(L+20,R-20),H+8];}
+function flock(){const[x,y]=edge(),n=Math.min(goal()-sheep.length,2+Math.random()*3|0),k=Math.random()*kinds()|0;for(let i=0;i<n;i++){const s=mk(Math.random()<.7?k:Math.random()*kinds()|0,x+rnd(-9,9),y+rnd(-9,9));s.in=2.2;sheep.push(s);}}
+function say(s,t=2.4){toast=s;toastT=t;}
+function pop(s,x,y,c=INK,k=2){s=String(s);const w=s.length*2*k;pops.push({s,x:clamp(x,w+3,W-w-3),y:clamp(y,HUD+16,H-24),c,k,t:1});}
+function burst(x,y,c,n=8){for(let i=0;i<n;i++){const a=rnd(0,TAU),v=rnd(20,85);bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-20,c,t:rnd(.25,.6)});}}
+function doBark(){if(mode!=='play'||paused||bark>0)return;bark=3;waves.push({x:dog.x,y:dog.y,t:0});beep(420,.09,'square',.09,210);beep(380,.12,'square',.09,170,.12);
+  for(const s of sheep){const d=hyp(s.x-dog.x,s.y-dog.y)||1;if(d<95&&!s.held){const v=190*(1-d/130);s.vx+=(s.x-dog.x)/d*v;s.vy+=(s.y-dog.y)/d*v;s.fear=1;}}
+  for(const w of wolves)if(hyp(w.x-dog.x,w.y-dog.y)<95)scare(w);}
+function scare(w){if(w.flee||w.wait>0)return;const saved=w.prey;if(saved){saved.held=null;w.prey=null;}w.flee=true;const p=saved?75:25;score+=p;pop((saved?'Rescue +':'+')+p,w.x,w.y-8,RUST);burst(w.x,w.y,WOLF,10);beep(700,.25,'triangle',.14,200);}
+function lose(w){lives--;streak=0;shake=.4;sheep=sheep.filter(s=>s!==w.prey);w.dead=true;pop('Sheep lost',w.x,w.y,RUST);beep(220,.4,'sawtooth',.1,70);
+  if(lives<=0){mode='over';overT=0;newBest=score>best;if(newBest){best=score;save();}[330,262,196].forEach((f,i)=>beep(f,.25,'triangle',.16,f,.3+i*.2));}}
+function pen(s,q){s.dead=true;penned++;streak++;streakT=3;topStreak=Math.max(topStreak,streak);const p=10*Math.min(streak,25);score+=p;pops=pops.filter(o=>!o.pen);pop('+'+p,clamp(s.x,L+34,R-34),clamp(s.y,T+26,B-20),INK,streak>9?3:2);pops[pops.length-1].pen=true;burst(s.x,s.y,KIND[s.k].c,9);beep(NOTE(Math.min(streak,16)),.14,'triangle',.15);
+  if(streak%10===0){if(lives<3){lives++;pop('+1 life',dog.x,dog.y-18,RUST);}else{score+=250;pop('Good dog! +250',dog.x,dog.y-18,RUST);}beep(784,.2,'triangle',.15,1046,.1);}
+  if(penned>=level*14){level++;setGates();say(level===3?'Gold sheep. Gates moved!':level===6?'Blue sheep. Gates moved!':SEASONS[(level-1)%4][0]+'. Gates moved!');[523,659,784].forEach((f,i)=>beep(f,.14,'triangle',.13,f,.2+i*.1));}}
+
+function update(dt){
+  time+=dt;bark=Math.max(0,bark-dt);if((streakT-=dt)<=0)streak=0;
+  let dx=dog.tx-dog.x,dy=dog.ty-dog.y,d=hyp(dx,dy),v=Math.min(210,d*9);dog.vx=d>1?dx/d*v:0;dog.vy=d>1?dy/d*v:0;dog.x=clamp(dog.x+dog.vx*dt,5,W-5);dog.y=clamp(dog.y+dog.vy*dt,HUD+6,H-5);if(Math.abs(dog.vx)>8)dog.face=Math.sign(dog.vx);dog.run+=v*dt;
+  for(const s of sheep){if(s.held||s.dead)continue;
+    let ax=0,ay=0,flee=0;const sx=s.x-dog.x,sy=s.y-dog.y,sd=hyp(sx,sy)||1;
+    if(sd<56){flee=1-sd/56;ax+=sx/sd*flee*620;ay+=sy/sd*flee*620;s.fear=1;}
+    for(const w of wolves)if(!w.flee&&w.wait<=0){const wx=s.x-w.x,wy=s.y-w.y,wd=hyp(wx,wy)||1;if(wd<30){ax+=wx/wd*(1-wd/30)*190;ay+=wy/wd*(1-wd/30)*190;}}
+    let cx=0,cy=0,n=0;for(const o of sheep)if(o!==s&&!o.held){const ox=o.x-s.x,oy=o.y-s.y,od=hyp(ox,oy)||1;if(od<10){ax-=ox/od*(10-od)*34;ay-=oy/od*(10-od)*34;}else if(od<44&&o.k===s.k){cx+=ox;cy+=oy;n++;}}
+    if(n){ax+=cx/n*(s.fear>0?3.2:.7);ay+=cy/n*(s.fear>0?3.2:.7);}
+    if((s.t-=dt)<0){s.t=rnd(1,3);s.a=rnd(0,TAU);s.go=Math.random()<.5;}
+    if(s.go&&!flee){ax+=Math.cos(s.a)*22;ay+=Math.sin(s.a)*22;}
+    if(s.in>0){s.in-=dt;const ix=(L+R)/2-s.x,iy=(T+B)/2-s.y,id=hyp(ix,iy)||1;ax+=ix/id*110;ay+=iy/id*110;}
+    const q=gates[s.k],along=q.v?s.y-q.y:s.x-q.x,far=q.v?Math.abs(s.x-q.x):Math.abs(s.y-q.y),mouth=Math.abs(along)<GATE-2;
+    if(mouth&&far<30&&s.fear>0){const pull=[[-1,0],[1,0],[0,-1],[0,1]][q.s];ax+=pull[0]*150;ay+=pull[1]*150;}
+    s.fear=Math.max(0,s.fear-dt*1.2);s.vx+=ax*dt;s.vy+=ay*dt;const f=Math.exp(-dt*2.6);s.vx*=f;s.vy*=f;s.x+=s.vx*dt;s.y+=s.vy*dt;s.ph+=hyp(s.vx,s.vy)*dt;if(Math.abs(s.vx)>4)s.face=Math.sign(s.vx);
+    if(mouth&&(q.s===0?s.x<L:q.s===1?s.x>R:q.s===2?s.y<T:s.y>B)&&s.in<=0){pen(s,q);continue;}
+    if(s.in<=0){const o=(q.v||!mouth)?6:-9,p=(!q.v||!mouth)?6:-9;
+      if(s.x<L+p){s.x=L+p;s.vx=Math.abs(s.vx)*.4+6;}if(s.x>R-p){s.x=R-p;s.vx=-Math.abs(s.vx)*.4-6;}if(s.y<T+o){s.y=T+o;s.vy=Math.abs(s.vy)*.4+6;}if(s.y>B-o){s.y=B-o;s.vy=-Math.abs(s.vy)*.4-6;}}
+  }
+  sheep=sheep.filter(s=>!s.dead);
+  if((spawnT-=dt)<=0){if(sheep.length<goal())flock();spawnT=Math.max(1.6,3.6-level*.2);}
+  if((wolfT-=dt)<=0&&wolves.filter(w=>!w.flee).length<wolfMax()){const[x,y]=edge();wolves.push({x,y,wait:1.6,prey:null,flee:false,ph:0,face:1});wolfT=Math.max(3.5,10-level*.6);beep(150,.5,'triangle',.14,300);if(!wolfSeen){wolfSeen=true;say('Wolf! Run at it or bark');}}
+  for(const w of wolves){if(w.wait>0){w.wait-=dt;continue;}
+    if(hyp(w.x-dog.x,w.y-dog.y)<15)scare(w);
+    let tx,ty,sp=26+Math.min(level,14)*2;
+    if(w.flee){const a=Math.atan2(w.y-dog.y,w.x-dog.x);tx=w.x+Math.cos(a)*50;ty=w.y+Math.sin(a)*50;sp=130;}
+    else if(w.prey){[tx,ty]=[[-40,w.y],[W+40,w.y],[w.x,-40],[w.x,H+40]][[w.x,W-w.x,w.y-HUD,H-w.y].reduce((b,v,i,a)=>v<a[b]?i:b,0)];sp=24+Math.min(level,14);}
+    else{let b=null,bd=1e9;for(const s of sheep)if(!s.held){const e=hyp(s.x-w.x,s.y-w.y);if(e<bd){bd=e;b=s;}}if(b){tx=b.x;ty=b.y;if(bd<9){w.prey=b;b.held=w;beep(500,.2,'square',.06,380);}}else{tx=W/2;ty=H/2;}}
+    const e=hyp(tx-w.x,ty-w.y)||1;w.x+=(tx-w.x)/e*sp*dt;w.y+=(ty-w.y)/e*sp*dt;w.ph+=sp*dt;w.face=tx>w.x?1:-1;if(w.prey){w.prey.x=w.x-w.face*8;w.prey.y=w.y+1;}
+    if(w.x<-9||w.x>W+9||w.y<HUD-9||w.y>H+9){if(w.prey)lose(w);else if(w.flee)w.dead=true;}
+    if(mode!=='play')break;
+  }
+  wolves=wolves.filter(w=>!w.dead);
+}
+let wolfSeen=false;
+function drawSheep(s){const k=KIND[s.k],x=s.x|0,y=s.y|0,st=(s.ph/4|0)%2;rect(x-4,y+4,9,1,SHADE);rect(x-3,y+2,1,2+st,INK);rect(x+2,y+2,1,3-st,INK);rect(x-5,y-3,10,5,INK);rect(x-4,y-4,8,7,INK);rect(x-4,y-3,8,5,k.c);rect(x-3,y-4,2,1,k.c);rect(x+1,y-4,2,1,k.c);const f=s.face>0?x+3:x-6;rect(f,y-4,3,4,k.f);rect(f+(s.face>0?1:1),y-3,1,1,s.k===0?CREAM:INK);}
+function drawBeast(x,y,f,ph,c,m,ear){x|=0;y|=0;const r=(ph/7|0)%2;rect(x-5,y+4,11,1,SHADE);rect(x-4,y+1,1,3+r,c);rect(x-2,y+1,1,4-r,c);rect(x+2,y+1,1,3+r,c);rect(x+4,y+1,1,4-r,c);rect(x-5,y-3,10,5,c);rect(x-1,y-1,3,3,m);rect(f>0?x+3:x-7,y-6,5,5,c);rect(f>0?x+8:x-9,y-4,2,2,m);rect(f>0?x+4:x-7,y-8,1,2,ear);rect(f>0?x+6:x-5,y-8,1,2,ear);rect(f>0?x+5:x-5,y-5,1,1,m);rect(f>0?x-8:x+5,y-5+r,3,2,c);}
+const heart=(x,y,c)=>{rect(x,y+1,7,2,c);rect(x+1,y,2,1,c);rect(x+4,y,2,1,c);rect(x+1,y+3,5,1,c);rect(x+2,y+4,3,1,c);rect(x+3,y+5,1,1,c);};
+function panel(w,h){const x=(W-w)/2|0,y=(H-h)/2+8|0;rect(x-2,y-2,w+4,h+4,INK);rect(x,y,w,h,CREAM);return y;}
+function draw(){
+  g.setTransform(1,0,0,1,shake>0?Math.round(rnd(-2,2)):0,shake>0?Math.round(rnd(-2,2)):0);g.drawImage(bg,0,0);
+  for(const w of waves){ring(dog.x,dog.y,w.t*240,CREAM,2);ring(dog.x,dog.y,Math.max(1,w.t*240-7),CREAM);}
+  const all=[...sheep.map(s=>[s.y,()=>drawSheep(s)]),...wolves.filter(w=>w.wait<=0).map(w=>[w.y,()=>drawBeast(w.x,w.y,w.face,w.ph,WOLF,RUST,INK)]),[dog.y,()=>{drawBeast(dog.x,dog.y,dog.face,dog.run,INK,CREAM,INK);rect(dog.x+(dog.face>0?1:-3),dog.y-3,3,4,RUST);}]];
+  all.sort((a,b)=>a[0]-b[0]).forEach(a=>a[1]());
+  for(const w of wolves)if(w.wait>0&&(w.wait*6|0)%2){const x=clamp(w.x,12,W-12),y=clamp(w.y,HUD+12,H-12);rect(x-6,y-8,13,16,RUST);text('!',x,y-5,CREAM,2,.5);}
+  for(const b of bits)rect(b.x,b.y,2,2,b.c);
+  for(const p of pops){const w=p.s.length*4*p.k+3,y=p.y-(1-p.t)*14;rect(p.x-w/2,y-2,w,p.k*5+4,CREAM);text(p.s,p.x,y,p.c,p.k,.5);}
+  g.setTransform(1,0,0,1,0,0);rect(0,0,W,HUD-2,INK);text(score,8,7,CREAM,2);for(let i=0;i<3;i++)heart(W/2-14+i*11,9,i<lives?RUST:SHADE);
+  if(streak>1)text('x'+streak,W/2-28,7,GOLD,2,1);
+  text(muted?'Off':'Snd',W-34,7,muted?WOLF:CREAM,2,1);rect(W-20,7,4,10,CREAM);rect(W-12,7,4,10,CREAM);
+  rect(0,HUD-3,W*(1-(level*14-penned)/14),2,GOLD);const bw=36;rect(W/2+28,11,bw,4,SHADE);rect(W/2+28,11,bw*(1-bark/3),4,bark>0?STONE:GOLD);
+  if(toastT>0&&mode==='play'){const w=toast.length*8+12;rect((W-w)/2,HUD+26,w,19,INK);text(toast,W/2,HUD+31,CREAM,2,.5);}
+  if(mode==='title'){const y=panel(244,172);text('Good Dog',W/2,y+14,INK,6,.5);const r=[['Drag to run your dog',INK],['Sheep run away from you',INK],['Push them to their color',INK],['Tap to bark at wolves',RUST]];r.forEach((l,i)=>text(l[0],W/2,y+58+i*17,l[1],2,.5));text('Tap to start',W/2,y+138,(time*2|0)%2?GOLD:INK,3,.5);if(best)text('Best '+best,W/2,y+158,WOOD,2,.5);}
+  if(mode==='over'){const y=panel(232,142);text(newBest?'New best!':'Wolves win',W/2,y+12,RUST,4,.5);text(score,W/2,y+42,INK,6,.5);text('Penned '+penned+'  Streak '+topStreak,W/2,y+82,WOOD,2,.5);text('Best '+best,W/2,y+98,WOOD,2,.5);if(overT>1)text('Tap to play',W/2,y+118,INK,3,.5);}
+  if(paused){const y=panel(160,58);text('Paused',W/2,y+10,INK,4,.5);text('Tap to resume',W/2,y+40,WOOD,2,.5);}
+}
+let lead=null,downAt=0,downX=0,downY=0;
+const aim=e=>{dog.tx=clamp(e.clientX/S,5,W-5);dog.ty=clamp(e.clientY/S-(e.pointerType==='touch'?12:0),HUD+6,H-5);};
+cv.addEventListener('pointerdown',e=>{e.preventDefault();try{ac||=new(window.AudioContext||window.webkitAudioContext)();ac.resume();}catch{}
+  const x=e.clientX/S,y=e.clientY/S;
+  if(y<HUD&&x>W-64){if(x>W-27){if(mode==='play')paused=!paused;}else{muted=!muted;save();}return;}
+  if(paused){paused=false;return;}if(mode==='title'){aim(e);start();return;}if(mode==='over'){if(overT>1){aim(e);start();}return;}
+  if(lead!==null){doBark();return;}lead=e.pointerId;downAt=performance.now();downX=x;downY=y;});
+cv.addEventListener('pointermove',e=>{if(e.pointerId!==lead)return;if(hyp(e.clientX/S-downX,e.clientY/S-downY)>5)downAt=0;aim(e);});
+const up=e=>{if(e.pointerId!==lead)return;lead=null;if(e.type==='pointerup'&&performance.now()-downAt<220)doBark();};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+addEventListener('keydown',e=>{if(e.code==='Space')doBark();if(e.code==='KeyP'&&mode==='play')paused=!paused;});
+addEventListener('touchmove',e=>e.preventDefault(),{passive:false});addEventListener('resize',resize);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')paused=true;});
+let last=0;
+function frame(t){const dt=Math.min(.033,(t-last)/1000||0);last=t;
+  if(!paused){if(lead!==null&&downAt&&performance.now()-downAt>220){dog.tx=downX;dog.ty=Math.max(HUD+6,downY-12);downAt=0;}
+    if(mode==='play')update(dt);else{time+=dt;overT+=dt;}shake-=dt;toastT-=dt;
+    for(const b of bits){b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=130*dt;b.t-=dt;}bits=bits.filter(b=>b.t>0);for(const p of pops)p.t-=dt;pops=pops.filter(p=>p.t>0);for(const w of waves)w.t+=dt;waves=waves.filter(w=>w.t<.4);}
+  draw();requestAnimationFrame(frame);}
+resize();setGates();for(let i=0;i<14;i++)sheep.push(mk(i%2,rnd(L+15,R-15),rnd(T+15,B-15)));requestAnimationFrame(frame);
+</script>
+</body>
+</html>
