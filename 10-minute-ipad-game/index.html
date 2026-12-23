@@ -72,7 +72,7 @@ const BONUS={j:40,x:40,z:40,qu:40,k:15,v:15,w:10,y:10,f:10};
 
 let W,H,D,size,bx,by,land;
 let mode='title',paused=false,cols=[],next=[],off=0,score=0,shown=0,level=1,words=0,tiles=0,combo=0,freeze=0,freezeMax=1,danger=0,idle=0,clock=0,shake=0;
-let path=[],finger=null,hint=[],bits=[],waves=[],pops=[],best=0,bestWord='',bestPts=0,longest='',log=[],missed=null,isBest=false,muted=false,goal='',dropT=0,played=0,overT=0,bump=0;
+let path=[],finger=null,hint=[],bits=[],waves=[],pops=[],best=0,bestWord='',bestPts=0,longest='',log=[],missed=null,isBest=false,muted=false,goal='',dropT=0,stuckT=0,played=0,overT=0,bump=0;
 try{best=+localStorage.fullStopBest||0;muted=localStorage.fullStopMuted==='1';played=+localStorage.fullStopPlayed||0;}catch{}
 const save=()=>{try{localStorage.fullStopBest=best;localStorage.fullStopMuted=muted?1:0;localStorage.fullStopPlayed=played;}catch{}};
 
@@ -87,7 +87,7 @@ const note=i=>294*2**([0,2,4,7,9][i%5]/12+Math.floor(i/5));
 // ---- letters
 function letter(){
   const all=[...cols.flat(),...next].filter(t=>!t.blot),v=all.filter(t=>'aeiou'.includes(t.ch)).length,ratio=all.length?v/all.length:.4;
-  if(Math.random()<(ratio<.36?.75:ratio>.46?.18:.41))return pick(VOWELS);
+  if(Math.random()<(ratio<.36?.75:ratio>.46?.18:.41)){let ch;for(let i=0;i<4;i++){ch=pick(VOWELS);if(all.filter(t=>t.ch===ch).length<6)break;}return ch;}
   if(Math.random()<.045+level*.002&&!all.some(t=>RARE.includes(t.ch)))return pick(RARE);
   let ch;for(let i=0;i<4;i++){ch=pick(CONS);if(all.filter(t=>t.ch===ch).length<4)break;}return ch;
 }
@@ -106,7 +106,7 @@ function solve(done){
 function longestWord(){let b=null;solve((s,t)=>{if((!b||s.length>b.word.length)&&!SHY.test(s))b={word:s,path:[...t]};});return b;}
 function someWord(n){let b=null;solve((s,t)=>{if(s.length===n&&!SHY.test(s)){b=[...t];return true;}});return b;}
 // Never leave a board with nothing to spell: re-deal a few letters until there is.
-function ensure(){for(let k=0;k<12;k++){let n=0;solve(()=>++n>=6);if(n>=6)return;const all=cols.flat().filter(t=>!t.blot);if(all.length<COLS*2)return;for(let i=0;i<3;i++){const t=pick(all);t.ch=letter();t.wob=1;}}}
+function ensure(force){for(let k=0;k<12;k++){let n=0;solve(()=>++n>=6);if(n>=6)return;const all=cols.flat().filter(t=>!t.blot);if(!force&&all.length<COLS*2||!all.length)return;for(let i=0;i<3;i++){const t=pick(all);t.ch=letter();t.wob=1;}}}
 
 // ---- flow
 function title(){mode='title';cols=[];for(let c=0;c<COLS;c++)cols.push([]);path=[];next=[];off=0;log=[];
@@ -124,7 +124,8 @@ function blast(){const e=path[path.length-1],p=need(spell().length),out=new Set(
   for(const t of cols.flat()){const dc=Math.abs(t.c-e.c),dr=Math.abs(t.r-e.r);if(path.includes(t))continue;
     if(p===1?dc+dr<2:p===2?dc<2&&dr<2:p===3?dc+dr<4&&dc<3&&dr<3:dc<4&&dr<3)out.add(t);}return out;}
 const onGoal=()=>!!goal&&path.length>2&&path[path.length-1].ch===goal;
-function newGoal(old){const on=[...'eeessdtrnylhg'].filter(ch=>ch!==old&&cols.flat().filter(t=>t.ch===ch).length>1);goal=on.length?pick(on):'';}
+// Only ask for an ending that some word on the board already has.
+function newGoal(old){const ends=new Set();solve((s,t)=>{ends.add(t[t.length-1].ch);});const on=[...'eeessdtrnylhg'].filter(ch=>ch!==old&&ends.has(ch));goal=on.length?pick(on):'';}
 const value=()=>{const l=spell().length;let v=10*l*(l-2);for(const t of path)v+=BONUS[t.ch]||0;return v*(path.some(t=>t.bold)?2:1)*(onGoal()?3:1);};
 
 function submit(){
@@ -173,6 +174,8 @@ function step(dt){
   const low=h<3||h<5&&cols.flat().length<COLS*2.5;
   // A lone tower with no neighbours can't be spelled away, so fresh letters drop in beside it.
   if(!low&&(dropT-=dt)<0&&cols.flat().length<COLS*2.3){dropT=.28;const i=cols.reduce((m,c,j)=>c.length<cols[m].length?j:m,0);cols[i].push(tile(letter(),i,cols[i].length,{vis:ROWS}));}
+  // Twice a second, make sure there is something to spell; if not, add a letter or change a few.
+  if(!low&&!finger&&(stuckT-=dt)<0){stuckT=.5;let any=false;solve(()=>any=true);if(!any){const i=cols.reduce((m,c,j)=>c.length<cols[m].length?j:m,0);if(cols[i].length<h-1)cols[i].push(tile(letter(),i,cols[i].length,{vis:ROWS}));else ensure(true);}}
   if(freeze>0){freeze-=dt*(finger?.35:1);if(freeze<=0)combo=0;}
   if(!top&&(low||freeze<=0)){off+=dt/(low?(finger?5:.9):rowTime()*(finger?1.6:1));if(h+off>ROWS)off=ROWS-h;
     if(off>=1){off-=1;cols.forEach((c,i)=>{c.unshift(next[i]);c.forEach((t,r)=>{if(r)t.vis+=1;else t.vis=0;t.r=r;});});makeRow();ensure();if(words>1&&!cols.flat().some(t=>t.ch===goal))newGoal(goal);}}
@@ -217,7 +220,8 @@ function draw(){
   for(const w of waves){const e=1-(1-w.t)**3;ctx.globalAlpha=(1-w.t)*.85;ctx.fillStyle=DOT;ctx.beginPath();ctx.arc(w.x,w.y,size*(.35+w.p*.62)*e+size*.1,0,TAU);ctx.fill();ctx.globalAlpha=1;}
   for(const b of bits){ctx.fillStyle=b.c;ctx.beginPath();ctx.arc(b.x,b.y,b.r*(1-b.t/b.l),0,TAU);ctx.fill();}
   // The word in progress, above the line where a finger can't cover it.
-  if(path.length&&mode==='play'){const s=spell(),ok=VALID.has(s),fs=Math.min(size*.62,bw/(s.length+1)*1.35),y=topY-size*.78;ctx.font=`800 ${fs}px ${FONT}`;const t=esc(s),w=ctx.measureText(t).width;ctx.fillStyle=ok?BLUE:INK;ctx.fillText(t,bx+bw/2,y);if(ok){ctx.fillStyle=DOT;ctx.beginPath();ctx.arc(bx+bw/2+w/2+fs*.17,y+fs*.27,fs*.11,0,TAU);ctx.fill();}}
+  if(path.length&&mode==='play'){const s=spell(),ok=VALID.has(s),fs=Math.min(size*.62,bw/(s.length+1)*1.35),y=topY-size*.78;ctx.font=`800 ${fs}px ${FONT}`;const t=esc(s),w=ctx.measureText(t).width;ctx.fillStyle=ok?BLUE:INK;ctx.fillText(t,bx+bw/2,y);if(ok){ctx.fillStyle=DOT;ctx.beginPath();ctx.arc(bx+bw/2+w/2+fs*.17,y+fs*.27,fs*.11,0,TAU);ctx.fill();
+    if(w<bw*.62){ctx.fillStyle=onGoal()?'#b3260f':INK;ctx.textAlign='right';ctx.font=`700 ${size*.29}px ${FONT}`;ctx.fillText('+'+((value()+blow.size*10)*(freeze>0&&words?Math.min(combo+1,9):1)).toLocaleString(),bx+bw,y+size*.06);ctx.textAlign='center';}}}
   else if(mode==='play'){ctx.font=`600 ${size*.27}px ${FONT}`;ctx.fillStyle=danger>0?'#b3260f':INK;const s=danger>0?'At the line! Spell anything':combo>1?'×'+combo+' streak: spell again before it moves':goal?'End a word on '+goal.toUpperCase()+' for ×3':words?'':'Drag through touching letters to spell';if(s)ctx.fillText(s,bx+bw/2,topY-size*.68);}
   for(const p of pops){if(p.t<0)continue;const e=Math.min(1,p.t*6),a=clamp((1.35-p.t)*3,0,1),f=size*(p.big?.8:.5)*(1.25-.25*e);ctx.globalAlpha=a;ctx.lineJoin='round';ctx.strokeStyle=WHITE;ctx.fillStyle=INK;const y=p.y-p.t*size*.5;ctx.font=`800 ${f}px ${FONT}`;ctx.lineWidth=f*.28;ctx.strokeText(p.s,p.x,y);ctx.fillText(p.s,p.x,y);if(p.k){ctx.font=`800 ${f*.55}px ${FONT}`;ctx.lineWidth=f*.2;ctx.fillStyle='#c9301a';ctx.strokeText(p.k,p.x,y+f*.78);ctx.fillText(p.k,p.x,y+f*.78);}ctx.globalAlpha=1;}
   $('score').firstChild.textContent=Math.round(shown).toLocaleString();
