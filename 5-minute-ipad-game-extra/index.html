@@ -44,6 +44,11 @@ const save=()=>{try{localStorage.goodFencesBest=best;localStorage.goodFencesMute
 function beep(f,d=.12,type='triangle',v=.16,to=f,at=0) { if (!ac||muted) return; const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain(); o.type=type; o.frequency.setValueAtTime(f,t); o.frequency.exponentialRampToValueAtTime(to,t+d); g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.001,t+d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t+d); }
 const NOTE=i=>262*2**([0,2,4,7,9][i%5]/12+Math.floor(i/5));
 
+// A quiet plucked tune that picks up a little each level.
+const TUNE=[0,2,4,2,5,4,2,-1,1,2,4,5,4,2,1,-1,0,2,4,7,5,4,2,-1,4,2,1,2,0,-1,0,-1];
+let beat=0,beatT=0;
+function tune(dt){if((beatT-=dt)>0)return;beatT=Math.max(.2,.36-level*.012);const n=TUNE[beat%32];if(n>=0)beep(NOTE(n),.22,'triangle',.035);if(beat%4===0)beep(NOTE([0,3,1,0][(beat>>3)%4])/2,.4,'triangle',.05);beat++;}
+
 // ---- state
 let mode='title',paused=false,time=0,score=0,lives=3,housed=0,level=1,chain=0,chainT=0,bestBank=0,spawnT=0,wolfT=0,shake=0,overT=0,newBest=false,toast='',toastT=0,spawned=0,slow=0;
 let herd=[],fences=[],barns=[],bits=[],pops=[];
@@ -96,7 +101,7 @@ function update(dt){
   time+=dt;shake=Math.max(0,shake-dt);toastT-=dt;
   for(const b of bits){b.t-=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=120*dt;}bits=bits.filter(b=>b.t>0);
   for(const p of pops){p.t-=dt;p.y-=12*dt;}pops=pops.filter(p=>p.t>0);for(const b of barns)b.pop=Math.max(0,b.pop-dt);
-  if(mode==='over'){overT+=dt;return;}if(mode!=='play')return;
+  if(mode==='over'){overT+=dt;return;}if(mode!=='play')return;tune(dt);
   // Time slows while a fence is being drawn, but only briefly, so holding a finger down can't stall the farm.
   if(drafts.size&&slow>0){slow-=dt;dt*=.35;}else if(!drafts.size)slow=Math.min(1.4,slow+dt*1.2);
   if(chain&&(chainT-=dt)<=0)chain=0;
