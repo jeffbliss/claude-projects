@@ -104,7 +104,7 @@ function swim(dt){
 function update(dt){
   time+=dt;toastT-=dt;shake-=dt;safe-=dt;overT+=dt;
   for(const b of bits){b.t-=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=90*dt;}bits=bits.filter(b=>b.t>0);for(const p of pops){p.t-=dt;p.y-=14*dt;}pops=pops.filter(p=>p.t>0);for(const f of fly){f.t+=dt;f.vy-=130*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;}fly=fly.filter(f=>f.y>-10);
-  if(mode==='title'){finger.down=true;finger.x=W/2+Math.cos(time*.7)*W*.36;finger.y=H*.62+Math.sin(time*1.4)*H*.13;if(!row.length)row=[0,0,1,2,2,3,4,1].map((k,i)=>({k,d:(i+1)*GAP+3,ox:0,oy:0,x:0,y:0,face:1}));}
+  if(mode==='title'){finger.down=true;finger.x=W/2+Math.cos(time*.7)*W*.36;finger.y=H*.66+Math.sin(time*1.4)*H*.07;if(!row.length)row=[0,0,1,2,2,3,4,1].map((k,i)=>({k,d:(i+1)*GAP+3,ox:0,oy:0,x:0,y:0,face:1}));}
   if(mode==='over')return;
   if(mode==='play'){
     if(under){air-=dt/1.25;if(air<=0||finger.down){under=false;air=Math.max(0,air);burst(me.x,me.y,POND[(level-1)%4][2],8);}}else air=Math.min(1,air+dt*.55);
@@ -135,7 +135,8 @@ const colors=k=>({i:INK,o:ORANGE,...KIND[k]});
 function draw(){
   const p=POND[(level-1)%4];g.setTransform(1,0,0,1,0,0);if(shake>0)g.translate(Math.round(rnd(-3,3)),Math.round(rnd(-3,3)));g.drawImage(bg,0,0);
   const bob=i=>Math.round(Math.sin(time*5+i*.9)*.8);
-  for(const o of loose){if(o.cd>0)ring(o.x,o.y+3,12-o.cd*7,p[2]);rect(o.x-5,o.y+5,10,1,p[2]);sprite(DUCKLING,o.x,o.y+bob(o.x),o.face,colors(o.k));}
+  const pair=new Set(row.filter((o,i)=>i&&row[i-1].k===o.k).map(o=>o.k));
+  for(const o of loose){if(pair.has(o.k)&&mode==='play'){const y=o.y-13+Math.sin(time*8)*1.5;rect(o.x-3,y,7,2,INK);rect(o.x-2,y,5,1,GOLD);rect(o.x-2,y+2,5,1,INK);rect(o.x-1,y+1,3,1,GOLD);rect(o.x-1,y+3,3,1,INK);rect(o.x,y+2,1,1,GOLD);}if(o.cd>0)ring(o.x,o.y+3,12-o.cd*7,p[2]);rect(o.x-5,o.y+5,10,1,p[2]);sprite(DUCKLING,o.x,o.y+bob(o.x),o.face,colors(o.k));}
   for(let i=row.length;i--;){const o=row[i];if(!under)rect(o.x-5,o.y+5,10,1,p[2]);sprite(DUCKLING,o.x,o.y+(under?2:bob(i)),o.face,colors(o.k),under&&p[3]);}
   if(under){sprite(LEAD,me.x,me.y+1,me.face,0,p[3]);for(let i=0;i<4;i++)rect(me.x+Math.sin(time*9+i*2)*6,me.y-4-((time*22+i*5)%12),2,2,p[2]);}
   else if(!(safe>0&&mode==='play'&&time>2&&(time*10|0)%2)){rect(me.x-8,me.y+6,16,1,p[2]);sprite(LEAD,me.x,me.y-1+bob(-1),me.face,{i:INK,h:MOSS,o:ORANGE,c:CREAM,b:BROWN,w:'#a98362'});}
@@ -150,8 +151,8 @@ function draw(){
   rect(W-20,11,3,4,CREAM);rect(W-17,9,2,8,CREAM);rect(W-15,7,1,12,CREAM);if(muted){for(let i=0;i<6;i++){rect(W-12+i,10+i,1,1,RUST);rect(W-7-i,10+i,1,1,RUST);}}else{rect(W-11,11,1,4,CREAM);rect(W-8,9,1,8,CREAM);}
   if(mode==='play'){if(chain>1){label('Chain x'+chain,W/2,HUD+8,GOLD,3);rect(W/2-24,HUD+27,Math.round(48*chainT/3.4),2,GOLD);}if(toastT>0)label(toast,W/2,H-34,CREAM,2);}
   if(paused&&mode==='play'){rect(W/2-70,H/2-26,140,52,INK);text('Paused',W/2,H/2-16,CREAM,4,.5);text('Tap to go on',W/2,H/2+10,GOLD,2,.5);}
-  if(mode==='title'){label('Ducks',W/2,H*.13,CREAM,9);label('in a row',W/2,H*.13+54,GOLD,6);
-    const y=H*.8;rect(W/2-122,y-8,244,46,INK);text('Match three alike to fly home',W/2,y,CREAM,2,.5);text('Lift your finger to duck',W/2,y+16,GOLD,2,.5);if((time*2|0)%3)label('Tap to play',W/2,H*.44,CREAM,3);}
+  if(mode==='title'){label('Ducks',W/2,H*.1+6,CREAM,9);label('in a row',W/2,H*.1+58,GOLD,6);
+    const y=H*.8;rect(W/2-122,y-8,244,46,INK);text('Three alike in a row fly home',W/2,y,CREAM,2,.5);text('Lift your finger to duck',W/2,y+16,GOLD,2,.5);if((time*2|0)%3)label('Tap to play',W/2,H*.1+101,CREAM,3);}
   if(mode==='over'){const y=H/2-58;rect(W/2-104,y,208,116,INK);text('All ruffled',W/2,y+12,CREAM,4,.5);text(score,W/2,y+40,GOLD,5,.5);text(newBest?'New best!':'Best '+best,W/2,y+72,newBest?RUST:GREY,2,.5);text(home+' home - top chain x'+topChain,W/2,y+86,GREY,1,.5);if(overT>.8&&(time*2|0)%3)text('Tap to play again',W/2,y+98,CREAM,2,.5);}
 }
 
