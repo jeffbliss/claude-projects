@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#3a2f35">
+<title>Good Fences</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #3a2f35; overscroll-behavior: none; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="Good Fences: draw fences to bounce wandering animals into the barn that matches them. Don't let them leave the farm."></canvas>
+<script>
+'use strict';
+// Third in the family: in Roundup you are the rope, in Good Dog you are the dog, here you are the farmer.
+// Whole-pixel rects in fixed colors only; each level swaps the four quilt-patch ground colors.
+const INK='#3a2f35',CREAM='#f7efdc',WOOD='#8a5f43',PLANK='#e8cfa0',RUST='#b0503f',GOLD='#dba23f',ROSE='#d98b84',TEAL='#4f8087',GREY='#77737c',SHADE='#5d4a4a';
+const QUILT=[['#b3bf8c','#a6b47f','#bcc697','#abb985'],['#d2c088','#c6b47b','#dac995','#cbb980'],['#cfa67c','#c39a70','#d7b089','#c8a076'],['#a9b7ae','#9daca3','#b3c0b7','#a3b2a8']];
+const KIND=[CREAM,GOLD,ROSE,TEAL];
+// i ink, c cream, k kind color, r rust, g gold, . clear. Sprites face right.
+const ART=[
+['................','....iiiiii......','..iikckkckii....','.ikkkckkkckiiii.','.ikckkkckkiiiiii','ikkkkckkkkiiicii','ikckkkkckkiiiiii','.ikkckkkkckiiii.','.ikkkkckkkki....','..iiiiiiiii.....','...ii...ii......','...ii...ii......'],
+['..........r.r...','.ii......irrri..','ikki....ikkkki..','ikkki...ikkikki.','ikkkkiiikkkkkggg','ikkkkkkkkkkkrg..','.ikkccckkkkkri..','.ikkkccckkkki...','..ikkkkkkkki....','...iiiiiiii.....','.....g..g.......','....gg.gg.......'],
+['...........i..i.','...iiiiiiiikiiki','..ikkkkkkkkkkkki','i.ikkkkkkkkikkki','.iikkkkkkkkkkkrr','iikkkkkkkkkkkkir','..ikkkkkkkkkkkrr','..ikkkkkkkkkkki.','..ikkkkkkkkkki..','...iiiiiiiiii...','...ii.....ii....','...ii.....ii....'],
+['.........iiii...','........ikkkki..','........ikkikki.','........ikkkkggg','.i......ikkkkgg.','iki....iccccci..','ikkiiiiikkkki...','ikkkkcckkkkki...','.ikkkkccckkki...','..iiiiiiiiii....','.....g...g......','....gg..gg......']];
+const WOLF=['...........i..i.','...........iwiwi','i..........iwwwi','wi...iiiiiiwwrwi','wwi.iwwwwwwwwwwi','.wwiwwwwwwwwwccc','..iwwwwwwwwwicii','..iwwwwwwwwwwi..','..iwwwiiiiwwwi..','..iwi.....iwi...','..iwi.....iwi...','..ii......ii....'];
+const cv=document.getElementById('c'),ctx=cv.getContext('2d',{alpha:false}),bg=document.createElement('canvas'),bx=bg.getContext('2d');
+const HUD=26,TAU=Math.PI*2,BW=19,BH=16,MAXLEN=66,MAXF=3;
+let W,H,S,g=ctx;
+const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),hyp=Math.hypot;
+function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h);}
+function sprite(a,x,y,face,k){x=Math.round(x)-8;y=Math.round(y)-6;const C={i:INK,c:CREAM,k,r:RUST,g:GOLD,w:GREY};a.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(C[r[i]])rect(x+(face<0?15-i:i),y+j,1,1,C[r[i]]);});}
+const F = {A:'25755',B:'65656',C:'34443',D:'65556',E:'74647',F:'74644',G:'34553',H:'55755',I:'72227',J:'11152',K:'55655',L:'44447',M:'57755',N:'65555',O:'25552',P:'65644',Q:'25563',R:'65655',S:'34216',T:'72222',U:'55557',V:'55552',W:'55775',X:'55255',Y:'55222',Z:'71247',0:'75557',1:'26227',2:'61247',3:'61216',4:'55711',5:'74616',6:'34757',7:'71122',8:'75757',9:'75716','+':'02720','!':'22202','.':'00002',',':'00024','-':'00700',':':'02020',"'":'22000','?':'61202','=':'07070'};
+function text(s,x,y,c,k=2,al=0) { s=String(s).toUpperCase(); x=Math.round(x-(s.length*4-1)*k*al); for (const ch of s) { const g=F[ch]; if (g) for (let j=0;j<5;j++) for (let i=0;i<3;i++) if (g[j]>>(2-i)&1) rect(x+i*k,y+j*k,k,k,c); x+=4*k; } }
+
+// ---- sound
+let ac,muted=false,best=0;
+try{muted=localStorage.goodFencesMuted==='1';best=+localStorage.goodFencesBest||0;}catch{}
+const save=()=>{try{localStorage.goodFencesBest=best;localStorage.goodFencesMuted=muted?1:0;}catch{}};
+function beep(f,d=.12,type='triangle',v=.16,to=f,at=0) { if (!ac||muted) return; const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain(); o.type=type; o.frequency.setValueAtTime(f,t); o.frequency.exponentialRampToValueAtTime(to,t+d); g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.001,t+d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t+d); }
+const NOTE=i=>262*2**([0,2,4,7,9][i%5]/12+Math.floor(i/5));
+
+// A quiet plucked tune that picks up a little each level.
+const TUNE=[0,2,4,2,5,4,2,-1,1,2,4,5,4,2,1,-1,0,2,4,7,5,4,2,-1,4,2,1,2,0,-1,0,-1];
+let beat=0,beatT=0;
+function tune(dt){if((beatT-=dt)>0)return;beatT=Math.max(.2,.36-level*.012);const n=TUNE[beat%32];if(n>=0)beep(NOTE(n),.22,'triangle',.035);if(beat%4===0)beep(NOTE([0,3,1,0][(beat>>3)%4])/2,.4,'triangle',.05);beat++;}
+
+// ---- state
+let mode='title',paused=false,time=0,score=0,lives=3,housed=0,level=1,chain=0,chainT=0,bestBank=0,spawnT=0,wolfT=0,shake=0,overT=0,newBest=false,toast='',toastT=0,spawned=0,slow=0;
+let herd=[],fences=[],barns=[],bits=[],pops=[];
+const drafts=new Map();
+const kinds=()=>level<3?2:level<5?3:4,need=()=>level*8,speed=()=>Math.min(38,17+level*1.7);
+const wolfMax=()=>level<2?0:level<6?1:level<10?2:3;
+
+function resize(){const ow=W,oh=H;S=Math.max(2,Math.round(Math.min(innerWidth,innerHeight)/270));W=cv.width=Math.ceil(innerWidth/S);H=cv.height=Math.ceil(innerHeight/S);
+  if(ow){const fx=W/ow,fy=(H-HUD)/(oh-HUD);for(const o of[...herd,...barns]){o.x*=fx;o.y=HUD+(o.y-HUD)*fy;}fences=[];drafts.clear();}
+  paint();}
+function paint(){bg.width=W;bg.height=H;g=bx;const q=QUILT[(level-1)%4],P=44;
+  for(let j=0;j*P<H;j++)for(let i=0;i*P<W;i++){const x=i*P,y=HUD+j*P,n=(i*7+j*5+i*j)%4,c=q[n],d=q[(n+1)%4];rect(x,y,P,P,c);
+    if(n===0)for(let k=5;k<P;k+=8)rect(x+3,y+k,P-6,2,d);if(n===1)for(let k=0;k<9;k++)rect(x+6+(k%3)*14,y+7+(k/3|0)*14,3,3,d);if(n===2)for(let k=5;k<P;k+=8)rect(x+k,y+3,2,P-6,d);}
+  for(let x=0;x<W;x+=P)for(let y=HUD;y<H;y+=6)rect(x,y,1,3,CREAM);for(let y=HUD;y<H;y+=P)for(let x=0;x<W;x+=6)rect(x,y,3,1,CREAM);
+  g=ctx;}
+function placeBarns(){barns=[];const n=kinds();for(let k=0;k<n;k++){let b;for(let i=0;i<400;i++){b={k,x:rnd(52,W-52),y:rnd(HUD+48,H-44),pop:.5};const gap=i<250?92:62;if(barns.every(o=>hyp(o.x-b.x,(o.y-b.y)*1.1)>gap)&&herd.every(o=>hyp(o.x-b.x,o.y-b.y)>34))break;}barns.push(b);}}
+function start(){mode='play';paused=false;time=score=housed=chain=chainT=bestBank=spawned=0;lives=3;level=1;spawnT=.6;wolfT=4;herd=[];fences=[];bits=[];pops=[];drafts.clear();newBest=false;slow=1.4;placeBarns();paint();say('Bounce them home!',3);beep(392,.12);beep(523,.2,'triangle',.16,523,.12);}
+function say(s,t=2){toast=s;toastT=t;}
+function burst(x,y,c,n=10){for(let i=0;i<n;i++){const a=rnd(0,TAU),v=rnd(15,60);bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-25,t:rnd(.3,.7),c});}}
+function spawn(wolf){
+  const k=wolf?-1:Math.random()*kinds()|0,home=barns[k],s=Math.random()*(W+H-HUD)*2;let x,y;
+  if(s<W)[x,y]=[s,HUD];else if(s<2*W)[x,y]=[s-W,H];else if(s<2*W+H-HUD)[x,y]=[0,HUD+s-2*W];else[x,y]=[W,HUD+s-2*W-H+HUD];
+  let tx=W/2+rnd(-.28,.28)*W,ty=(H+HUD)/2+rnd(-.28,.28)*(H-HUD);
+  if(spawned===0&&!wolf){tx=home.x;ty=home.y;} // the first one walks itself home, to show what barns are for
+  if(wolf){const p=herd.filter(o=>o.k>=0&&o.wait<=0)[0];if(p){tx=p.x;ty=p.y;}}
+  const d=hyp(tx-x,ty-y)||1,v=speed()*(wolf?1.15:rnd(.85,1.15)),gold=!wolf&&spawned>6&&Math.random()<.08;
+  herd.push({k,x,y,vx:(tx-x)/d*v,vy:(ty-y)/d*v,wait:wolf?2:1,cd:0,last:null,bank:0,gold,face:tx<x?-1:1});if(!wolf){if(++spawned===2)say('Drag to draw a fence',3.5);}else{beep(220,.7,'triangle',.14,440);say('Wolf!',1.5);}
+}
+// One movement step, shared by the real animals and the dotted preview so the preview never lies.
+function step(o,dt,segs){
+  o.x+=o.vx*dt;o.y+=o.vy*dt;if((o.cd-=dt)<=0)o.last=null;
+  for(const f of segs){if(o.last===f)continue;const dx=f.x2-f.x1,dy=f.y2-f.y1,l=hyp(dx,dy);if(l<8)continue;
+    const t=clamp(((o.x-f.x1)*dx+(o.y-f.y1)*dy)/(l*l),0,1);if(hyp(o.x-f.x1-dx*t,o.y-f.y1-dy*t)>7)continue;
+    const nx=-dy/l,ny=dx/l,dot=o.vx*nx+o.vy*ny;o.vx-=2*dot*nx;o.vy-=2*dot*ny;o.last=f;o.cd=.6;return f;}
+  for(const b of barns){const px=BW+4-Math.abs(o.x-b.x),py=BH+4-Math.abs(o.y-b.y);if(px<=0||py<=0)continue;if(o.k===b.k)return b;
+    if(px<py){const s=Math.sign(o.x-b.x)||1;o.vx=Math.abs(o.vx)*s;o.x+=px*s;}else{const s=Math.sign(o.y-b.y)||1;o.vy=Math.abs(o.vy)*s;o.y+=py*s;}return b;}
+}
+function snap(f){fences=fences.filter(o=>o!==f);for(let i=0;i<8;i++)burst(f.x1+(f.x2-f.x1)*i/7,f.y1+(f.y2-f.y1)*i/7,PLANK,2);beep(150,.1,'square',.06,80);}
+function hurt(msg,x,y){lives--;shake=.35;chain=0;pops.push({s:msg,x:clamp(x,40,W-40),y:clamp(y,HUD+20,H-20),t:1.4,c:RUST});beep(230,.4,'sawtooth',.1,70);
+  if(lives<=0){mode='over';overT=0;drafts.clear();if(score>best){best=score;newBest=true;}save();for(let i=0;i<4;i++)beep(NOTE(6-i),.25,'triangle',.15,NOTE(6-i),.3+i*.17);}}
+function home(o,b){
+  chain=chainT>0?chain+1:1;chainT=4.5;housed++;b.pop=.3;const mult=(1+o.bank)*chain,pts=10*mult*(o.gold?5:1);score+=pts;bestBank=Math.max(bestBank,o.bank);
+  burst(b.x,b.y-6,o.gold?GOLD:KIND[b.k],14);pops.push({s:'+'+pts,x:b.x,y:b.y-26,t:1.1,c:CREAM});
+  if(o.bank>1||chain>1)pops.push({s:o.bank>1?o.bank+' bank shot!':'Chain x'+chain,x:b.x,y:b.y+26,t:1.1,c:GOLD});
+  for(let i=0;i<=Math.min(4,o.bank+1);i++)beep(NOTE(Math.min(12,chain+i*2)),.14,'triangle',.14,NOTE(Math.min(12,chain+i*2)),i*.07);
+  if(housed>=need()){level++;const more=level%3===0&&lives<5;if(more)lives++;paint();placeBarns();fences=[];say(more?'Extra life! Barns moved':'Level '+level+' - barns moved',2.6);for(let i=0;i<5;i++)beep(NOTE(3+i),.16,'square',.05,NOTE(3+i),.25+i*.08);}
+}
+const escaped=o=>o.x<-3||o.x>W+3||o.y<HUD-3||o.y>H+3;
+function update(dt){
+  time+=dt;shake=Math.max(0,shake-dt);toastT-=dt;
+  for(const b of bits){b.t-=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=120*dt;}bits=bits.filter(b=>b.t>0);
+  for(const p of pops){p.t-=dt;p.y-=12*dt;}pops=pops.filter(p=>p.t>0);for(const b of barns)b.pop=Math.max(0,b.pop-dt);
+  if(mode==='over'){overT+=dt;return;}if(mode!=='play')return;tune(dt);
+  // Time slows while a fence is being drawn, but only briefly, so holding a finger down can't stall the farm.
+  if(drafts.size&&slow>0){slow-=dt;dt*=.35;}else if(!drafts.size)slow=Math.min(1.4,slow+dt*1.2);
+  if(chain&&(chainT-=dt)<=0)chain=0;
+  const live=herd.filter(o=>o.k>=0).length;
+  if((spawnT-=dt)<=0||live===0&&spawnT>1){spawn(false);spawnT=Math.max(1.7,5.7-level*.42);}
+  if((wolfT-=dt)<=0&&herd.filter(o=>o.k<0).length<wolfMax()){spawn(true);wolfT=Math.max(6,15-level);}
+  for(const o of[...herd]){
+    if(o.wait>0){o.wait-=dt;continue;}
+    const hit=step(o,dt,fences);if(Math.abs(o.vx)>1)o.face=Math.sign(o.vx);
+    if(hit&&hit.k===undefined){if(o.k<0)snap(hit);else{o.bank++;hit.hp--;burst(o.x,o.y,PLANK,4);beep(NOTE(o.bank+1),.08,'square',.05);if(hit.hp<=0)snap(hit);}}
+    else if(hit&&hit.k===o.k){herd.splice(herd.indexOf(o),1);home(o,hit);continue;}
+    else if(hit){if(o.k>=0)o.bank++;beep(170,.06,'square',.04);}
+    if(escaped(o)){herd.splice(herd.indexOf(o),1);if(o.k>=0){hurt('Wandered off!',o.x,o.y);if(mode!=='play')return;}else if(!o.fed){score+=25;pops.push({s:'Wolf gone +25',x:clamp(o.x,50,W-50),y:clamp(o.y,HUD+20,H-20),t:1.3,c:CREAM});beep(330,.15);}continue;}
+    if(o.k<0&&!o.fed){const p=herd.find(a=>a.k>=0&&a.wait<=0&&hyp(a.x-o.x,a.y-o.y)<12);if(p){herd.splice(herd.indexOf(p),1);o.fed=true;burst(p.x,p.y,KIND[p.k],16);hurt('Snatched!',p.x,p.y);if(mode!=='play')return;}}
+  }
+}
+
+// ---- input: every finger can draw its own fence
+const pos=e=>({x:e.clientX/S,y:e.clientY/S});
+cv.addEventListener('pointerdown',e=>{
+  e.preventDefault();if(!ac){try{ac=new(window.AudioContext||webkitAudioContext)();}catch{}}if(ac&&ac.state!=='running')ac.resume();
+  const p=pos(e);if(p.y<HUD+4&&p.x>W-26){muted=!muted;save();beep(523);return;}
+  if(mode==='play'&&p.y<HUD+4&&p.x>W-54){paused=!paused;drafts.clear();return;}
+  if(mode==='title')return start();if(mode==='over'){if(overT>.9)start();return;}if(paused){paused=false;return;}
+  drafts.set(e.pointerId,{x1:p.x,y1:Math.max(HUD,p.y),x2:p.x,y2:Math.max(HUD,p.y)});try{cv.setPointerCapture(e.pointerId);}catch{}
+});
+cv.addEventListener('pointermove',e=>{const f=drafts.get(e.pointerId);if(!f)return;const p=pos(e),dx=p.x-f.x1,dy=p.y-f.y1,l=hyp(dx,dy),m=Math.min(1,MAXLEN/(l||1));f.x2=f.x1+dx*m;f.y2=Math.max(HUD,f.y1+dy*m);});
+function end(e){const f=drafts.get(e.pointerId);if(!f)return;drafts.delete(e.pointerId);if(e.type!=='pointerup'||mode!=='play')return;
+  if(hyp(f.x2-f.x1,f.y2-f.y1)<12)return;f.hp=3;fences.push(f);if(fences.length>MAXF)snap(fences[0]);beep(180,.06,'square',.07,120);beep(240,.06,'square',.07,150,.07);}
+cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+for(const t of['touchstart','touchmove','gesturestart','contextmenu'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play'){paused=true;drafts.clear();}});
+addEventListener('resize',resize);
+
+// ---- drawing
+function drawFence(f,draft){const l=hyp(f.x2-f.x1,f.y2-f.y1),n=Math.max(1,Math.round(l/11)),k=Math.ceil(l);
+  for(const[o,c]of draft?[[-6,INK],[-5,CREAM],[-4,CREAM],[-2,INK],[-1,CREAM],[0,CREAM]]:[[-6,INK],[-5,PLANK],[-4,WOOD],[-2,INK],[-1,f.hp>1?PLANK:ROSE],[0,WOOD]])for(let i=0;i<=k;i++)rect(f.x1+(f.x2-f.x1)*i/k,f.y1+(f.y2-f.y1)*i/k+o,1,1,c);
+  for(let i=0;i<=n;i++){const x=f.x1+(f.x2-f.x1)*i/n,y=f.y1+(f.y2-f.y1)*i/n;rect(x-2,y-9,4,12,INK);rect(x-1,y-8,2,10,draft?CREAM:f.hp===3?PLANK:f.hp===2?GOLD:RUST);}}
+function drawBarn(b){const x=Math.round(b.x),y=Math.round(b.y)-(b.pop>0?Math.round(Math.sin(b.pop*20)*2):0),c=KIND[b.k];
+  rect(x-BW+1,b.y+BH-1,BW*2,3,SHADE);rect(x-BW,y-5,BW*2,BH+5,INK);rect(x-BW+1,y-4,BW*2-2,BH+3,SHADE);
+  for(let j=0;j<13;j++){const w=8+j;rect(x-w-1,y-17+j,w*2+2,1,INK);rect(x-w,y-17+j,w*2,1,j===0?INK:c);}
+  for(let j=3;j<12;j+=4)rect(x-7-j,y-17+j,14+j*2,1,INK);
+  rect(x-10,y-1,20,BH-1,INK);rect(x-9,y,18,BH-2,b.k===0?RUST:CREAM);sprite(ART[b.k],x,y+8,1,c);}
+function drawAnimal(o){const m=o.k<0,x=o.x,y=o.y;
+  if(o.wait>0){if(Math.sin(time*16)>-.3){const ex=clamp(x,11,W-11),ey=clamp(y,HUD+11,H-11);rect(ex-10,ey-9,20,18,INK);rect(ex-9,ey-8,18,16,m?RUST:CREAM);sprite(m?WOLF:ART[o.k],ex,ey,o.face,KIND[o.k]);}return;}
+  const hop=Math.sin(time*12+x)>0?1:0;rect(x-6,y+6,13,1,SHADE);sprite(m?WOLF:ART[o.k],x,y-hop,o.face,KIND[o.k]);
+  if(o.gold&&Math.sin(time*8)>-.4){rect(x-2,y-12,5,1,CREAM);rect(x,y-14,1,5,CREAM);rect(x+9,y-8,2,2,CREAM);rect(x-10,y-9,2,2,CREAM);}
+  if(!m&&o.bank){const s='x'+(o.bank+1),w=s.length*4+1;rect(x+8,y-12,w+2,9,INK);text(s,x+10,y-10,GOLD,1);}
+  // Anything about to leave the farm gets a flashing mark
+  if(!m){const e={x:x+o.vx*2.2,y:y+o.vy*2.2};if(escaped(e)&&Math.sin(time*18)>-.2){rect(x-3,y-21,7,12,INK);rect(x-1,y-19,3,5,GOLD);rect(x-1,y-13,3,2,GOLD);}}}
+// Only animals the unfinished fence would catch get the long preview, so the field stays readable.
+function meets(o,f){const q={...o};for(let i=0;i<110;i++){const h=step(q,.1,[...fences,f]);if(h===f)return true;if(escaped(q)||h&&h.k===o.k)return false;}return false;}
+function trail(o,segs,n){const q={...o};for(let i=1;i<=n;i++){let hit;for(let j=0;j<4&&!hit;j++)hit=step(q,.07,segs);if(hit&&hit.k!==undefined&&hit.k===o.k){for(let a=0;a<14;a++)rect(hit.x+Math.cos(a/14*TAU)*27,hit.y+Math.sin(a/14*TAU)*27,2,2,CREAM);return;}if(escaped(q))return;rect(q.x,q.y,2,2,o.k<0?RUST:i%2?INK:CREAM);}}
+function heart(x,y,c){rect(x,y+1,9,3,c);rect(x+1,y,3,1,c);rect(x+5,y,3,1,c);rect(x+1,y+4,7,1,c);rect(x+2,y+5,5,1,c);rect(x+3,y+6,3,1,c);rect(x+4,y+7,1,1,c);}
+function label(s,x,y,c,k=1){const w=s.length*4*k;rect(clamp(x-w/2,2,W-w-6)-1,y-3,w+5,5*k+6,INK);text(s,clamp(x-w/2,2,W-w-6)+2,y,c,k);}
+function panel(w,h){const x=(W-w)/2|0,y=(H-h)/2|0;rect(x-3,y-3,w+6,h+6,INK);rect(x,y,w,h,CREAM);for(let i=4;i<w-4;i+=6){rect(x+i,y+3,3,1,RUST);rect(x+i,y+h-4,3,1,RUST);}for(let i=4;i<h-4;i+=6){rect(x+3,y+i,1,3,RUST);rect(x+w-4,y+i,1,3,RUST);}return y;}
+function draw(){
+  const sx=shake>0?Math.round(rnd(-2,2)):0;ctx.drawImage(bg,sx,0);
+  if(mode!=='title'){
+    const segs=[...fences,...[...drafts.values()]];for(const o of herd)if(o.wait<=0)trail(o,segs,[...drafts.values()].some(f=>meets(o,f))?36:7);
+    const all=[...barns.map(b=>[b.y+BH,()=>drawBarn(b)]),...fences.map(f=>[Math.max(f.y1,f.y2),()=>drawFence(f)]),...herd.map(o=>[o.y+4,()=>drawAnimal(o)])].sort((a,b)=>a[0]-b[0]);for(const[,f]of all)f();
+    for(const f of drafts.values())drawFence(f,true);
+    for(const b of bits)rect(b.x,b.y,2,2,b.c);for(const p of pops)label(p.s,p.x,p.y,p.c===RUST?ROSE:p.c,p.s[0]==='+'?2:1);
+  }
+  rect(0,0,W,HUD-2,INK);rect(0,HUD-2,W,2,WOOD);
+  text(mode==='title'?'Best '+best:score,8,8,CREAM,2);
+  if(mode!=='title'){for(let i=0;i<Math.max(3,lives);i++)heart(W/2-Math.max(3,lives)*6+i*12,4,i<lives?ROSE:SHADE);const p=clamp(1-(need()-housed)/8,0,1);rect(W/2-30,15,60,4,SHADE);rect(W/2-30,15,Math.round(60*p),4,GOLD);
+    if(chain>1)text('x'+chain,W/2+38,8,GOLD,2);else text('Lv '+level,W/2+38,10,PLANK,1);
+    for(let i=0;i<MAXF;i++)rect(W/2-58+i*7,7,4,10,i<MAXF-fences.length?PLANK:SHADE);
+    if(mode==='play'){if(paused){for(let i=0;i<5;i++)rect(W-44+i*2,7+i,2,11-i*2,CREAM);}else{rect(W-44,7,3,11,CREAM);rect(W-38,7,3,11,CREAM);}}}
+  rect(W-20,10,3,5,CREAM);rect(W-17,8,2,9,CREAM);if(muted){for(let i=0;i<6;i++){rect(W-13+i,9+i,1,1,ROSE);rect(W-8-i,9+i,1,1,ROSE);}}else{rect(W-13,10,1,5,CREAM);rect(W-10,8,1,9,CREAM);}
+  if(toastT>0&&mode==='play')label(toast,W/2,HUD+12,CREAM,2);
+  if(mode==='title'){const y=panel(236,184);text('Good Fences',W/2,y+14,INK,4,.5);text('Draw fences. Bounce them home.',W/2,y+42,RUST,1,.5);
+    const t=time*22%112,fx=W/2-70,fy=y+92;const b={k:0,x:W/2+62,y:y+68,pop:0};drawBarn(b);drawFence({x1:W/2-22,y1:fy+16,x2:W/2+22,y2:fy+16,hp:3});const ax=fx+Math.min(t,112),ay=t<70?y+66+t*.46:y+98-(t-70)*.5;drawAnimal({k:0,x:ax,y:ay,vx:0,vy:0,wait:0,face:1});
+    ['Match each animal to its barn.','More bounces = more points.','Three fences at a time.','Lose 3 animals and it is over.'].forEach((s,i)=>text(s,W/2,y+119+i*9,SHADE,1,.5));
+    if(Math.sin(time*5)>-.5)text('Tap to play',W/2,y+162,INK,2,.5);}
+  if(mode==='over'&&overT>.5){const y=panel(200,136);text(newBest?'New best!':'Farm closed',W/2,y+14,newBest?RUST:INK,3,.5);text(score,W/2,y+38,INK,5,.5);
+    text('Best '+best,W/2,y+72,SHADE,1,.5);text('Housed '+housed+'   Level '+level,W/2,y+83,SHADE,1,.5);text('Longest bank shot: '+bestBank,W/2,y+94,SHADE,1,.5);if(overT>.9&&Math.sin(time*5)>-.5)text('Tap to retry',W/2,y+112,RUST,2,.5);}
+  if(paused){const y=panel(150,56);text('Paused',W/2,y+13,INK,3,.5);text('Tap to carry on',W/2,y+37,SHADE,1,.5);}
+}
+resize();let last=performance.now();
+function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(!paused)update(dt);draw();requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
