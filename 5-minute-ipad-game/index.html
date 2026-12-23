@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#2f2b33">
+<title>Roundup</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #2f2b33; overscroll-behavior: none; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="Roundup: draw loops around matching animals. Don't let a fox touch your rope."></canvas>
+<script>
+'use strict';
+// Everything is drawn into an 8-bit indexed framebuffer, so the 12-entry palette is a hard limit.
+const HEX = ['2f2b33','a8b18a','98a37b','f3ead7','cf9a3f','b5543f','d9a08f','5f7f8c','6b5145','c9c3ab','7d8a66','8a3a2f'];
+const INK=0, GRASS=1, TUFT=2, CREAM=3, GOLD=4, RUST=5, PINK=6, BLUE=7, BROWN=8, STONE=9, MOSS=10, DARKRED=11;
+const PAL = new Uint32Array(HEX.map(h => (255<<24 | parseInt(h.slice(4),16)<<16 | parseInt(h.slice(2,4),16)<<8 | parseInt(h.slice(0,2),16))>>>0));
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const HUD = 24, TAU = Math.PI*2;
+let W, H, S, fb, bg, img, out;
+const rnd = (a,b) => a + Math.random()*(b-a), clamp = (v,a,b) => Math.max(a, Math.min(b,v));
+
+function resize() {
+  const oldW = W, oldH = H;
+  S = Math.max(2, Math.round(Math.min(innerWidth, innerHeight)/270));
+  W = cv.width = Math.ceil(innerWidth/S); H = cv.height = Math.ceil(innerHeight/S);
+  fb = new Uint8Array(W*H); bg = new Uint8Array(W*H).fill(GRASS);
+  img = ctx.createImageData(W,H); out = new Uint32Array(img.data.buffer);
+  const t = fb; fb = bg;
+  for (let i=0;i<W*H/330;i++) { const x=rnd(0,W)|0, y=rnd(HUD,H)|0; line(x,y,x-1,y-3,TUFT); line(x+2,y,x+3,y-4,TUFT); }
+  for (let i=0;i<W*H/6000;i++) { const x=rnd(6,W-6)|0, y=rnd(HUD+8,H-6)|0; disc(x,y,1,CREAM); px(x,y,GOLD); }
+  fb = t; rope = [];
+  if (oldW) for (const a of [...animals,...foxes]) { a.x *= W/oldW; a.y = HUD+(a.y-HUD)*(H-HUD)/(oldH-HUD); }
+}
+function px(x,y,c) { x|=0; y|=0; if (x>=0&&y>=0&&x<W&&y<H) fb[y*W+x]=c; }
+function rect(x,y,w,h,c) { x|=0;y|=0; const e=Math.min(W,x+w), f=Math.min(H,y+h); for (let j=Math.max(0,y);j<f;j++) for (let i=Math.max(0,x);i<e;i++) fb[j*W+i]=c; }
+function disc(x,y,r,c) { x=Math.round(x);y=Math.round(y); for (let j=-r;j<=r;j++) { const w=Math.sqrt(r*r+r*.7-j*j)|0; rect(x-w,y+j,w*2+1,1,c); } }
+function line(x0,y0,x1,y1,c,t=1) { const n=Math.max(1,Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0)))); for (let i=0;i<=n;i++) { const x=x0+(x1-x0)*i/n, y=y0+(y1-y0)*i/n; t>1?rect(x-t/2+.5,y-t/2+.5,t,t,c):px(x,y,c); } }
+const F = {A:'25755',B:'65656',C:'34443',D:'65556',E:'74647',F:'74644',G:'34553',H:'55755',I:'72227',J:'11152',K:'55655',L:'44447',M:'57755',N:'65555',O:'25552',P:'65644',Q:'25563',R:'65655',S:'34216',T:'72222',U:'55557',V:'55552',W:'55775',X:'55255',Y:'55222',Z:'71247',0:'75557',1:'26227',2:'61247',3:'61216',4:'55711',5:'74616',6:'34757',7:'71122',8:'75757',9:'75716','+':'02720','!':'22202','.':'00002',',':'00024','-':'00700',':':'02020',"'":'22000','?':'61202'};
+function text(s,x,y,c,k=2,al=0) { s=String(s).toUpperCase(); x=Math.round(x-(s.length*4-1)*k*al); for (const ch of s) { const g=F[ch]; if (g) for (let j=0;j<5;j++) for (let i=0;i<3;i++) if (g[j]>>(2-i)&1) rect(x+i*k,y+j*k,k,k,c); x+=4*k; } }
+
+// ---- sound
+let ac, muted = false, best = 0;
+try { muted = localStorage.roundupMuted==='1'; best = +localStorage.roundupBest||0; } catch {}
+const save = () => { try { localStorage.roundupBest=best; localStorage.roundupMuted=muted?1:0; } catch {} };
+function beep(f,d=.12,type='triangle',v=.16,to=f,at=0) { if (!ac||muted) return; const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain(); o.type=type; o.frequency.setValueAtTime(f,t); o.frequency.exponentialRampToValueAtTime(to,t+d); g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.001,t+d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t+d); }
+const NOTE = i => 262*2**([0,2,4,7,9][i%5]/12+Math.floor(i/5));
+
+// ---- state
+let mode='title', paused=false, time=0, score=0, lives=3, hauled=0, level=1, chain=0, chainT=0, spawnT=0, shake=0, overT=0, newBest=false;
+let animals=[], foxes=[], rope=[], bits=[], pops=[], flash=null, drawing=null, toast='', toastT=0;
+const kinds = () => level<3?2:level<6?3:4;
+const foxGoal = () => level<2?0:level<5?1:level<9?2:level<14?3:4;
+const patience = () => Math.max(11, 25-level*.9);
+const maxRope = () => (W+H)*.95;
+
+function start() { mode='play'; paused=false; score=0;lives=3;hauled=0;level=1;chain=0;chainT=0;spawnT=2; animals=[];foxes=[];bits=[];pops=[];rope=[];drawing=null;flash=null;newBest=false; shake=0;
+  for (let i=0;i<3;i++) { add(0,W*.32+i*20-20,H*.5+(i%2)*18); add(1,W*.7+i*20-20,H*.55+(i%2)*18); }
+  say('Circle matching animals'); beep(392,.1); beep(523,.2,'triangle',.16,523,.1); }
+function add(k,x,y) { const edge=x===undefined; if (edge) { const s=Math.random()*3|0; x=s===0?-8:s===1?W+8:rnd(20,W-20); y=s===2?H+8:rnd(HUD+20,H-20); }
+  const a=Math.atan2(H*.55-y,W/2-x)+rnd(-.6,.6), p=patience()+rnd(0,4); animals.push({k,x,y,a,t:p,ph:rnd(0,9),turn:rnd(1,3),sp:rnd(9,15)+level*.7}); }
+function say(s,t=2.2) { toast=s; toastT=t; }
+function pop(s,x,y,c=INK,k=2) { const w=s.length*2*k; pops.push({s,x:clamp(x,w+2,W-w-2),y:clamp(y,HUD+14,H-20),c,k,t:1.1}); }
+function burst(x,y,c,n=8) { for (let i=0;i<n;i++) { const a=rnd(0,TAU),v=rnd(20,80); bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-20,c,t:rnd(.25,.6)}); } }
+function hurt(msg,x,y) { lives--; chain=0; shake=.35; rope=[]; drawing=null; pop(msg,x,y,DARKRED); burst(x,y,RUST,14); beep(220,.35,'sawtooth',.12,70);
+  for (const a of animals) a.t=Math.max(a.t,5)+2;
+  if (lives<=0) { mode='over'; overT=0; newBest=score>best; if (newBest) { best=score; save(); } [330,262,196].forEach((f,i)=>beep(f,.25,'triangle',.16,f,.25+i*.2)); } }
+
+const inside = (p,x,y) => { let r=false; for (let i=0,j=p.length-1;i<p.length;j=i++) { const a=p[i],b=p[j]; if ((a.y>y)!==(b.y>y)&&x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x) r=!r; } return r; };
+const area = p => Math.abs(p.reduce((s,a,i)=>{const b=p[(i+1)%p.length];return s+a.x*b.y-b.x*a.y;},0)/2);
+const side = (a,b,c) => (b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+const cross = (a,b,c,d) => side(a,b,c)*side(a,b,d)<0 && side(c,d,a)*side(c,d,b)<0;
+function segDist(p,a,b) { const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy,t=l?clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/l,0,1):0; return Math.hypot(p.x-a.x-dx*t,p.y-a.y-dy*t); }
+
+function closeLoop(poly) {
+  const got=animals.filter(a=>inside(poly,a.x,a.y)), caught=foxes.filter(f=>inside(poly,f.x,f.y)&&f.stun<=0);
+  const herd=got.filter(a=>a.k<9), mixed=new Set(herd.map(a=>a.k)).size>1;
+  flash={poly,t:.25,c:mixed?RUST:CREAM};
+  const cx=poly.reduce((s,p)=>s+p.x,0)/poly.length, cy=poly.reduce((s,p)=>s+p.y,0)/poly.length;
+  if (mixed) { chain=0; got.forEach(a=>{a.t-=3; a.a=Math.atan2(a.y-cy,a.x-cx); a.bolt=.6;}); pop('Mixed!',cx,cy,DARKRED); beep(160,.18,'square',.07,110); return; }
+  if (!got.length && !caught.length) return;
+  if (caught.length) { score+=caught.length*100; caught.forEach(f=>{burst(f.x,f.y,RUST,16);}); foxes=foxes.filter(f=>!caught.includes(f)); pop('Fox trapped +'+caught.length*100,cx,cy-16,DARKRED); beep(300,.25,'triangle',.18,900); foxT=6; }
+  if (!got.length) return;
+  chain=Math.min(chain+1,8); chainT=4.5;
+  const n=got.length, dog=got.some(a=>a.k===9), pts=10*n*n*chain*(dog?2:1); score+=pts; hauled+=n;
+  animals=animals.filter(a=>!got.includes(a));
+  got.forEach((a,i)=>{burst(a.x,a.y,[CREAM,GOLD,PINK,BLUE][a.k]??STONE); beep(NOTE(chain+i),.12,'triangle',.13,NOTE(chain+i),i*.05);});
+  pop('+'+pts,cx,cy,INK,n>=4?3:2);
+  if (n>=5) { if (lives<3) { lives++; pop('+1 life',cx,cy+18,DARKRED); } else pop('Great haul!',cx,cy+18); shake=.12; }
+  const nl=1+Math.floor(hauled/12);
+  if (nl>level) { level=nl; say(level===2?'Foxes bite rope. Dodge!':level===3?'Pigs have arrived':level===6?'Geese have arrived':'Level '+level,2.4); beep(523,.12,'triangle',.14,523,.25); beep(784,.2,'triangle',.14,784,.35); }
+}
+function extend(p) {
+  const q=rope[rope.length-1]; if (!q) { rope=[p]; return; } if (Math.hypot(p.x-q.x,p.y-q.y)<2.5) return;
+  for (let i=0;i<rope.length-2;i++) if (cross(rope[i],rope[i+1],q,p)) { const loop=rope.slice(i+1); if (area(loop)>160) { rope=[p]; closeLoop(loop); return; } rope.length=i+1; break; }
+  rope.push(p);
+  let len=0; for (let i=rope.length-1;i>0;i--) { len+=Math.hypot(rope[i].x-rope[i-1].x,rope[i].y-rope[i-1].y); if (len>maxRope()) { rope=rope.slice(i); break; } }
+}
+const pos = e => ({x:e.clientX/S,y:e.clientY/S});
+cv.addEventListener('pointerdown', e => { e.preventDefault();
+  try { ac ||= new (window.AudioContext||window.webkitAudioContext)(); ac.resume(); } catch {}
+  const p=pos(e);
+  if (p.y<HUD+6&&p.x>W-26) { muted=!muted; save(); beep(523); return; }
+  if (mode==='play'&&p.y<HUD+6&&p.x>W-52) { paused=!paused; rope=[]; drawing=null; return; }
+  if (mode==='title') return start(); if (mode==='over') { if (overT>.9) start(); return; }
+  if (paused) { paused=false; return; }
+  if (drawing!==null) return; drawing=e.pointerId; rope=[p]; try { cv.setPointerCapture(e.pointerId); } catch {}
+});
+cv.addEventListener('pointermove', e => { if (e.pointerId!==drawing||mode!=='play'||paused) return; const ev=e.getCoalescedEvents?.()||[]; for (const v of ev.length?ev:[e]) if (drawing!==null) extend(pos(v)); });
+function end(e) { if (e.pointerId!==drawing) return; drawing=null; if (e.type==='pointerup'&&rope.length>5) { const a=rope[0],b=rope[rope.length-1]; if (Math.hypot(a.x-b.x,a.y-b.y)<48&&area(rope)>160) closeLoop(rope); } rope=[]; }
+cv.addEventListener('pointerup',end); cv.addEventListener('pointercancel',end);
+for (const t of ['touchstart','touchmove','gesturestart','contextmenu']) document.addEventListener(t,e=>e.preventDefault(),{passive:false});
+document.addEventListener('visibilitychange',()=>{ if (document.hidden&&mode==='play') { paused=true; rope=[]; drawing=null; } });
+addEventListener('resize',resize);
+
+let foxT=0;
+function walk(o,dt,v) { o.turn-=dt; if (o.turn<0) { o.turn=rnd(.8,2.6); o.a+=rnd(-1.2,1.2); }
+  o.x+=Math.cos(o.a)*v*dt; o.y+=Math.sin(o.a)*v*dt; const m=12;
+  if (o.x<m&&Math.cos(o.a)<0||o.x>W-m&&Math.cos(o.a)>0) o.a=Math.PI-o.a; if (o.y<HUD+m&&Math.sin(o.a)<0||o.y>H-m&&Math.sin(o.a)>0) o.a=-o.a; }
+function update(dt) {
+  time+=dt; shake=Math.max(0,shake-dt); toastT-=dt; if (flash&&(flash.t-=dt)<=0) flash=null;
+  for (const b of bits) { b.t-=dt; b.x+=b.vx*dt; b.y+=b.vy*dt; b.vy+=120*dt; } bits=bits.filter(b=>b.t>0);
+  for (const p of pops) { p.t-=dt; p.y-=14*dt; } pops=pops.filter(p=>p.t>0);
+  if (mode==='over') { overT+=dt; return; } if (mode!=='play') return;
+  if (chain&&(chainT-=dt)<=0) chain=0;
+  spawnT-=dt; if (spawnT<=0||animals.length<3) { spawnT=Math.max(.55,1.75-level*.08); if (animals.length<28) add(level>1&&Math.random()<.06?9:Math.random()*kinds()|0); }
+  foxT-=dt; if (foxes.length<foxGoal()&&foxT<=0) { foxT=3; const l=Math.random()<.5; foxes.push({x:l?-10:W+10,y:rnd(HUD+30,H-20),a:l?0:Math.PI,turn:2,stun:1.2,ph:0}); }
+  for (const a of animals) { a.t-=dt; if (a.bolt>0) a.bolt-=dt; walk(a,dt,a.sp*(a.bolt>0?5:a.t<5?1.5:1)); }
+  const gone=animals.find(a=>a.t<=0); if (gone) { animals.splice(animals.indexOf(gone),1); hurt('Ran away!',gone.x,gone.y); if (mode!=='play') return; }
+  for (const f of foxes) { f.stun-=dt; const tip=rope[rope.length-1];
+    if (tip&&level>=5&&f.stun<=0) { const d=Math.atan2(tip.y-f.y,tip.x-f.x)-f.a; f.a+=Math.sin(d)*dt*1.1; }
+    walk(f,dt,24+level*1.3);
+    if (f.stun<=0&&rope.length>2) for (let i=1;i<rope.length;i++) if (segDist(f,rope[i-1],rope[i])<6) { f.stun=2; f.a+=Math.PI; hurt('Snapped!',f.x,f.y); break; }
+    if (mode!=='play') return; }
+}
+function animal(k,x,y,dir,ph,t=99) {
+  const step=Math.sin(time*9+ph)>0?1:0, d=dir<0?-1:1; if (t<5&&Math.sin(time*30)>0) x+=1; x=Math.round(x); y=Math.round(y)-step;
+  rect(x-6,y+8+step,13,1,MOSS); rect(x-4,y+5,2,3,INK); rect(x+3,y+5,2,3,INK);
+  if (k===0) { for (const [i,j] of [[-4,0],[4,0],[-2,-4],[3,-4],[0,3]]) disc(x+i,y+j,4,INK); for (const [i,j] of [[-4,0],[4,0],[-2,-4],[3,-4],[0,3],[0,0]]) disc(x+i,y+j,3,CREAM); disc(x+d*7,y-1,3,INK); px(x+d*8,y-2,CREAM); }
+  if (k===1) { disc(x,y,7,INK); disc(x,y,6,GOLD); rect(x-1+d*2,y-10,4,4,RUST); rect(x+(d>0?6:-9),y-2,4,3,RUST); rect(x+d*3,y-3,2,2,INK); line(x-d*4,y+2,x,y+3,BROWN,2); }
+  if (k===2) { rect(x-8,y-6,17,12,INK); rect(x-7,y-7,15,14,INK); rect(x-7,y-6,15,12,PINK); rect(x+(d>0?5:-8),y-2,4,5,RUST); rect(x+d*3,y-4,2,2,INK); rect(x-6,y-9,3,3,INK); rect(x+4,y-9,3,3,INK); }
+  if (k===3) { disc(x-d*2,y+2,6,INK); disc(x-d*2,y+2,5,BLUE); rect(x+d*4-2,y-11,5,12,INK); rect(x+d*4-1,y-10,3,12,BLUE); rect(x+(d>0?7:-10),y-9,4,2,GOLD); px(x+d*4,y-9,CREAM); }
+  if (k===9) { rect(x-8,y-4,16,9,INK); rect(x-3,y-3,6,8,CREAM); rect(x+(d>0?4:-10),y-9,7,8,INK); rect(x+(d>0?8:-10),y-6,4,3,CREAM); rect(x+(d>0?4:-5),y-11,2,3,INK); if (Math.sin(time*6)>0) { rect(x-1,y-14,3,1,CREAM); rect(x,y-15,1,3,CREAM); } }
+  if (t<5) { rect(x-1,y-20,3,5,DARKRED); rect(x-1,y-14,3,2,DARKRED); }
+}
+function fox(f) { if (f.stun>0&&Math.sin(time*35)>0) return; const x=Math.round(f.x),y=Math.round(f.y),d=Math.cos(f.a)<0?-1:1;
+  rect(x-7,y+7,15,1,MOSS); rect(x-5,y+3,2,4,INK); rect(x+4,y+3,2,4,INK); rect(x-7,y-4,14,8,INK); rect(x-6,y-3,12,6,RUST); line(x-d*7,y,x-d*12,y-4,RUST,3); rect(x-d*13-1,y-6,3,3,CREAM);
+  for (let j=0;j<7;j++) rect(x+d*8-(6-j)*.8,y-6+j,(6-j)*1.6+1,1,RUST); rect(x+d*8-5,y-9,3,4,INK); rect(x+d*8+3,y-9,3,4,INK); px(x+d*8-2,y-4,CREAM); px(x+d*8+2,y-4,CREAM); rect(x+d*8-1,y,2,2,INK); }
+function heart(x,y,c) { rect(x,y+1,9,3,c); rect(x+1,y,3,1,c); rect(x+5,y,3,1,c); rect(x+1,y+4,7,1,c); rect(x+2,y+5,5,1,c); rect(x+3,y+6,3,1,c); rect(x+4,y+7,1,1,c); }
+function panel(w,h) { const x=(W-w)/2|0,y=(H-h)/2|0; rect(x+3,y+3,w,h,MOSS); rect(x,y,w,h,INK); rect(x+2,y+2,w-4,h-4,CREAM); return y; }
+function draw() {
+  fb.set(bg);
+  if (flash) { const p=flash.poly,x0=Math.min(...p.map(a=>a.x))|0,x1=Math.max(...p.map(a=>a.x)),y0=Math.min(...p.map(a=>a.y))|0,y1=Math.max(...p.map(a=>a.y)); for (let y=y0;y<y1;y++) for (let x=x0;x<x1;x++) if ((x+y)%2===0&&inside(p,x,y)) px(x,y,flash.c); }
+  for (const o of [...animals,...foxes].sort((a,b)=>a.y-b.y)) o.k===undefined?fox(o):animal(o.k,o.x,o.y,Math.cos(o.a),o.ph,o.t);
+  for (let i=1;i<rope.length;i++) line(rope[i-1].x,rope[i-1].y,rope[i].x,rope[i].y,INK,4);
+  for (let i=1;i<rope.length;i++) line(rope[i-1].x,rope[i-1].y,rope[i].x,rope[i].y,i%4<2?CREAM:GOLD,2);
+  if (rope[0]) { disc(rope[0].x,rope[0].y,4,INK); disc(rope[0].x,rope[0].y,2,CREAM); }
+  for (const b of bits) rect(b.x,b.y,2,2,b.c);
+  for (const p of pops) { const w=p.s.length*4*p.k-p.k; rect(p.x-w/2-3,p.y-3,w+6,5*p.k+6,CREAM); text(p.s,p.x,p.y|0,p.c,p.k,.5); }
+  if (shake>0) { const s=Math.round(Math.sin(time*70)*3*shake/.35); if (s) for (let y=HUD;y<H;y++) fb.copyWithin(y*W+Math.max(0,s),y*W+Math.max(0,-s),(y+1)*W-Math.max(0,s)); }
+  rect(0,0,W,HUD,INK); text(mode==='title'?'Best '+best:score,6,7,CREAM); const hx=W*.5-17|0;
+  if (mode!=='title') { for (let i=0;i<3;i++) heart(hx+i*12,8,i<lives?RUST:BROWN); }
+  const sx=W-20; rect(sx,10,3,5,STONE); for (let i=0;i<4;i++) rect(sx+3+i,9-i,1,7+i*2,STONE); if (muted) { line(sx+9,9,sx+14,15,RUST,2); line(sx+14,9,sx+9,15,RUST,2); } else { rect(sx+9,10,1,5,STONE); rect(sx+12,8,1,9,STONE); }
+  if (mode==='play') { rect(W-43,8,3,9,STONE); rect(W-37,8,3,9,STONE);
+    if (chain>1) { text('Chain X'+chain,6,HUD+7,INK); rect(6,HUD+19,60*chainT/4.5,3,RUST); }
+    if (toastT>0) { const w=toast.length*8+10; rect((W-w)/2,H-28,w,18,INK); text(toast,W/2,H-24,CREAM,2,.5); }
+    if (paused) { const y=panel(150,54); text('Paused',W/2,y+11,INK,3,.5); text('Tap to resume',W/2,y+34,BROWN,2,.5); } }
+  if (mode==='title') { const y=panel(190,206); text('Roundup',W/2,y+13,INK,5,.5);
+    [0,1,2,3].forEach(k=>animal(k,W/2-51+k*34,y+63,1,k)); text('Draw a loop around',W/2,y+82,INK,2,.5); text('matching animals.',W/2,y+95,INK,2,.5); text('Bigger herds pay more.',W/2,y+113,BROWN,2,.5); text('Collies double it.',W/2,y+126,BROWN,2,.5); text('Keep rope off foxes.',W/2,y+144,DARKRED,2,.5); text('Catch the hasty first!',W/2,y+157,DARKRED,2,.5);
+    if (time%1<.7) text('Tap to play',W/2,y+180,INK,3,.5); }
+  if (mode==='over') { const y=panel(180,120); text('Game over',W/2,y+13,INK,4,.5); text(score,W/2,y+42,RUST,5,.5); text(newBest?'New best!':'Best '+best,W/2,y+75,BROWN,2,.5); if (overT>.9) text('Tap to play',W/2,y+94,INK,3,.5); }
+  for (let i=0;i<fb.length;i++) out[i]=PAL[fb[i]]; ctx.putImageData(img,0,0);
+}
+let last=0; function frame(t) { const dt=Math.min(.05,(t-last)/1000||0); last=t; if (!paused) update(dt); draw(); requestAnimationFrame(frame); }
+resize(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
