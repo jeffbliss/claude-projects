@@ -155,8 +155,10 @@ function over(){mode='over';overT=0;path=[];finger=null;hint=[];danger=0;missed=
 const esc=s=>s?s[0].toUpperCase()+s.slice(1):'–';
 function card(){$('card').innerHTML=`<h1>${isBest?'New best':'Full stop'}<i>.</i></h1><div class="total">${score.toLocaleString()}</div><p>${isBest?'Your highest score yet.':'Best '+best.toLocaleString()}</p>
   <dl><dt>Words</dt><dd>${words}</dd><dt>Top scorer</dt><dd>${esc(bestWord)}${bestPts?', '+bestPts.toLocaleString():''}</dd><dt>Longest</dt><dd>${esc(longest)}</dd>${missed?`<dt>Still on the board</dt><dd class="miss">${esc(missed.word)}</dd>`:''}</dl><button id="go">Play again</button>`;
+  // Sit clear of the word being shown off.
+  $('panel').style.placeItems=missed?(missed.path.reduce((n,t)=>n+t.r,0)/missed.path.length<ROWS/2-.5?'start center':'end center'):'';
   $('panel').className='on';$('go').onclick=()=>{wake();start();};}
-function pause(on){if(mode!=='play'||paused===on)return;paused=on;path=[];finger=null;if(!on){$('panel').className='';return;}
+function pause(on){if(mode!=='play'||paused===on)return;paused=on;path=[];finger=null;$('panel').style.placeItems='';if(!on){$('panel').className='';return;}
   $('card').innerHTML=`<h1>Paused<i>.</i></h1><p style="margin-top:12px">Drag through touching letters, diagonals included. Words of four or more letters blast the tiles around their last letter, and every word stops the stack for a moment. Spell again before it moves to build a streak. End on a letter marked with a red dot to triple the score.</p><button id="go">Keep going</button>`;
   $('panel').className='on';$('go').onclick=()=>{wake();pause(false);};}
 function hud(){$('score').lastChild.textContent=best?'Best '+Math.max(best,score).toLocaleString():'';$('level').style.display=$('score').style.display=mode==='title'?'none':'';$('pause').style.display=mode==='title'?'none':'';
