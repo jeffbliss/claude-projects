@@ -1,17 +1,25 @@
-// Builds data/cities.json: every city of 15,000 people or more, and every capital, with its English Wikipedia article.
+// Builds data/cities.json: places with an English Wikipedia article. Worldwide, that is cities of 15,000 people or more,
+// and capitals. In the United States it is also every incorporated place, however small.
 //
 //   node tools/build-cities.mjs [download folder]
 //
-// Places and populations come from GeoNames (CC BY 4.0). Wikidata (CC0) says which article describes each place.
+// Places and populations come from GeoNames (CC BY 4.0) and the US Census Bureau (public domain). Wikidata (CC0) says
+// which article describes each place.
 // Downloads are kept in the given folder, so a second run with the same folder needs no network.
 // Behind a proxy, set NODE_USE_ENV_PROXY=1.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { inflateRawSync } from 'node:zlib';
+import { project } from '../geometry.js';
+import { declutter } from './declutter.js';
 
 const MIN_POPULATION = 15000;
+const MIN_ZOOM = 1.5, MAX_ZOOM = 11; // As in map.js.
 const GEONAMES = 'https://cdn.jsdelivr.net/npm/all-the-cities@3.1.0/cities.pbf';
 const WIKIDATA = 'https://query.wikidata.org/sparql';
+const CENSUS_POPULATION = 'https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv';
+const CENSUS_PLACES = 'https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2025_Gazetteer/2025_Gaz_place_national.zip';
 const OUTPUT = new URL('../data/cities.json', import.meta.url);
 const folder = process.argv[2] ?? join(tmpdir(), 'city-atlas');
 await mkdir(folder, { recursive: true });
@@ -22,6 +30,14 @@ const ENGLISH = {
   'SA Al Hufūf': 'Hofuf', 'SA Al Jubayl': 'Jubail', 'LY Az Zāwīyah': 'Zawiya, Libya', 'CC West Island': 'West Island, Cocos (Keeling) Islands',
   'CN Puyang': 'Puyang', 'CN Zhongshan': 'Zhongshan', 'CN Changzhi': 'Changzhi', 'KR Masan': 'Masan', 'VN Cần Thơ': 'Cần Thơ', 'NG Lekki': 'Lekki', 'GH Takoradi': 'Sekondi-Takoradi',
   'MT Valletta': 'Valletta', 'VA Vatican City': 'Vatican City', 'NR Yaren': 'Yaren District',
+};
+// Incorporated places whose Census code is missing on Wikidata, or is on the wrong article there.
+const US_TITLES = {
+  '0550810': 'Oak Grove, Carroll County, Arkansas', '0565630': 'Southside, Independence County, Arkansas', '0602112': 'Angels Camp, California', '0812900': 'Central City, Colorado',
+  '0947515': 'Milford, Connecticut', 1349008: 'Macon, Georgia', 1782088: 'Wilmington, Greene County, Illinois', 1782101: 'Wilmington, Illinois', 1919315: 'Decatur City, Iowa',
+  2028412: 'Greeley County, Kansas', 2146027: 'Lexington, Kentucky', 2148006: 'Louisville, Kentucky', 2767130: 'Minnetonka Beach, Minnesota', 3011397: 'Butte, Montana',
+  3682750: 'Woodbury, Orange County, New York', 4251794: 'Mt. Lebanon, Pennsylvania', 4732742: 'Hartsville, Tennessee', 4752006: 'Nashville, Tennessee', 4834018: 'Hillcrest, Texas',
+  4873493: 'Pecos, Texas', 5544847: 'Lisbon, Waukesha County, Wisconsin', 5572725: 'Seymour (city), Outagamie County, Wisconsin',
 };
 const COUNTRIES = { CD: 'DR Congo', CG: 'Republic of the Congo', HK: 'Hong Kong', MO: 'Macau', MM: 'Myanmar', TR: 'Turkey', PS: 'Palestine', XK: 'Kosovo', CI: 'Ivory Coast', CZ: 'Czech Republic', VC: 'Saint Vincent and the Grenadines', GS: 'South Georgia and the South Sandwich Islands' };
 
@@ -43,8 +59,12 @@ async function download(name, url, options) {
 async function wikidata(name, query) {
   const headers = { Accept: 'text/csv', 'User-Agent': 'city-atlas-build/1.0' };
   const csv = await download(`${name}.csv`, WIKIDATA, { method: 'POST', headers, body: new URLSearchParams({ query }) });
-  return csv.toString().trim().split(/\r?\n/).slice(1).map(line => [...line.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g)].map(m => m[1]?.replaceAll('""', '"') ?? m[2]));
+  return readCsv(csv.toString()).slice(1);
 }
+
+const readCsv = text => text.trim().split(/\r?\n/).map(line => [...line.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g)].map(m => m[1]?.replaceAll('""', '"') ?? m[2]));
+/** Rows as objects, by the names in the first one. */
+const withHeader = ([header, ...rows]) => rows.map(row => Object.fromEntries(header.map((name, i) => [name.trim(), row[i]?.trim()])));
 
 /** Runs jobs a few at a time, to go easy on Wikidata. */
 async function inTurn(jobs, atOnce = 3) {
@@ -85,7 +105,7 @@ function readGeoNames(bytes) {
 const LETTERS = { ł: 'l', ø: 'o', đ: 'd', ð: 'd', ß: 'ss', æ: 'ae', œ: 'oe', ı: 'i' };
 const plain = text => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/[łøđðßæœı]/g, c => LETTERS[c]).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 /** "Springfield, Missouri" and "Mila (city)" without the part that tells them from their namesakes. */
-const bare = title => title.replace(/ \([^)]*\)$/, '').replace(/, .*$/, '');
+const bare = title => title.replace(/ \([^)]*\)$/, '').replace(/, .*$/, '').replace(/ \([^)]*\)$/, '');
 const key = name => plain(bare(name)).replace(/^(city|municipality|ciudad) (of|de) /, '').replace(/ (city|si|shi|municipality|town)$/, '').replaceAll(' ', '');
 const AREA = / (sub)?(district|county|prefecture|municipality|mandal|upazila|canton|governorate|regency|township|tehsil|taluk)$/i;
 const isArea = title => AREA.test(title.replace(/, .*$/, '')) || /\((sub)?(district|municipality|prefecture|canton|community development block)\)$/i.test(title);
@@ -126,6 +146,47 @@ function findArticle(place, linked, nearby) {
   return best;
 }
 
+// ---- US Census
+
+const US_STATES = 'AL Alabama,AK Alaska,AZ Arizona,AR Arkansas,CA California,CO Colorado,CT Connecticut,DE Delaware,DC D.C.,FL Florida,GA Georgia,HI Hawaii,ID Idaho,IL Illinois,IN Indiana,IA Iowa,KS Kansas,KY Kentucky,LA Louisiana,ME Maine,MD Maryland,MA Massachusetts,MI Michigan,MN Minnesota,MS Mississippi,MO Missouri,MT Montana,NE Nebraska,NV Nevada,NH New Hampshire,NJ New Jersey,NM New Mexico,NY New York,NC North Carolina,ND North Dakota,OH Ohio,OK Oklahoma,OR Oregon,PA Pennsylvania,RI Rhode Island,SC South Carolina,SD South Dakota,TN Tennessee,TX Texas,UT Utah,VT Vermont,VA Virginia,WA Washington,WV West Virginia,WI Wisconsin,WY Wyoming';
+const stateNames = new Map(US_STATES.split(',').map(entry => [entry.slice(0, 2), entry.slice(3)]));
+
+/** Reads the only file in a zip archive, from the directory at its end. */
+function unzip(bytes) {
+  const entry = bytes.readUInt32LE(bytes.lastIndexOf('PK\x05\x06', undefined, 'latin1') + 16);
+  const size = bytes.readUInt32LE(entry + 20), start = bytes.readUInt32LE(entry + 42);
+  const data = start + 30 + bytes.readUInt16LE(start + 26) + bytes.readUInt16LE(start + 28);
+  return inflateRawSync(bytes.subarray(data, data + size));
+}
+
+/** Every incorporated place: [{ id, name, state, lat, lon, population }]. The id is the state's code, then the place's. */
+async function readCensus() {
+  const counts = withHeader(readCsv((await download('census-population.csv', CENSUS_POPULATION)).toString('latin1'))).filter(row => row.SUMLEV === '162');
+  const population = new Map(counts.map(row => [row.STATE + row.PLACE, +row.POPESTIMATE2025]));
+  const rows = unzip(await download('census-places.zip', CENSUS_PLACES)).toString().trim().split(/\r?\n/).map(line => line.split('|'));
+  const CENSUS_DESIGNATED = '57', INACTIVE = 'I';
+  return withHeader(rows)
+    // Places without a working government have no population estimate, but they are still incorporated.
+    .filter(row => stateNames.has(row.USPS) && row.LSAD !== CENSUS_DESIGNATED && (population.has(row.GEOID) || row.FUNCSTAT === INACTIVE))
+    .map(row => ({ id: row.GEOID, state: stateNames.get(row.USPS), lat: +row.INTPTLAT, lon: +row.INTPTLONG, population: population.get(row.GEOID) ?? 0,
+      name: row.NAME.replace(/ \(balance\)$/, '').replace(/ (city|town|village|borough|municipality|corporation|(consolidated|metropolitan|metro|unified|urban) .*)$/, '') }));
+}
+
+/** Pairs each incorporated place with its article. Wikidata records the Census code of nearly all of them. */
+async function linkCensus(census) {
+  const byCode = Map.groupBy(await wikidata('us-links', `SELECT ?code ?title ?point WHERE { ?item wdt:P774 ?code. ${ARTICLE} OPTIONAL { ?item wdt:P625 ?point } }`), ([code]) => code.replace('-', ''));
+  const usual = place => `${place.name}, ${place.state}`;
+  const rest = census.filter(place => !US_TITLES[place.id] && !byCode.has(place.id));
+  const byTitle = new Map((await wikidata('us-titles', `SELECT ?title ?point WHERE { VALUES ?title { ${rest.map(place => `${JSON.stringify(usual(place))}@en`).join(' ')} } ${ARTICLE} ?item wdt:P625 ?point }`)).map(([title, point]) => [title, readPoint(point)]));
+  for (const place of census) {
+    // Some codes are also given to a neighbouring town or a statistical area of the same name.
+    const plainest = title => (title === usual(place) ? 0 : 100) + (/\(|balance/.test(title) ? 50 : 0) + title.length / 100;
+    const [coded] = [...new Set((byCode.get(place.id) ?? []).map(([, title]) => title))].sort((a, b) => plainest(a) - plainest(b));
+    const point = byTitle.get(usual(place));
+    place.title = US_TITLES[place.id] ?? coded ?? (point && distance(place, point) < 30 ? usual(place) : undefined);
+  }
+}
+
 // ---- Build
 
 const all = readGeoNames(await download('geonames.pbf', GEONAMES));
@@ -157,26 +218,59 @@ for (const [title, point, population] of settled) {
 const linksById = Map.groupBy(links.map(([id, title, point]) => ({ id: +id, title, ...readPoint(point), population: articles.get(title)?.population })), link => link.id);
 const around = ({ lat, lon }) => [-1, 0, 1].flatMap(a => [-1, 0, 1].flatMap(b => grid.get(square(lat + a, lon + b)) ?? []));
 
-const countries = [], cities = [], seen = new Set(), unmatched = [];
+const found = new Map(), unmatched = [];
 const countryNames = new Intl.DisplayNames('en', { type: 'region' });
 for (const place of places) {
   const english = ENGLISH[`${place.code} ${place.name}`];
   const article = english ? articles.get(english) ?? { title: english } : findArticle(place, linksById.get(place.id) ?? [], around(place));
   if (!article) { unmatched.push(place); continue; }
-  if (seen.has(article.title)) continue;
-  seen.add(article.title);
-  const country = COUNTRIES[place.code] ?? countryNames.of(place.code).replace('St. ', 'Saint ').replace(' & ', ' and ');
-  if (!countries.includes(country)) countries.push(country);
+  if (found.has(article.title)) continue;
   let name = bare(article.title);
   if (key(name.replace(AREA, '')) === key(place.name)) name = name.replace(AREA, '');
   // GeoNames sometimes gives a town the population of its region. Wikidata's figure is the largest it has, so it is a fair ceiling.
   const { population: ceiling } = article;
   const population = place.population && !(ceiling && place.population / ceiling > 4) ? place.population : ceiling ?? 0;
   const { lat, lon } = english && article.lat !== undefined && distance(place, article) > 30 ? article : place;
-  cities.push([name, article.title === name ? 0 : article.title, countries.indexOf(country), +lat.toFixed(3), +lon.toFixed(3), population, +(place.kind === 'PPLC')]);
+  const country = COUNTRIES[place.code] ?? countryNames.of(place.code).replace('St. ', 'Saint ').replace(' & ', ' and ');
+  // Titles such as "Springfield, Missouri" say which region a city is in.
+  const region = article.title.match(/^[^,(]+, (.+)$/)?.[1] ?? '';
+  found.set(article.title, { name, title: article.title, region: region === country ? '' : region, country, lat, lon, population, capital: place.kind === 'PPLC' });
 }
-cities.sort((a, b) => b[5] - a[5]);
 
-await writeFile(OUTPUT, `{"countries":${JSON.stringify(countries)},\n"cities":[\n${cities.map(city => JSON.stringify(city)).join(',\n')}\n]}\n`);
-console.log(`${cities.length} cities written. ${unmatched.length} places have no article, the largest being ${unmatched.slice(0, 40).map(p => `${p.name} (${p.code})`).join(', ')}.`);
+const census = await readCensus();
+await linkCensus(census);
+for (const { title, state, lat, lon, population } of census) {
+  if (!title) continue;
+  const known = found.get(title);
+  // The Census gives the middle of a place's area, which for a large city can be far from its centre, so keep a known location.
+  // Where one state has several places of the same name, the title also says which county this is in.
+  const region = title.endsWith(`, ${state}`) ? title.slice(title.indexOf(', ') + 2) : state;
+  if (known) Object.assign(known, { region, population, incorporated: true });
+  else found.set(title, { name: bare(title), title, region, country: 'United States', lat, lon, population, capital: false, incorporated: true });
+}
+
+// Wikipedia sometimes has two articles for one place, such as a town and the village at its centre. Keep the incorporated
+// one, or else the larger. Two incorporated places of the same name are neighbours in their own right.
+const cities = [], sameName = new Map();
+for (const city of [...found.values()].sort((a, b) => !!b.incorporated - !!a.incorporated || b.population - a.population)) {
+  const id = `${city.country}/${city.name}`, others = sameName.get(id) ?? [];
+  if (!city.incorporated && others.some(other => distance(city, other) < 8)) continue;
+  sameName.set(id, [...others, city]);
+  cities.push(city);
+}
+cities.sort((a, b) => b.population - a.population);
+for (const city of cities) [city.x, city.y] = project(city.lon, city.lat);
+declutter(cities, MIN_ZOOM, MAX_ZOOM);
+const level = zoom => zoom === Infinity ? 0 : (zoom - MIN_ZOOM) * 2 + 1;
+
+const countries = [...new Set(cities.map(city => city.country))], regions = [...new Set(cities.map(city => city.region).filter(Boolean))];
+const abbreviations = Object.fromEntries([...stateNames].map(([code, state]) => [state, code]));
+const rows = cities.map(({ name, title, region, country, lat, lon, population, capital, dotZoom, labelZoom, labelSide, flipZoom }) => JSON.stringify([
+  name, title === name ? 0 : title === `${name}, ${region}` ? 1 : title, regions.indexOf(region) + 1, countries.indexOf(country), +lat.toFixed(3), +lon.toFixed(3), population, +capital, level(dotZoom), level(labelZoom) * labelSide, ...flipZoom < Infinity ? [level(flipZoom)] : []]));
+
+await writeFile(OUTPUT, `{"countries":${JSON.stringify(countries)},\n"regions":${JSON.stringify(regions)},\n"abbreviations":${JSON.stringify(abbreviations)},\n"cities":[\n${rows.join(',\n')}\n]}\n`);
+console.log(`${cities.length} cities written: ${cities.filter(city => city.incorporated).length} of the ${census.length} incorporated places in the US Census, and ${cities.filter(city => !city.incorporated).length} others from GeoNames.`);
+console.log(`${unmatched.length} GeoNames places have no article, the largest being ${unmatched.slice(0, 40).map(p => `${p.name} (${p.code})`).join(', ')}.`);
 console.log(`Capitals without an article: ${unmatched.filter(p => p.kind === 'PPLC').map(p => p.name).join(', ') || 'none'}.`);
+const missing = census.filter(place => !place.title);
+console.log(`Incorporated places without an article: ${missing.length ? missing.map(p => `${p.name}, ${p.state} (${p.id})`).join('; ') : 'none'}.`);

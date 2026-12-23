@@ -1,4 +1,4 @@
-// Web Mercator, and country outlines decoded from TopoJSON. World coordinates run from 0 to 1 on both axes.
+// Web Mercator, and outlines decoded from TopoJSON. World coordinates run from 0 to 1 on both axes.
 const RAD = Math.PI / 180;
 
 export const project = (lon, lat) => {
@@ -9,18 +9,36 @@ export const project = (lon, lat) => {
 const SOUTH_EDGE = -85.05;
 
 /** One entry per landmass: { country, path, x0, y0, x1, y1 }. */
-export function decodeCountries(topology) {
-  const { scale: [kx, ky], translate: [tx, ty] } = topology.transform;
-  const arcs = topology.arcs.map(arc => {
+export const decodeCountries = topology => decodeAreas(topology, topology.objects.countries);
+export const decodeLakes = topology => decodeAreas(topology, topology.objects.lakes);
+
+function decodeAreas(topology, { geometries }) {
+  const arcs = decodeArcs(topology);
+  return geometries.flatMap(geometry => {
+    const polygons = geometry.type === 'Polygon' ? [geometry.arcs] : geometry.arcs ?? [];
+    return polygons.map(polygon => outline(geometry.properties?.name, polygon.map(ring => joinArcs(ring, arcs))));
+  });
+}
+
+/** The lines between neighbouring countries, or between neighbouring US states. They leave out coasts. */
+export const decodeBorders = topology => decodeShared(topology, topology.objects.countries);
+export const decodeStateLines = topology => decodeShared(topology, topology.objects.states);
+
+function decodeShared(topology, { geometries }) {
+  const arcs = decodeArcs(topology), seen = new Set(), lines = [];
+  for (const index of geometries.flatMap(geometry => geometry.arcs?.flat(Infinity) ?? [])) {
+    const arc = index < 0 ? ~index : index;
+    // An arc that comes up a second time has a neighbour on both sides.
+    if (seen.has(arc)) lines.push(trace([arcs[arc]])); else seen.add(arc);
+  }
+  return lines;
+}
+
+function decodeArcs({ arcs, transform: { scale: [kx, ky], translate: [tx, ty] } }) {
+  return arcs.map(arc => {
     let x = 0, y = 0;
     return arc.map(([dx, dy]) => [(x += dx) * kx + tx, (y += dy) * ky + ty]);
   });
-  const shapes = [];
-  for (const geometry of topology.objects.countries.geometries) {
-    const polygons = geometry.type === 'Polygon' ? [geometry.arcs] : geometry.arcs ?? [];
-    for (const polygon of polygons) shapes.push(outline(geometry.properties.name, polygon.map(ring => joinArcs(ring, arcs))));
-  }
-  return shapes;
 }
 
 function joinArcs(ring, arcs) {
@@ -31,9 +49,7 @@ function joinArcs(ring, arcs) {
 }
 
 function outline(country, rings) {
-  const path = new Path2D();
-  const shape = { country, path, x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
-  for (const ring of rings) {
+  const closed = rings.map(ring => {
     // Rings that cross the 180th meridian jump by 360 degrees there. Undo the jump so that they stay in one piece.
     let previous = ring[0][0], turn = 0;
     const points = ring.map(([lon, lat]) => {
@@ -43,15 +59,24 @@ function outline(country, rings) {
     });
     // Antarctica runs right round the globe, so its outline closes along the bottom of the map.
     if (Math.abs(points.at(-1)[0] - points[0][0]) > 180) points.push([points.at(-1)[0], SOUTH_EDGE], [points[0][0], SOUTH_EDGE]);
+    return points;
+  });
+  return { country, ...trace(closed, true) };
+}
+
+/** Draws lines of [lon, lat] points into one path, and measures the box around it. */
+function trace(lines, close = false) {
+  const path = new Path2D(), box = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+  for (const points of lines) {
     points.forEach(([lon, lat], i) => {
       const [x, y] = project(lon, Math.max(SOUTH_EDGE, Math.min(85, lat)));
       if (i) path.lineTo(x, y); else path.moveTo(x, y);
-      shape.x0 = Math.min(shape.x0, x); shape.x1 = Math.max(shape.x1, x);
-      shape.y0 = Math.min(shape.y0, y); shape.y1 = Math.max(shape.y1, y);
+      box.x0 = Math.min(box.x0, x); box.x1 = Math.max(box.x1, x);
+      box.y0 = Math.min(box.y0, y); box.y1 = Math.max(box.y1, y);
     });
-    path.closePath();
+    if (close) path.closePath();
   }
-  return shape;
+  return { path, ...box };
 }
 
 /** Gives every country a tint number that no neighbour shares, as on a printed political map. */

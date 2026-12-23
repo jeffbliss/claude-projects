@@ -1,8 +1,9 @@
-import { decodeCountries, project, tintCountries } from './geometry.js';
-import { declutter, LABEL_OFFSET, LEVEL_STEP } from './declutter.js';
+import { project } from './geometry.js';
+import { Land } from './land.js';
 
-const FIRST_LEVEL = 1.5, MAX_ZOOM = 10, DETAIL_ZOOM = 5;
-const TINTS = 5;
+// tools/build-cities.mjs works out from which level each city fits, using these same numbers.
+export const FIRST_LEVEL = 1.5, LEVEL_STEP = 0.5;
+const MAX_ZOOM = 11, LABEL_OFFSET = 8;
 const [, NORTH] = project(0, 84), [, SOUTH] = project(0, -80);
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const zoomOf = size => Math.log2(size / 256);
@@ -13,9 +14,9 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
  * The view is (cx, cy), the world coordinate at the centre of the screen, and size, the width of the world in pixels.
  */
 export class WorldMap {
-  shapes = []; detail = null; tint = new Map(); cities = []; shown = [];
+  land = new Land(); cities = []; shown = [];
   selected = null; hovered = null;
-  onPick = () => {}; onMove = () => {}; onDetailNeeded = () => {};
+  onPick = () => {}; onMove = () => {};
   #canvas; #ctx; #colors; #frame = 0; #flight = null; #glide = null; #wheel = null;
 
   constructor(canvas) {
@@ -29,21 +30,12 @@ export class WorldMap {
     this.#listen();
   }
 
-  setCountries(topology) {
-    this.tint = tintCountries(topology, TINTS);
-    this.shapes = decodeCountries(topology);
-    this.draw();
-  }
-  setDetail(topology) { this.detail = decodeCountries(topology); this.draw(); }
+  setCountries(topology) { this.land.setCountries(topology); this.draw(); }
+  setExtra(name, topology) { this.land.setExtra(name, topology); this.draw(); }
 
-  async setCities(cities) {
+  setCities(cities) {
     for (const city of cities) [city.x, city.y] = project(city.lon, city.lat);
-    const widths = cities.map(city => { this.#ctx.font = this.#font(city); return this.#ctx.measureText(city.name).width; });
     this.cities = cities;
-    for (const _ of declutter(cities, widths, FIRST_LEVEL, MAX_ZOOM)) {
-      this.draw();
-      await new Promise(resolve => setTimeout(resolve));
-    }
     this.draw();
   }
 
@@ -134,8 +126,8 @@ export class WorldMap {
 
   #readColors() {
     const style = getComputedStyle(document.documentElement), read = name => style.getPropertyValue(`--${name}`).trim();
-    this.#colors = Object.fromEntries(['sea', 'grid', 'coast', 'border', 'ice', 'ink', 'halo', 'dot', 'accent', 'font'].map(name => [name, read(name)]));
-    this.#colors.land = Array.from({ length: TINTS }, (_, i) => read(`land-${i}`));
+    this.#colors = Object.fromEntries(['ink', 'halo', 'dot', 'accent', 'font'].map(name => [name, read(name)]));
+    this.land.readColors(read);
   }
   #font({ population, capital }, scale = 1) {
     const big = population >= 1e6 || capital;
@@ -166,43 +158,9 @@ export class WorldMap {
   }
 
   #paint() {
-    const ctx = this.#ctx, { ratio, width, height, size } = this, colors = this.#colors;
-    const left = this.cx - width / 2 / size, right = this.cx + width / 2 / size, top = this.cy - height / 2 / size, bottom = this.cy + height / 2 / size;
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    ctx.fillStyle = colors.sea;
-    ctx.fillRect(0, 0, width, height);
-    this.#paintGrid(left, right, top, bottom);
-
-    if (this.zoom >= DETAIL_ZOOM && !this.detail) this.onDetailNeeded();
-    const shapes = this.zoom >= DETAIL_ZOOM && this.detail || this.shapes;
-    ctx.lineJoin = 'round';
-    for (let copy = Math.floor(left) - 1; copy <= Math.floor(right); copy++) {
-      ctx.setTransform(ratio * size, 0, 0, ratio * size, ratio * (copy - left) * size, ratio * -top * size);
-      const visible = shapes.filter(s => s.x1 + copy > left && s.x0 + copy < right && s.y1 > top && s.y0 < bottom);
-      // The outer half of this stroke shows as a coastline. Borders between countries are drawn over the rest.
-      ctx.strokeStyle = colors.coast; ctx.lineWidth = 2.2 / size;
-      for (const s of visible) ctx.stroke(s.path);
-      for (const s of visible) { ctx.fillStyle = s.country === 'Antarctica' ? colors.ice : colors.land[this.tint.get(s.country) ?? 0]; ctx.fill(s.path); }
-      ctx.strokeStyle = colors.border; ctx.lineWidth = 0.7 / size;
-      for (const s of visible) ctx.stroke(s.path);
-    }
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    if (!this.land.paint(this.#ctx, this)) this.draw();
+    this.#ctx.setTransform(this.ratio, 0, 0, this.ratio, 0, 0);
     this.#paintCities();
-  }
-
-  #paintGrid(left, right, top, bottom) {
-    const ctx = this.#ctx, step = [30, 15, 10, 5, 2, 1].find(s => s / 360 * this.size < 220) ?? 1;
-    ctx.beginPath();
-    for (let lon = Math.ceil((left - 0.5) * 360 / step) * step; lon <= (right - 0.5) * 360; lon += step) {
-      const x = (lon / 360 + 0.5 - left) * this.size;
-      ctx.moveTo(x, 0); ctx.lineTo(x, this.height);
-    }
-    for (let lat = -80; lat <= 80; lat += step) {
-      const [, y] = project(0, lat);
-      if (y > top && y < bottom) { ctx.moveTo(0, (y - top) * this.size); ctx.lineTo(this.width, (y - top) * this.size); }
-    }
-    ctx.strokeStyle = this.#colors.grid; ctx.lineWidth = 1;
-    ctx.stroke();
   }
 
   #paintCities() {
@@ -223,16 +181,16 @@ export class WorldMap {
     for (const mark of this.shown) this.#paintDot(mark);
     for (const mark of this.shown) {
       if (!mark.named) continue;
-      const { city, y, special } = mark, start = mark.x + LABEL_OFFSET * city.labelSide;
+      const { city, y, special } = mark, side = level >= city.flipZoom ? -city.labelSide : city.labelSide, start = mark.x + LABEL_OFFSET * side;
       ctx.font = this.#font(city, special ? 1.15 : 1);
-      ctx.textAlign = city.labelSide > 0 ? 'left' : 'right';
+      ctx.textAlign = side > 0 ? 'left' : 'right';
       ctx.strokeStyle = colors.halo; ctx.lineWidth = special ? 5 : 3;
       ctx.globalAlpha = special ? 1 : 0.8;
       ctx.strokeText(city.name, start, y);
       ctx.globalAlpha = 1;
       ctx.fillStyle = special ? colors.accent : colors.ink;
       ctx.fillText(city.name, start, y);
-      const end = start + ctx.measureText(city.name).width * city.labelSide;
+      const end = start + ctx.measureText(city.name).width * side;
       mark.x0 = Math.min(mark.x, end); mark.x1 = Math.max(mark.x, end);
       if (special) this.#paintDot(mark);
     }
