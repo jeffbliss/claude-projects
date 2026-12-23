@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Driftless</title>
-<meta name="claude:search" content="A 16-bit style adventure game set in Decorah, Iowa during Nordic Fest week. You play Alton, newly arrived from Asheville, and explore the town on foot and by bike, solve puzzles in the Vesterheim museum and Luther College, and face stubborn animals with a canoe paddle. Top-down view like a classic Zelda game. Saves in the browser.">
+<meta name="claude:search" content="A 16-bit style adventure game set in Decorah, Iowa during Nordic Fest week. You play Alton, newly arrived from Asheville, and explore the town on foot and by bike, solve puzzles in the Vesterheim museum, Heritage Park and Luther College, race a canoe, play the banjo, and face stubborn animals with a canoe paddle. Top-down view like a classic Zelda game. Saves in the browser.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="description" content="A 16-bit adventure about moving to Decorah, Iowa, the week of Nordic Fest.">
 <style>
@@ -28,7 +28,8 @@ button { cursor: pointer; }
 #boss { position: fixed; bottom: max(18px, env(safe-area-inset-bottom)); left: 50%; translate: -50%; width: min(440px, 80vw); text-align: center; text-shadow: 0 2px 0 var(--ink), 2px 0 0 var(--ink), -2px 0 0 var(--ink); pointer-events: none; }
 #boss div { height: 16px; border: 3px solid var(--ink); background: #5a3a44; border-radius: 4px; } #bfill { display: block; height: 100%; background: linear-gradient(#ff8a5a 50%, #d9503f 50%); transition: width .2s; }
 #toast, #place, #hint { position: fixed; left: 50%; translate: -50%; padding: 6px 14px; opacity: 0; transition: opacity .2s; pointer-events: none; text-align: center; max-width: 90vw; }
-#toast { top: 104px; } #place { bottom: 22%; background: var(--ink); color: #fff; border-radius: 5px; } #hint { bottom: 15%; background: var(--gold); color: var(--ink); border-radius: 5px; }
+#mini { position: fixed; top: 74px; left: 50%; translate: -50%; font-size: 26px; color: var(--gold); pointer-events: none; text-align: center; width: 92vw; text-shadow: 0 2px 0 var(--ink), 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 -2px 0 var(--ink); }
+#toast { top: 112px; } #place { bottom: 22%; background: var(--ink); color: #fff; border-radius: 5px; } #hint { bottom: 15%; background: var(--gold); color: var(--ink); border-radius: 5px; }
 .on { opacity: 1 !important; } .touch #hint { display: none; }
 #dlg { position: fixed; left: 50%; translate: -50%; bottom: max(14px, env(safe-area-inset-bottom)); width: min(720px, calc(100vw - 20px)); min-height: 128px; padding: 18px 22px 20px; font-size: 21px; z-index: 5; cursor: pointer; }
 #who { color: var(--red); margin-bottom: 2px; } #dlg.more::after { content: ''; position: absolute; right: 18px; bottom: 14px; border: 8px solid transparent; border-top: 10px solid var(--red); border-bottom: 0; animation: bob .7s infinite alternate; } @keyframes bob { to { transform: translateY(4px); } }
@@ -47,6 +48,7 @@ nav { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px 16px 10px; } nav b
 .pane { overflow: auto; padding: 4px 20px 22px; user-select: text; } .pane h3 { margin: 14px 0 4px; font-weight: 400; font-size: 22px; color: var(--red); } .pane p, .pane ul { margin: 0; } .pane ul { padding: 0; list-style: none; display: grid; gap: 8px; } .pane b { color: var(--blue); font-weight: 400; } #map { width: 100%; max-height: 66dvh; object-fit: contain; display: block; }
 label { display: flex; gap: 12px; align-items: center; min-height: 48px; } input[type=checkbox] { width: 26px; height: 26px; accent-color: var(--red); } input[type=range] { flex: 1; max-width: 260px; accent-color: var(--red); } .btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; } .btns button { min-height: 46px; padding: 6px 18px; background: var(--blue); color: #fff; border: 3px solid var(--ink); border-radius: 6px; }
 #loading { position: fixed; inset: 0; display: grid; place-items: center; background: #1c1626; font-size: 24px; }
+@media (max-width: 760px) { .noting #goal, .inmini #goal { display: none; } #mini { top: 84px; font-size: 24px; } }
 @media (max-width: 600px) { #dlg { font-size: 19px; padding: 16px 18px; } #info { font-size: 16px; } #goal { font-size: 16px; } #hearts { max-width: 108px; } }
 @media (prefers-reduced-motion: reduce) { #dlg.more::after, #goal.new { animation: none; } }
 </style>
@@ -55,7 +57,7 @@ label { display: flex; gap: 12px; align-items: center; min-height: 48px; } input
 <canvas id="game" aria-label="Game screen"></canvas>
 <div id="hud" hidden><div><div id="hearts" role="img"></div><div id="cups"></div></div><div id="info"><div id="day"></div><div id="goal" aria-live="polite"></div></div><button id="bM">Map</button></div>
 <div id="boss" hidden><span id="bname"></span><div><i id="bfill"></i></div></div>
-<div id="toast" class="box" role="status"></div><div id="place"></div><div id="hint"></div>
+<div id="mini" role="status" hidden></div><div id="toast" class="box" role="status"></div><div id="place"></div><div id="hint"></div>
 <div id="touch" hidden><div id="stick"><i></i></div><button class="pad" id="bA">Swing</button><button class="pad" id="bB">Bike</button><button class="pad" id="bC">Coffee</button></div>
 <div id="dlg" class="box" hidden><div id="who"></div><div id="txt" aria-live="polite"></div><div id="opts"></div></div>
 <main id="title" hidden>
@@ -67,9 +69,10 @@ label { display: flex; gap: 12px; align-items: center; min-height: 48px; } input
 <dialog id="menu" class="box"><nav role="tablist"><button id="tab-map" role="tab">Map</button><button id="tab-journal" role="tab">Journal</button><button id="tab-settings" role="tab">Settings</button><button id="close">Close</button></nav>
   <div class="pane" id="p-map"><canvas id="map" aria-label="Map of Decorah"></canvas><p>Red is you, yellow is your goal, and white dots are postcards you haven't found.</p></div>
   <div class="pane" id="p-journal" hidden></div>
-  <div class="pane" id="p-settings" hidden><label><input type="checkbox" id="easy"> Easygoing: half damage, and animals are slower and calm down sooner</label><label><input type="checkbox" id="arrow"> Show the arrow to the next goal</label><label>Sound <input type="range" id="vol" min="0" max="100"></label><p id="stat"></p><div class="btns"><button id="savebtn">Save now</button><button id="quit">Save and quit to title</button></div><h3>What's real</h3><p>The parks, streets, museum, college, shops and postcard facts are real. The people, what they say, the museum and campus floor plans, and the animals' behavior are made up. The game isn't connected with any of the places in it.</p></div>
+  <div class="pane" id="p-settings" hidden><label><input type="checkbox" id="easy"> Easygoing: half damage, and animals are slower and calm down sooner</label><label><input type="checkbox" id="arrow"> Show the arrow to the next goal</label><label>Sound <input type="range" id="vol" min="0" max="100"></label><p id="stat"></p><div class="btns"><button id="savebtn">Save now</button><button id="quit">Save and quit to title</button></div><h3>What's real</h3><p>The parks, streets, museum, college, shops, festival events and postcard facts are real. The people, what they say, the floor plans, the parade entries, the music, and how the animals behave are made up. The game isn't connected with any of the places in it.</p></div>
 </dialog>
 <div id="loading">Painting Decorah...</div>
-<script src="art.js"></script><script src="world.js"></script><script src="audio.js"></script><script src="game.js"></script><script src="story.js"></script>
+<script src="art.js"></script><script src="art-festival.js"></script><script src="world.js"></script><script src="audio.js"></script>
+<script src="game.js"></script><script src="bosses.js"></script><script src="games.js"></script><script src="story.js"></script><script src="festival.js"></script>
 </body>
 </html>
