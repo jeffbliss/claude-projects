@@ -128,7 +128,7 @@ def main(folder):
         "compareNote": "Crops, season and satellite differ from picture to picture, so a new color does not by itself mean the land changed.",
         "comparisons": [{
             "id": "tornado-1987", "title": "Before and after the 1987 tornado", "dates": ["1987-07-16", "1987-08-01"],
-            "caption": "The tornado passed on July 29, 1987, between these two pictures. At this scale a narrow path cannot be seen, and nothing here is claimed to be tornado damage.",
+            "caption": "The tornado passed on July 29, 1987, between these two pictures. These pictures can't show whether the tornado caused damage here.",
         }],
         "scenes": sorted(scenes, key=lambda x: x["date"]),
     }

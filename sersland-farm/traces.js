@@ -15,7 +15,7 @@
     topo_1906: ['1906 map', 'Government map of 1906. Places on it can be 100 feet or more off.'],
     lidar_ground: ['Bare ground', 'The ground without its trees, shaded as if lit from one side.'],
     lidar_trails_50cm: ['Bare ground', 'The ground without its trees. Red is steep, dark is a dip, light is a rise.'],
-    naip_2023_nc: ['Today', 'Photo from the summer of 2023.'],
+    naip_2023_nc: ['2023 photo', 'Photo from the summer of 2023.'],
   };
   const ORDER = Object.keys(LOOKS), HOME = ['photo_1930s', 'lidar_ground', 'naip_2023_nc'];
 

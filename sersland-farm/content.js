@@ -10,6 +10,7 @@
 //   farm.say        what a tap, a label or a message says
 //   farm.loose      how well a picture lines up, by layer id, from accuracyNote or accuracyFeet in tiles/layers.json
 //   farm.opening    where the maps start: { at, zoom }
+//   farm.whole      what "Show entire farm", the tour and the trip fit on the screen
 //   farm.credit, farm.about   the credit line on the map, and the paragraphs under "About these pictures"
 //   FarmContent.names, FarmContent.credits   what things are called on every page, and each page's credit line
 //
@@ -21,6 +22,7 @@
   const whole = (n) => Math.round(n).toLocaleString('en-US');
   // Fails, and so drops the card that asked, when a number is missing.
   const need = (n) => { if (typeof n !== 'number' || !isFinite(n)) throw new Error('number missing'); return n; };
+  const everything = [[43.226745, -91.687517], [43.273371, -91.64936]];    // the box around every parcel and the whole route
   const opening = { at: [43.25372, -91.65391], zoom: 17.5 };       // where both maps start
   const WOODS = [43.2478, -91.6702], SINKS = [43.2492, -91.6700], MIDDLE = [43.2437, -91.6671];
 
@@ -31,11 +33,11 @@
 
   // What things are called, the same on every page.
   const names = {
-    home: 'Whole farm', here: 'Show where I am', back: 'Back to the map',
+    entire: 'Show entire farm', here: 'Show where I am', back: 'Back to the map',
     hills: 'See the hills in 3D', flat: 'Back to the flat map', model: '3D model with trees',
     trip: 'Hills along the route', ribbon: 'The trail, mile by mile', fly: 'Fly along the trails in 3D',
     traces: 'Traces of the Past', facts: 'Facts about this land', tour: 'Take the tour',
-    satellite: 'Satellite pictures', change: 'See what changed',
+    satellite: 'Satellite pictures', change: 'Where woods changed',
     poster: 'Wall poster', ribbonPdf: 'The trail, mile by mile (PDF, 25 pages)', guidePdf: 'Guide to Traces of the Past (PDF)', gpx: 'The trail for a GPS (GPX file)',
   };
   const LASER = 'Laser survey: USGS, State of Iowa';
@@ -81,6 +83,8 @@
     photo_1960s: 'The county\u2019s photos for this set were flown between June 27 and August 7, 1964.',
     photo_1970s: 'The county\u2019s photos for this set were flown between July 24 and 31, 1971.',
   };
+  // In place of the data's own note, which is in the words of the archive.
+  const DATED = { naip_2005_nc: 'USDA\u2019s own records disagree about the day. One says July 13; another says July 10. The western edge is from July 10.' };
   const REMARKS = {
     naip_2004_nc: 'A softer picture than later years.',
     naip_2007_nc: 'The small white patch is a cloud, and the color changes where separate photos were joined.',
@@ -89,8 +93,10 @@
   function photoNote(d) {
     if (d.id === 'topo_1975') return 'A photo map printed by the U.S. Geological Survey from photos taken on September 26, 1975. It is coarser than the other photos because it was printed in dots, but its date is exact.';
     if (d.kind === 'bw') return 'Black-and-white photo from the ' + d.label + '.' + (FLOWN[d.id] ? ' ' + FLOWN[d.id] : '');
-    return (d.flown ? 'Photo taken ' + longDate(d.flown) + '.' : 'Photo from the summer of ' + d.year + '.')
-      + (d.maxZoom >= 18 ? ' This is the sharpest of the summer photos.' : '') + (REMARKS[d.id] ? ' ' + REMARKS[d.id] : '') + (d.flownNote ? ' ' + d.flownNote : '');
+    // Two photos were not taken on one certain day; the legend tells the rest (flownNote in tiles/layers.json).
+    const when = d.flown && longDate(d.flown);
+    return (d.id === 'naip_2005_nc' ? 'July 2005.' : d.id === 'naip_2007_nc' ? 'Mostly ' + when.slice(3) + '. West edge September 4.' : when ? 'Photo taken ' + when + '.' : 'Photo from the summer of ' + d.year + '.')
+      + (d.maxZoom >= 18 ? ' This is the sharpest of the summer photos.' : '') + (REMARKS[d.id] ? ' ' + REMARKS[d.id] : '');
   }
   const one = (id) => (p) => p.byId[id];
   const views = [
@@ -193,6 +199,7 @@
       coverNote: (years) => 'What the national land-cover map shows for ' + years[0] + ', in squares about 100 feet across: brown is row crops, yellow is hay or pasture, green is woods, pink is roads, yards and buildings. Tap a spot to see what it was in ' + years[1] + '. It is read from satellite pictures, so edges and small patches can be wrong.',
       didNotLoad: (what) => what + ' did not load. Check your connection, then try again.',
       tilesDown: 'Some of this picture did not load.',
+      shifted: (photo) => 'Old ' + (photo ? 'photo' : 'map') + ' may be shifted. See Key.',
       springDown: 'The spring photo did not load. It needs an internet connection. Try again later.',
       noStart: 'The map did not load. Check your connection, then try again.',
       noHills: 'This device cannot show the hills in 3D. Everything else is on the flat map.',
@@ -214,7 +221,7 @@
   // ---- The guided tour and the fact cards ------------------------------------
   // "if" names a layer the card needs; "text" is a function so a missing number drops the card.
   const tourCards = (stats, old) => [
-    { year: 2023, text: () => 'This is the farm on August 30, 2023. The yellow line is the trails, recorded on June 13, 2021: ' + need(stats.trail.miles).toFixed(1) + ' miles.' },
+    { year: 2023, route: true, text: () => 'This is the farm on August 30, 2023. The yellow line is the trails, recorded on June 13, 2021: ' + need(stats.trail.miles).toFixed(1) + ' miles.' },
     old && { year: old, text: () => 'The same land in the ' + old + ', photographed from an airplane. Look at how the woods and the fields have changed.' },
     old && { year: old, compare: 'naip_2023_nc', text: () => 'Then and now. Drag the white handle from side to side to compare the ' + old + ' with 2023.' },
     { year: 2023, at: WOODS, zoom: 17.5, turn: -25, text: () => 'Back in the woods, the leaves hide everything from the air.' },
@@ -222,7 +229,7 @@
       text: () => 'But a laser survey, flown before the leaves came out, reaches the ground between the branches. This is the same spot with the trees taken away. Old roads, ditches and paths show up as lines.' },
     { if: 'lidar_ground', view: 'ground', sinks: true, at: SINKS, zoom: 17, turn: 25,
       text: () => 'The blue outlines are sinkholes mapped by the state, many of them hidden under trees. Tap one to see how wide and deep it is.' },
-    { if: 'topo_1906', view: 'map1906', at: MIDDLE, zoom: 15,
+    { if: 'topo_1906', view: 'map1906', route: true, at: MIDDLE, zoom: 15,
       text: () => 'A map of this land printed in 1906. The black squares are buildings that stood then. In places the yellow trail follows a road that was already there.' },
     { year: 2023, text: () => 'That is the tour. Slide the year, try the other views, or see the farm in 3D. It is all yours to explore.' },
   ];
@@ -248,7 +255,7 @@
       text: () => 'The soil survey splits the farm into ' + need(stats.soils.mapUnits) + ' kinds of area, but many of those are one soil on a gentler or steeper slope, or more or less worn away. Counted by main soil, there are ' + Object.keys(stats.soils.series).length + '. Iowa\u2019s corn rating, called CSR2, runs from ' + need(stats.soils.csr2Lowest) + ' on the steep, stony slopes to ' + need(stats.soils.csr2Highest) + ' on the best gentle ground.' },
     { if: 'soil_colour', view: 'soil', cover: true,
       text: () => { const a = stats.cover[2024], b = stats.cover[1985]; return 'The national land-cover map for 2024 puts ' + need(a.crops) + '% of the farm in row crops, ' + need(a.hay) + '% in hay or pasture and ' + need(a.woods) + '% in woods. For 1985 it says ' + need(b.crops) + '%, ' + need(b.hay) + '% and ' + need(b.woods) + '%. It is read from satellite pictures, so a change of a few percent may not be real.'; } },
-    { if: 'topo_1981', view: 'map1981', at: [43.2328, -91.6665], zoom: 16.5,
+    { if: 'topo_1981', view: 'map1981', route: true, at: [43.2328, -91.6665], zoom: 16.5,
       text: () => 'Limestone was quarried here. The 1981 map marks two quarries with crossed picks, one on the farm and one just past its edge, and the trail passes through the pit shown here.' },
     { year: 2023, tornado: true,
       text: () => 'A tornado passed near the farm early in the evening of July 29, 1987. It was rated F2. The record gives a path ' + need(stats.tornado.recordedMiles) + ' miles long, but the straight line between its recorded start and end is about ' + whole(need(stats.tornado.drawnMiles)) + ' miles, so the red line is approximate. Tap it to read more.' },
@@ -291,8 +298,8 @@
       if (r.ok) stats = await r.json();
     } catch (e) { /* cards that need a number are left out */ }
     const pics = pictures(meta), first = pics && pics.photos[0];
-    return { stats, pictures: pics, views, loose: cautions(meta), about: about(pics), legend: legendFor(stats), coverPatterns: COVER, say: speech(stats),
-      credit: credits.map, opening,
+    return { stats, pictures: pics, views, loose: cautions(meta), dated: Object.fromEntries(((meta && meta.layers) || []).filter((l) => l.flownNote).map((l) => [l.id, DATED[l.id] || l.flownNote])), about: about(pics), legend: legendFor(stats), coverPatterns: COVER, say: speech(stats),
+      credit: credits.map, opening, whole: everything,
       tour: pics ? cards(tourCards(stats, first.kind === 'bw' && first.label), pics) : [],
       facts: pics ? cards(factCards(stats), pics) : [] };
   }

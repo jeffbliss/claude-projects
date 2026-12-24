@@ -103,22 +103,22 @@
 
   function create(container, data, options) {
     const o = Object.assign({ docked: true, version: '', onShow() {}, onSelect() {}, onClose() {}, onToggle() {} }, options);
-    const id = 'fc' + (++made), years = data.years.map((y) => y.year), fields = data.fields.features, tell = reader(data);
+    const id = 'fk' + (++made), years = data.years.map((y) => y.year), fields = data.fields.features, tell = reader(data);
     const by = Object.fromEntries(fields.map((f) => [f.properties.field, f.properties]));
     let isOpen = false, at = years.length - 1, chosen = null, returnTo = null, wanted = 0;
 
     // ---- The panel ------------------------------------------------------
-    const root = el('section', 'fc' + (o.docked ? ' fc-docked' : ''));
+    const root = el('section', 'fk' + (o.docked ? ' fk-docked' : ''));
     root.hidden = true;
     root.setAttribute('aria-labelledby', id + '-title');
-    const title = el('h2', 'fc-title', 'Crop history');
+    const title = el('h2', 'fk-title', 'Crop history');
     title.id = id + '-title';
     title.tabIndex = -1;
-    const head = el('div', 'fc-head');
-    head.append(title, button('fc-pill fc-solid', 'Close', () => close()));
+    const head = el('div', 'fk-head');
+    head.append(title, button('fk-pill fk-solid', 'Close', () => close()));
 
-    const row = el('div', 'fc-row'), year = el('output', 'fc-year'), slider = el('input', 'fc-slider');
-    const prev = button('fc-round', '◀', () => go(at - 1)), next = button('fc-round', '▶', () => go(at + 1));
+    const row = el('div', 'fk-row'), year = el('output', 'fk-year'), slider = el('input', 'fk-slider');
+    const prev = button('fk-round', '◀', () => go(at - 1)), next = button('fk-round', '▶', () => go(at + 1));
     prev.setAttribute('aria-label', 'Earlier year');
     next.setAttribute('aria-label', 'Later year');
     year.setAttribute('aria-live', 'polite');
@@ -127,17 +127,17 @@
     slider.addEventListener('input', () => go(+slider.value));
     row.append(prev, year, next, slider);
 
-    const which = el('label', 'fc-which'), pick = el('select');
+    const which = el('label', 'fk-which'), pick = el('select');
     which.append(el('span', null, 'Show'), pick);
     pick.append(new Option('Whole farm', ''), ...fields.map((f) => new Option('Field ' + f.properties.field, f.properties.field)));
     pick.addEventListener('change', () => select(pick.value ? +pick.value : null));
 
-    const body = el('div', 'fc-body'), caveat = el('p', 'fc-caveat', data.caveat);
-    const top = el('div', 'fc-top');
+    const body = el('div', 'fk-body'), caveat = el('p', 'fk-caveat', data.caveat);
+    const top = el('div', 'fk-top');
     top.append(row, which);
-    const method = el('details', 'fc-method');
+    const method = el('details', 'fk-method');
     method.append(el('summary', null, 'How this was made'), el('p', null, data.method));
-    root.append(head, el('p', 'fc-label', data.label), top, body, caveat, el('p', 'fc-seen', data.outlineNote), method);
+    root.append(head, el('p', 'fk-label', data.label), top, body, caveat, el('p', 'fk-seen', data.outlineNote), method);
     container.append(root);
 
     // ---- The whole farm: acres of each crop that year -----------------
@@ -145,28 +145,28 @@
     const NONE = { id: 'none', name: 'Crop unclear', letter: '?', color: 'none' };
     const kind = (k) => (k === 'none' ? NONE : tell.group[k]);
     const swatch = (k) => {
-      const s = el('i', 'fc-swatch' + (k === 'none' ? ' fc-none' : ''), kind(k).letter);
+      const s = el('i', 'fk-swatch' + (k === 'none' ? ' fk-none' : ''), kind(k).letter);
       if (k !== 'none') s.style.background = kind(k).color;
       s.setAttribute('aria-hidden', 'true');
       return s;
     };
-    const farm = el('div', 'fc-farm'), acres = el('ul', 'fc-acres'), hint = el('p', 'fc-hint', 'Tap a field on the map to see its own history.');
-    const note = el('p', 'fc-seen', 'The outlined fields add up to ' + Math.round(data.farm.acres) + ' acres. Hay and pasture are hard to tell apart from space, so trust the two together more than either one.');
+    const farm = el('div', 'fk-farm'), acres = el('ul', 'fk-acres'), hint = el('p', 'fk-hint', 'Tap a field on the map to see its own history.');
+    const note = el('p', 'fk-seen', 'The outlined fields add up to ' + Math.round(data.farm.acres) + ' acres. Hay and pasture are hard to tell apart from space, so trust the two together more than either one.');
     farm.append(hint, acres, note);
 
     // ---- One field ------------------------------------------------------
-    const card = el('div', 'fc-card'), name = el('h3', 'fc-name'), strip = el('div', 'fc-strip'), now = el('p', 'fc-now'), sum = el('p', 'fc-sum'), seen = el('p', 'fc-seen');
+    const card = el('div', 'fk-card'), name = el('h3', 'fk-name'), strip = el('div', 'fk-strip'), now = el('p', 'fk-now'), sum = el('p', 'fk-sum'), seen = el('p', 'fk-seen');
     strip.setAttribute('role', 'group');
     const cells = years.map((y, i) => {
-      const b = button('fc-cell', null, () => go(i)), letter = el('b');
+      const b = button('fk-cell', null, () => go(i)), letter = el('b');
       b.append(letter, el('span', null, '’' + String(y).slice(2)));
       strip.append(b);
       return { b, letter };
     });
-    const print = el('a', 'fc-pill fc-print', 'Print this field’s record'), whole = button('fc-pill', 'Back to the whole farm', () => select(null));
+    const print = el('a', 'fk-pill fk-print', 'Print this field’s record'), whole = button('fk-pill', 'Back to the whole farm', () => select(null));
     print.target = '_blank';
     print.rel = 'noopener';
-    const acts = el('div', 'fc-acts');
+    const acts = el('div', 'fk-acts');
     acts.append(print, whole);
     card.append(name, now, strip, sum, seen, acts);
     body.append(farm, card);
@@ -282,7 +282,7 @@
       cells.forEach(({ b, letter }, i) => {
         const colors = tell.colors(p, i), n = colors.length;
         letter.textContent = tell.letters(p, i);
-        letter.className = n ? 'fc-n' + n : 'fc-none';
+        letter.className = n ? 'fk-n' + n : 'fk-none';
         letter.style.background = n > 1 ? 'linear-gradient(135deg, ' + colors.map((c, k) => c + ' ' + 100 * k / n + '% ' + 100 * (k + 1) / n + '%').join(', ') + ')' : n ? colors[0] : '';
         b.setAttribute('aria-pressed', String(i === at));
         b.setAttribute('aria-label', years[i] + ': ' + tell.words(p, i));

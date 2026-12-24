@@ -4,7 +4,7 @@
 #map.maplibregl-map { position: fixed; background: #aebbbd; }
 /* The second picture of "then and now": above the main map's picture, below its words. */
 #over { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
-.maplibregl-ctrl-attrib, .maplibregl-ctrl-scale { font-size: 13px; }
+.maplibregl-ctrl-attrib, .maplibregl-ctrl-scale { font-size: 14px; }
 /* The credit line is replaced now and then; it always stays lowest. */
 .maplibregl-ctrl-bottom-right { display: flex; flex-direction: column; align-items: flex-end; }
 .maplibregl-ctrl-attrib { order: 1; }

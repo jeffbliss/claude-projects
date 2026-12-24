@@ -27,8 +27,8 @@ FarmUI.start((on, setup) => {
       minNativeZoom: meta.backdrop.minZoom + 1, maxNativeZoom: meta.backdrop.maxZoom + 1, maxZoom: 22,
     }).addTo(map);
   }
-  map.setMinZoom((meta.backdrop ? meta.backdrop.minZoom : meta.layers[0].minZoom) + 1.5);
-  map.setMaxBounds(limit);
+  map.setMinZoom((meta.backdrop ? meta.backdrop.minZoom : meta.layers[0].minZoom) + 0.5);
+  map.setMaxBounds(setup.roam);
 
   let base = null, baseDef = null, over = null, waiting = false, share = 0.5;
   function picture(def) {
@@ -124,10 +124,15 @@ FarmUI.start((on, setup) => {
     retry() { for (const l of [base, over]) if (l && l.redraw) l.redraw(); },
     maxZoom: (z) => map.setMaxZoom(z),
     fit(box, pad, { animate }) { if (animate) map.flyToBounds(box, { ...corners(pad), duration: 1.2 }); else map.fitBounds(box, { ...corners(pad), animate: false }); },
-    fly(at, zoom, pad, { animate }) {
+    fly(at, zoom, pad, { animate, exact }) {
       // Aim so the place lands in the middle of the open part of the map.
       const to = map.unproject(map.project(at, zoom).add([(pad.right - pad.left) / 2, (pad.bottom - pad.top) / 2]), zoom);
-      if (animate) map.flyTo(to, zoom, { duration: 1.8 }); else map.setView(to, zoom, { animate: false });
+      if (animate) return map.flyTo(to, zoom, { duration: 1.8 });
+      // "exact" keeps a zoom between Leaflet's half steps, as handed over by the other map.
+      const step = map.options.zoomSnap;
+      if (exact) map.options.zoomSnap = 0;
+      map.setView(to, zoom, { animate: false });
+      map.options.zoomSnap = step;
     },
     panBy: (x, y) => map.panBy([x, y], { animate: false }),
     zoom: (by) => map.setZoom(map.getZoom() + by),
