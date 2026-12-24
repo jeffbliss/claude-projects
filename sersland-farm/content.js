@@ -52,7 +52,7 @@
   // That is a short name from the list below, never an address: anything else is ignored and the page keeps its own "Back to the map".
   //   FarmContent.origin()        { from, map, href, label } or null
   //   FarmContent.backLink(a)     points the link at the way back and words it; gives the same, or null when there is none
-  //   FarmContent.carry(href)     the address of a sister page with the same "from" passed on
+  //   FarmContent.carry(href)     the address of another page with the same "from" passed on
   function origin(search) {
     const q = new URLSearchParams(search == null ? location.search : search), from = q.get('from') || '', hills = q.get('map') === 'hills';
     const page = hills ? 'maplibre.html' : './', made = (hash, label) => ({ from, map: hills ? 'hills' : '', href: page + '#' + hash, label });

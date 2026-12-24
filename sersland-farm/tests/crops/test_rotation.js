@@ -38,7 +38,10 @@ function toEdge(f, la, lo) {              // meters to the nearest outline
   }
   return best;
 }
-// Up to three places well inside each field, clear of its outline and of the letters painted at its middle.
+// The property lines are on the map when it opens, drawn over the colors, and several cross a field. Keep clear of them too.
+const lines = JSON.parse(fs.readFileSync(path.join(root, 'data/parcels.geojson'), 'utf8')).features;
+const toLine = (la, lo) => Math.min(...lines.map((f) => toEdge(f, la, lo)));
+// Up to three places well inside each field, clear of its outline, of the property lines and of the letters painted at its middle.
 const spots = fields.map((f) => {
   const [[s, w], [n, e]] = f.properties.bounds, [la0, lo0] = f.properties.label, found = [];
   for (let la = s; la <= n; la += 15 / KY) for (let lo = w; lo <= e; lo += 15 / KX) {
@@ -49,7 +52,7 @@ const spots = fields.map((f) => {
   }
   found.sort((a, b) => b.edge - a.edge);
   const kept = [];
-  for (const c of found) if (kept.length < 3 && kept.every((k) => Math.hypot((k.at[0] - c.at[0]) * KY, (k.at[1] - c.at[1]) * KX) > 60)) kept.push(c);
+  for (const c of found) if (kept.length < 3 && kept.every((k) => Math.hypot((k.at[0] - c.at[0]) * KY, (k.at[1] - c.at[1]) * KX) > 60) && toLine(c.at[0], c.at[1]) > 45) kept.push(c);
   return kept.map((k) => k.at);
 });
 
