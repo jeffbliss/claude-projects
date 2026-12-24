@@ -6,6 +6,7 @@
 //   farm.pictures   { byId, photos, infrared, trails } sorted out of meta, with the live spring photo added; null without meta
 //   farm.views      [{ id, label, group, first, pick(pictures, index), note(layer) }]; "first" ones show without "More"
 //   farm.tour, farm.facts   cards: { text, view, year, compare, sinks, tornado, cover, at, zoom, turn }
+//   farm.stories    "Storms and floods": cards that also have { name, date, title, offers, details, links, place } (see stories() below)
 //   farm.legend     what the colors and lines mean, by view id and by the id of what is drawn on top (format above "Legends")
 //   farm.say        what a tap, a label or a message says
 //   farm.loose      how well a picture lines up, by layer id, from accuracyNote or accuracyFeet in tiles/layers.json
@@ -26,6 +27,8 @@
   const opening = { at: [43.25372, -91.65391], zoom: 17.5 };       // where both maps start
   const WOODS = [43.2478, -91.6702], SINKS = [43.2492, -91.6700], MIDDLE = [43.2437, -91.6671];
 
+  const TORNADO_TIME = 'about 7:10 in the evening';          // 1810 CST in NOAA's Storm Data, July 1987, page 41
+
   // A full date, or just the month when the two halves of the farm were photographed on different days.
   const longDate = (iso) => (iso.length === 7
     ? 'in ' + new Date(iso + '-15T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', year: 'numeric', month: 'long' })
@@ -36,7 +39,7 @@
     entire: 'Show entire farm', here: 'Show where I am', back: 'Back to the map',
     hills: 'See the hills in 3D', flat: 'Back to the flat map', model: '3D model with trees',
     trip: 'Hills along the route', ribbon: 'The trail, mile by mile', fly: 'Fly along the trails in 3D',
-    traces: 'Traces of the Past', facts: 'Facts about this land', tour: 'Take the tour',
+    traces: 'Traces of the Past', facts: 'Facts about this land', tour: 'Take the tour', storms: 'Storms and floods',
     satellite: 'Satellite pictures', change: 'Where woods changed',
     poster: 'Wall poster', ribbonPdf: 'The trail, mile by mile (PDF, 25 pages)', guidePdf: 'Guide to Traces of the Past (PDF)', gpx: 'The trail for a GPS (GPX file)',
   };
@@ -49,7 +52,7 @@
 
   // THE SPRING PHOTO. To take it off the site, set OFFER_SPRING to false. If Esri gives a key, put it in SPRING_KEY.
   const OFFER_SPRING = true, SPRING_KEY = '';
-  // A sharp early-spring photo, loaded from Esri's map service as it is viewed: its licence does not allow keeping a copy here.
+  // A sharp early-spring photo, loaded from Esri's map service as it is viewed: its license does not allow keeping a copy here.
   // Pinned to Esri's World Imagery release of December 17, 2026 (Wayback 12718), so the picture cannot change under us.
   const SPRING = { id: 'esri_spring', label: 'Spring 2022', kind: 'live', year: 2022, minZoom: 11, maxZoom: 19,
     url: 'https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/{z}/{y}/{x}' + (SPRING_KEY && '?token=' + SPRING_KEY),
@@ -148,7 +151,7 @@
       { ramp: ['#f2f2f0', '#9a9a98', '#3a3a3a'], text: 'Light and shade only: one side of each hill is lit, the other is in shadow' }, { dot: '#4a4a4a', text: 'Round dents: sinkholes, pits or ponds' }] },
     canopy: { title: 'Height of trees and buildings', open: true, keys: [
       { fill: '#deecaa', text: 'About 6 feet' }, { fill: '#a0d06e', text: 'About 20 feet' }, { fill: '#56a84e', text: 'About 40 feet' }, { fill: '#227a3e', text: 'About 65 feet' },
-      { fill: '#0e543c', text: 'About 90 feet' }, { fill: '#9b9b98', text: 'Gray: nothing taller than about 6 feet' }] },
+      { fill: '#0e543c', text: 'About 90 feet' }, { fill: '#9b9b98', text: 'Gray: nothing taller than about 3 feet. In between, gray fades into pale green' }] },
     surface: { title: 'How to read this picture', keys: [{ ramp: ['#f2f2f0', '#9a9a98', '#3a3a3a'], text: 'Light and shade only, as if lit from one side. Bumpy means trees; smooth means fields' }] },
     water: { title: 'Follow the water', how: 'Worked out from the shape of the land. Nobody watched this water.', keys: [
       { line: '#3caaff', width: 1.5, on: '#4a514d', text: 'Thin thread: more than about 2\u00bd acres drain through here' }, { line: '#3caaff', width: 3, on: '#4a514d', text: 'Brighter: more than about 15 acres' },
@@ -156,7 +159,7 @@
       { dot: '#101010', text: 'Black spot: the drop ended in a sinkhole on the state\u2019s list' },
       { dot: '#2a8cff', text: 'Blue spot: it left the edge of the map, or stopped in a low spot. The words beside it say which' }] },
     soil: { title: 'Soil colors', how: 'Typical colors about 20 inches down, from the USDA\u2019s description of each soil, not from samples dug here. The survey splits one soil into several areas by slope and wear, so neighbors can share a color. Tap a spot for its name.',
-      keys: stats.soils ? [['Fayette', '#735c41'], ['Downs', '#785b36'], ['Dubuque', '#92754e'], ['Lawson', '#373029']].map(([name, fill]) => ({ fill, text: name + ' silt loam' })) : [] },
+      keys: stats.soils ? [['Fayette silt loam. Also Lacrescent cobbly silty clay loam, on steep slopes', '#735c41'], ['Downs silt loam', '#785b36'], ['Dubuque silt loam', '#92754e'], ['Lawson silt loam', '#373029']].map(([text, fill]) => ({ fill, text })) : [] },
     survey: { title: 'The surveyors\u2019 map', keys: [
       { line: '#3a3128', width: 1.5, on: '#e9dfc8', text: 'Ink: section lines, creeks and acres, as the surveyors drew them' }, { dot: '#56704a', text: 'Tree and grass marks, added here to show the cover they wrote down' }] },
     map1981: { title: '1981 map', keys: [
@@ -168,6 +171,7 @@
     sinks: { title: 'Lines and marks', keys: [
       { ring: '#35e0ff', text: 'A sinkhole mapped by the state. Tap one for its size' }, { ring: '#35e0ff', dash: '2 3', text: 'Small dashed circle: mapped in the past, may be filled in' }] },
     tornado: { title: 'Lines and marks', keys: [{ line: '#ff5a3c', width: 3.5, dash: '7 5', on: '#101010', text: 'July 29, 1987 tornado: a straight line between its recorded start and end. Its true path between them is not known' }] },
+    report: { keys: [{ dot: '#8e3fc4', sign: '?', text: 'Approximate report location, August 24, 2016: water over a bridge. Rounded to about a quarter mile or more, and not a surveyed crossing' }] },
     satellite: { title: 'Satellite pictures', how: 'Taken from space. Each square is about 100 feet across, so it shows fields and woods, not buildings or trails.', keys: [
       { fill: '#2f4a2c', text: 'Dark green: woods in leaf' }, { fill: '#7f9a4f', text: 'Lighter green: crops, hay and pasture' }, { fill: '#b49a78', text: 'Tan or brown: bare soil, ripe or cut fields' },
       { fill: '#f4f6f7', text: 'White: cloud, or snow in the winter views' }] },
@@ -185,7 +189,7 @@
       sinkholes: 'Sinkholes mapped by the state' + (sinks.farm ? ' (' + sinks.farm + ' on the farm)' : ''),
       sinkhole: (q) => (q.historic ? 'A sinkhole was mapped here in the past. It may have been filled in.'
         : 'Sinkhole, about ' + q.acrossFt + ' feet across' + (q.depthFt >= 1 ? ' and ' + Math.round(q.depthFt) + (Math.round(q.depthFt) === 1 ? ' foot' : ' feet') + ' deep.' : '.')),
-      tornado: 'A tornado passed near here early in the evening of July 29, 1987. It was rated F2, and the record gives a path 10 miles long and 30 yards wide. Only its start and end were written down, as rounded positions'
+      tornado: 'A tornado passed near here at ' + TORNADO_TIME + ' of July 29, 1987. It was rated F2, and the record gives a path 10 miles long and 30 yards wide. Only its start and end were written down, as rounded positions'
         + (storm.drawnMiles ? ', and the straight line between them is about ' + whole(storm.drawnMiles) + ' miles long' : '')
         + '. The Weather Service also says it ran from 10 miles west of Waukon to 2 miles south of Waukon, which does measure about 10 miles, so the west end of this line may be drawn too far west. Treat the whole line as approximate.',
       soil: (q) => {
@@ -218,17 +222,64 @@
     };
   }
 
+  // ---- Storms and floods -----------------------------------------------------
+  // The one definition of the three stories. "Facts about this land" shows the tornado from here too.
+  // offers: what the card can put on the map while it is open. "line" and "place" start on. links: [words, address, what it covers].
+  const OFFERS = { line: 'Dashed line', satellite: 'Satellite pictures, before and after', photo: 'Later that summer', place: 'Approximate report location' };
+  const stories = (stats) => {
+    // Leaves out a sentence when a number it needs did not load.
+    const told = (...lines) => lines.flatMap((line) => { try { return [line()]; } catch (e) { return []; } });
+    return [
+      { name: '1987 tornado', date: 'July 29', title: 'The tornado near Waukon', when: 'July 29, 1987', year: 2023, tornado: true, offers: ['line', 'satellite'],
+        text: 'At ' + TORNADO_TIME + ' of July 29, 1987, an F2 tornado crossed rural land along the Winneshiek\u2013Allamakee county line. At a lumberyard two miles south of Waukon, it destroyed two buildings and drove boards through the walls of others. The dashed line connects two reported locations. Its exact course near here is uncertain.',
+        details: told(
+          () => 'The record gives a path ' + need(stats.tornado.recordedMiles) + ' miles long and 30 yards wide, but the straight line between its recorded start and end is about ' + whole(need(stats.tornado.drawnMiles)) + ' miles. Both places were rounded when they were written down, so the line is only a guide.',
+          () => 'The report gives the time as 1810 Central Standard Time. Clocks here were on daylight time, an hour ahead.',
+          () => 'Damage at the lumberyard alone was put at about $250,000 in 1987 dollars.',
+          () => 'The satellite pictures from before and after can\u2019t show whether the tornado caused damage here.'),
+        links: [
+          ['Read the original report', 'https://www.ncei.noaa.gov/pub/data/swdi/stormevents/pub-pdf/storm_1987_07.pdf#page=41', 'NOAA Storm Data, July 1987. See the right column, July 29.'],
+          ['National Weather Service tornado history', 'https://www.weather.gov/arx/winneshiek', 'An official summary, and the source for the county line. Search it for Waukon.'],
+        ] },
+      { name: '2008 flood', date: 'June 8\u20139', title: 'The Upper Iowa River rises', when: 'June 8\u20139, 2008', year: 2023, later: 'naip_2008_nc', offers: ['photo'],
+        text: 'About seven inches of rain fell at Decorah in two days. On June 9, the Upper Iowa River reached a record height at the time at the Decorah gauge. A levee near Luther College failed, and floodwater reached streets in East Decorah and low ground at the college.',
+        details: [
+          'The gauge read 17.90 feet. That is a reading on the gauge, not the depth of water on the land. It is outside this map.',
+          'The U.S. Geological Survey study reports 34,100 cubic feet of water per second at the gauge (station 05387500). That is how much water moved past, not how deep it was.',
+          'The photo from later that summer does not show the flood.',
+        ],
+        links: [
+          ['See the Decorah flood photos', 'https://www.mprnews.org/story/2008/06/11/sandbagged-levee-holds-in-iowa-protects-city', 'MPR News, June 11. The photo captions are about Decorah. The headline and the main levee story are about Cedar Falls.'],
+          ['USGS flood study', 'https://www.usgs.gov/publications/flood-june-8-9-2008-upper-iowa-river-northeast-iowa', ''],
+          ['National Weather Service event record', 'https://www.weather.gov/arx/jun0808', ''],
+        ] },
+      { name: '2016 flood', date: 'Aug. 23\u201324', title: 'Water over a nearby bridge', when: 'August 23\u201324, 2016', year: 2023, place: [43.26, -91.69], offers: ['place'],
+        text: 'Thunderstorms kept passing over the same area overnight. At 8:24 the next morning, a trained spotter east-southeast of Decorah reported water over a bridge. A separate rain report six miles east-southeast of Decorah recorded 7.58 inches.',
+        details: [
+          'The marker shows where the report was placed, rounded to about a quarter mile or more. It is not a surveyed crossing, it is outside the farm, and the true spot may be off this map.',
+          'The rain total is a separate observation from another place.',
+          'The farm photos from 2015 and 2017 do not show whether there was damage.',
+        ],
+        links: [
+          ['Read about the cleanup', 'https://www.kcrg.com/content/news/Trail-repairs-underway-in-Decorah-after-flash-flooding-391932291.html', 'KCRG, August 31. This is about public trails in Decorah, not the recorded route or this bridge.'],
+          ['National Weather Service rainfall, radar and flood photos', 'https://www.weather.gov/arx/aug2416', 'See \u201cDecorah 6 ESE\u201d.'],
+          ['USGS flood study', 'https://www.usgs.gov/publications/flood-august-24-25-2016-upper-iowa-river-and-turkey-river-northeastern-iowa', ''],
+          ['Iowa Environmental Mesonet archive of NWS reports (times are UTC)', 'https://mesonet.agron.iastate.edu/cgi-bin/request/gis/lsr.py?sts=2016-08-24T00:00Z&ets=2016-08-25T00:00Z&wfo=ARX&fmt=csv', ''],
+        ] },
+    ];
+  };
+
   // ---- The guided tour and the fact cards ------------------------------------
   // "if" names a layer the card needs; "text" is a function so a missing number drops the card.
   const tourCards = (stats, old) => [
-    { year: 2023, route: true, text: () => 'This is the farm on August 30, 2023. The yellow line is the trails, recorded on June 13, 2021: ' + need(stats.trail.miles).toFixed(1) + ' miles.' },
+    { year: 2023, route: true, text: () => 'This is the farm on August 30, 2023. The yellow line is the trail recorded on June 13, 2021: ' + need(stats.trail.miles).toFixed(1) + ' miles.' },
     old && { year: old, text: () => 'The same land in the ' + old + ', photographed from an airplane. Look at how the woods and the fields have changed.' },
     old && { year: old, compare: 'naip_2023_nc', text: () => 'Then and now. Drag the white handle from side to side to compare the ' + old + ' with 2023.' },
     { year: 2023, at: WOODS, zoom: 17.5, turn: -25, text: () => 'Back in the woods, the leaves hide everything from the air.' },
     { if: 'lidar_trails_50cm', view: 'trails', at: WOODS, zoom: 17.5, turn: -25,
       text: () => 'But a laser survey, flown before the leaves came out, reaches the ground between the branches. This is the same spot with the trees taken away. Old roads, ditches and paths show up as lines.' },
     { if: 'lidar_ground', view: 'ground', sinks: true, at: SINKS, zoom: 17, turn: 25,
-      text: () => 'The blue outlines are sinkholes mapped by the state, many of them hidden under trees. Tap one to see how wide and deep it is.' },
+      text: () => 'The blue outlines are sinkholes mapped by the state, many of them hidden under trees. Tap one to see its size.' },
     { if: 'topo_1906', view: 'map1906', route: true, at: MIDDLE, zoom: 15,
       text: () => 'A map of this land printed in 1906. The black squares are buildings that stood then. In places the yellow trail follows a road that was already there.' },
     { year: 2023, text: () => 'That is the tour. Slide the year, try the other views, or see the farm in 3D. It is all yours to explore.' },
@@ -236,7 +287,7 @@
 
   const factCards = (stats) => [
     { if: 'glo_survey', view: 'survey',
-      text: () => 'People have lived in what is now Iowa for about 13,000 years. In 1830, by a treaty signed at Prairie du Chien, the Dakota gave up a strip of land 20 miles wide, and the Sauk and Meskwaki gave up another beside it. Together they were called the \u201cNeutral Ground\u201d, meant to keep the two sides apart. This land lies inside it.' },
+      text: () => 'People have lived in what is now Iowa for about 13,000 years. In 1830, by a treaty signed at Prairie du Chien, the Dakota gave up a strip of land 20 miles wide, and the Sauk and Meskwaki gave up another beside it. Together they were called the \u201cNeutral Ground,\u201d meant to keep the two sides apart. This land lies inside it.' },
     { if: 'glo_survey', view: 'survey',
       text: () => 'In an 1832 treaty the United States took Ho-Chunk (Winnebago) land east of the Mississippi and gave them the eastern part of the Neutral Ground, including this land, in exchange. Many were brought here under army escort in 1840. That year soldiers began Fort Atkinson, about 15 miles southwest of here. The army built it to keep the Ho-Chunk on the Neutral Ground, and to keep other nations and settlers away from them.' },
     { if: 'glo_survey', view: 'survey',
@@ -246,7 +297,7 @@
     { if: 'lidar_ground', view: 'ground', sinks: true, at: SINKS, zoom: 16.5,
       text: () => 'Most of the rock under the soil is limestone, laid down in a shallow sea about 450 million years ago. Water slowly dissolves it, and that is why this land has sinkholes. The state has mapped ' + need(stats.sinkholes.farm) + ' of them on the farm, the widest ' + need(stats.sinkholes.widestFt) + ' feet across.' },
     { if: 'glo_survey', view: 'survey', sinks: true,
-      text: () => 'The surveyors of the 1840s noticed the sinkholes too. In several places within about a mile and a half of the farm, their map stops a small stream short and writes one word beside it: \u201csinks\u201d. The blue outlines are the sinkholes the state has mapped since.' },
+      text: () => 'The surveyors of the 1840s noticed the sinkholes too. In several places within about a mile and a half of the farm, their map stops a small stream short and writes one word beside it: \u201csinks.\u201d The blue outlines are the sinkholes the state has mapped since.' },
     { if: 'lidar_ground', view: 'water',
       text: () => 'Based on the shape of the land, about ' + whole(need(stats.water.sinkholePercent)) + '% of the farm\u2019s surface appears to drain toward mapped sinkholes. Actual drainage can vary with rainfall, soil conditions, culverts, drainage tiles and underground water movement. Tap the map to try it.' },
     { if: 'soil_colour', view: 'soil',
@@ -257,8 +308,7 @@
       text: () => { const a = stats.cover[2024], b = stats.cover[1985]; return 'The national land-cover map for 2024 puts ' + need(a.crops) + '% of the farm in row crops, ' + need(a.hay) + '% in hay or pasture and ' + need(a.woods) + '% in woods. For 1985 it says ' + need(b.crops) + '%, ' + need(b.hay) + '% and ' + need(b.woods) + '%. It is read from satellite pictures, so a change of a few percent may not be real.'; } },
     { if: 'topo_1981', view: 'map1981', route: true, at: [43.2328, -91.6665], zoom: 16.5,
       text: () => 'Limestone was quarried here. The 1981 map marks two quarries with crossed picks, one on the farm and one just past its edge, and the trail passes through the pit shown here.' },
-    { year: 2023, tornado: true,
-      text: () => 'A tornado passed near the farm early in the evening of July 29, 1987. It was rated F2. The record gives a path ' + need(stats.tornado.recordedMiles) + ' miles long, but the straight line between its recorded start and end is about ' + whole(need(stats.tornado.drawnMiles)) + ' miles, so the red line is approximate. Tap it to read more.' },
+    ...stories(stats).filter((s) => s.tornado).map((s) => ({ ...s, text: () => s.text })),
     { if: 'lidar_canopy', view: 'canopy', at: WOODS, zoom: 16.5,
       text: () => { const t = stats.trees.wooded.farm; return 'The laser survey of April 2020 measured how tall the woods stand. Half of the farm\u2019s wooded ground is under trees taller than about ' + whole(need(t.median)) + ' feet, and about one spot in a hundred is over ' + whole(need(t.p99)) + ' feet. The leaves were not out yet, so real heights may be a little more.'; } },
     { if: 'lidar_ground', view: 'ground',
@@ -281,7 +331,8 @@
     '\u201cThe surveyors\u2019 map\u201d combines the General Land Office plats of this land, dated 1848, with the plant cover the surveyors recorded, both from the State of Iowa\u2019s collection.',
     'Soil names, areas and corn ratings are from the USDA Natural Resources Conservation Service soil survey. The colors are the typical ones in the USDA\u2019s description of each soil, not samples from this farm. Land cover is the U.S. Geological Survey\u2019s Annual National Land Cover Database.',
     '\u201cFollow the water\u201d is a model worked out here from the shape of the ground in the laser survey. It does not show observed drainage or proven underground connections.',
-    'The tornado line joins the start and end points in the Storm Prediction Center\u2019s records, which are part of the National Weather Service.',
+    'The tornado line joins the start and end points in the Storm Prediction Center\u2019s records, which are part of the National Weather Service. The other storm and flood stories name their sources under \u201cDetails and sources\u201d.',
+    'The trail was recorded by GPS in a side-by-side on June 13, 2021.',
     'Sinkholes are from the Iowa Department of Natural Resources inventory, which does not list every one. Their depths were measured here from the laser survey and are approximate.',
     'Property lines are from county parcel records of December 2026. They are drawn for reference and are not a survey. Acres given here are measured on the map, not taken from deeds.',
     'Sources: USDA National Agriculture Imagery Program (photos since ' + ((pics && pics.photos.find((p) => p.kind === 'nc')) || { year: 2008 }).year + (pics && pics.photos.some((p) => p.via === 'import')
@@ -301,6 +352,7 @@
     return { stats, pictures: pics, views, loose: cautions(meta), dated: Object.fromEntries(((meta && meta.layers) || []).filter((l) => l.flownNote).map((l) => [l.id, DATED[l.id] || l.flownNote])), about: about(pics), legend: legendFor(stats), coverPatterns: COVER, say: speech(stats),
       credit: credits.map, opening, whole: everything,
       tour: pics ? cards(tourCards(stats, first.kind === 'bw' && first.label), pics) : [],
+      stories: stories(stats), offers: OFFERS,
       facts: pics ? cards(factCards(stats), pics) : [] };
   }
   root.FarmContent = { load, names, credits };

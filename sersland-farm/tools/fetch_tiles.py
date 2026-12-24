@@ -53,9 +53,10 @@ LAYERS = [
     ("naip_2010_nc", "2010", "nc", 2010, 16),
     ("naip_2009_nc", "2009", "nc", 2009, 16),
     ("naip_2008_nc", "2008", "nc", 2008, 16),
-    # Black-and-white county mosaics from Iowa DNR; the year is a stand-in for sorting, the label is what is shown.
-    ("photo_1970s", "1970s", "bw", 1975, 16),
-    ("photo_1960s", "1960s", "bw", 1965, 16),
+    # Black-and-white county mosaics from Iowa DNR; the label is what is shown, the year only sorts them.
+    # 1971 and 1964 are the years the county was flown (Iowa DNR); 1955 and 1935 only stand for their decades.
+    ("photo_1970s", "1970s", "bw", 1971, 16),
+    ("photo_1960s", "1960s", "bw", 1964, 16),
     ("photo_1950s", "1950s", "bw", 1955, 16),
     ("photo_1930s", "1930s", "bw", 1935, 16),
 ]

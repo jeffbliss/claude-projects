@@ -163,18 +163,44 @@ a.button { display: inline-flex; align-items: center; justify-self: start; min-h
 .leaflet-marker-icon.here-dot { margin: -11px 0 0 -11px; }
 
 /* ---- The cards ---- */
-#tour button { font: inherit; font-weight: 700; min-height: 48px; padding: 0 24px; border: 1px solid var(--accent); border-radius: 999px; background: var(--accent); color: var(--on-accent); cursor: pointer; }
-#tour button.second { background: transparent; color: var(--accent); border-color: var(--line); }
+.tour-row button, #tour-close { font: inherit; font-weight: 700; min-height: 48px; padding: 0 24px; border: 1px solid var(--accent); border-radius: 999px; background: var(--accent); color: var(--on-accent); cursor: pointer; }
+.tour-row button.second { background: transparent; color: var(--accent); border-color: var(--line); }
 #tour {
   position: fixed; z-index: 1100; left: calc((100vw + var(--side)) / 2); transform: translateX(-50%); bottom: max(12px, env(safe-area-inset-bottom)); width: min(34rem, calc(100vw - var(--side) - 24px));
-  background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 16px 52px 14px 20px; box-shadow: 0 8px 30px rgba(0, 0, 0, .45); max-height: 60vh; overflow: auto;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 16px 52px 14px 20px; box-shadow: 0 8px 30px rgba(0, 0, 0, .45); max-height: 60vh; display: flex; flex-direction: column;
 }
+#tour-body { overflow: auto; overscroll-behavior: contain; min-height: 48px; }
 #tour-text { color: var(--text); font-size: 1.15rem; line-height: 1.4; margin-bottom: 12px; }
 .tour-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-right: -32px; }
 #tour-count { color: var(--muted); font-size: 1rem; }
 #tour #tour-close { position: absolute; top: 4px; right: 4px; width: 46px; min-height: 46px; padding: 0; border: 0; background: transparent; color: var(--muted); font-size: 1.1rem; }
 
 .fp .trip-links { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 0 18px; align-items: center; font-size: 1rem; }
+/* A story from "Storms and floods": chosen by name, with what it can show on the map and where it comes from. */
+#tour.story { width: min(38rem, calc(100vw - var(--side) - 24px)); padding: 12px 20px 12px; }
+#tour.story #tour-close { top: 8px; right: 10px; width: auto; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); color: var(--accent); font-size: 1rem; }
+#tour.story .tour-row { margin-right: 0; padding-top: 10px; }
+#tour-title { margin: 0 92px 10px 0; min-height: 40px; font-size: 1.15rem; line-height: 1.25; }
+#tour-title span { display: block; font-size: 1rem; font-weight: 500; color: var(--muted); }
+#tour-picks { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); margin-bottom: 10px; }
+#tour-picks button { padding: 4px; min-height: 48px; border-radius: 12px; line-height: 1.2; }
+#tour-picks button::before { content: none; }
+#tour-picks button[aria-pressed="true"] span::before { content: "✓ "; }
+#tour-picks b, #tour-picks span { display: block; font-size: 1rem; white-space: nowrap; }
+#tour-picks span { font-weight: 400; letter-spacing: -.02em; }
+#tour-shown { margin-top: 10px; font-size: 1rem; }
+#tour-more { margin-top: 8px; }
+#tour-more summary { min-height: 44px; color: var(--accent); }
+#tour-more p { margin: 0 0 8px; font-size: 1rem; }
+#tour-more ul { list-style: none; margin: 0 0 8px; padding: 0; }
+#tour-more a { display: flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--accent); }
+#tour-more li span { display: block; margin: -6px 0 6px; font-size: 1rem; }
+.report-marker { width: 26px; height: 26px; border-radius: 50%; background: #8e3fc4; border: 3px solid #fff; box-shadow: 0 0 0 2px #17211d; }
+.report-marker::before { content: "?"; display: block; font: 700 16px/20px system-ui, sans-serif; text-align: center; color: #fff; }
+.report-marker span { position: absolute; left: 28px; top: 50%; transform: translateY(-50%); padding: 3px 9px; border-radius: 9px; background: rgba(12, 16, 14, .86); color: #fff; font: 600 16px/1.25 system-ui, sans-serif; white-space: nowrap; }
+@media (max-width: 767px) { .report-marker span { width: 118px; white-space: normal; } }
+@media (max-height: 560px) { .report-marker span { width: 160px; white-space: normal; } }
+.leaflet-marker-icon.report-marker { margin: -13px 0 0 -13px; }
 .trip-links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
 
 /* ---- Leaflet ---- */
@@ -251,6 +277,12 @@ a.button { display: inline-flex; align-items: center; justify-self: start; min-h
   .paneled #legend { bottom: calc(var(--foot) + var(--credit) + 72px + env(safe-area-inset-bottom)); }
   .paneled #legend-body, .paneled #legend-word, .paneled #caution { display: none; }
   #tour { padding: 14px 44px 12px 16px; }
+  #tour.story { padding: 8px 12px 10px; max-height: 47vh; max-height: 47dvh; }
+  #tour-title { min-height: 44px; margin: 0 88px 4px 0; display: flex; align-items: center; }
+  #tour-title span { display: none; }                  /* the pressed button above the story has the date */
+  #tour-picks { gap: 6px; }
+  #tour-picks button { padding: 2px; }
+  #tour-picks b { font-weight: 600; letter-spacing: -.01em; }
   #tour-text { font-size: 1.08rem; }
 }
 /* On a narrow screen it is as slim as the tools under it. */
@@ -264,6 +296,7 @@ a.button { display: inline-flex; align-items: center; justify-self: start; min-h
 @media (max-width: 767px) { .low #tools button, .low #tools #north[role] { flex: 0 1 50px; } }
 .low #legend { max-width: min(22.5rem, calc(100vw - var(--side) - var(--right) - 24px)); }
 @media (max-height: 400px) { .low.busy-foot .side-label { display: none; } }
+.low.beside .side-label { display: none; }             /* no room; the legend names both, left one first */
 .low #legend { top: 78px; bottom: auto; left: 12px; max-height: max(48px, calc(100vh - var(--foot) - var(--credit) - 150px)); }
 .low #messages, .low.comparing #messages { top: 10px; left: 284px; right: calc(var(--right) + 12px); }
 .low.beside #messages { top: 132px; left: 12px; }
@@ -277,6 +310,7 @@ a.button { display: inline-flex; align-items: center; justify-self: start; min-h
 .low:has(#legend-body:not([hidden])) .side-label { display: none; }
 .low .trip-links { display: none; }
 .low .fs { left: auto; right: 8px; bottom: 8px; width: 56vw; max-height: calc(100vh - 16px); overflow: auto; border-radius: 16px; }
+.low #tour.story { left: auto; right: 8px; bottom: 8px; transform: none; width: 56vw; max-height: calc(100vh - 16px); }
 .low .fc-docked { width: min(34rem, 56vw); }
 .low .leaflet-bottom.leaflet-right, .low .maplibregl-ctrl-bottom-right { right: var(--right); max-width: calc(100vw - var(--right)); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

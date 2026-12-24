@@ -93,9 +93,9 @@ FarmUI.start((on, setup) => {
   map.on('zoomend', () => { if (drawn.track) STYLES.track().forEach((style, i) => drawn.track[i].setStyle(style)); });
 
   const markers = {};
-  function marker(name, at, className) {
+  function marker(name, at, className, label) {
     if (!at) { if (markers[name]) markers[name].remove(); delete markers[name]; return; }
-    if (!markers[name]) markers[name] = L.marker(at, { icon: L.divIcon({ className, iconSize: null }), interactive: false, keyboard: false }).addTo(map);
+    if (!markers[name]) markers[name] = L.marker(at, { icon: L.divIcon({ className, iconSize: null, html: label ? '<span>' + label + '</span>' : '' }), interactive: false, keyboard: false }).addTo(map);
     markers[name].setLatLng(at);
     const e = markers[name].getElement();
     for (const c of ['old']) e.classList.toggle(c, className.split(' ').includes(c));
@@ -133,6 +133,15 @@ FarmUI.start((on, setup) => {
       if (exact) map.options.zoomSnap = 0;
       map.setView(to, zoom, { animate: false });
       map.options.zoomSnap = step;
+    },
+    keep() {
+      const c = map.getCenter(), zoom = map.getZoom();
+      return () => {
+        const step = map.options.zoomSnap;
+        map.options.zoomSnap = 0;
+        map.setView(c, zoom, { animate: false });
+        map.options.zoomSnap = step;
+      };
     },
     panBy: (x, y) => map.panBy([x, y], { animate: false }),
     zoom: (by) => map.setZoom(map.getZoom() + by),

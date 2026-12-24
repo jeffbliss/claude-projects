@@ -236,10 +236,11 @@ FarmUI.start((on, setup) => {
     return true;
   }
   const markers = {};
-  function marker(name, at, className) {
+  function marker(name, at, className, label) {
     if (!at) { if (markers[name]) markers[name].remove(); delete markers[name]; return; }
     if (!markers[name]) {
       const element = Object.assign(document.createElement('div'), { className });
+      if (label) element.append(Object.assign(document.createElement('span'), { textContent: label }));
       markers[name] = new maplibregl.Marker({ element, opacityWhenCovered: '0.6' }).setLngLat(turned(at)).addTo(map);
       element.removeAttribute('aria-label');
       element.setAttribute('aria-hidden', 'true');
@@ -284,6 +285,10 @@ FarmUI.start((on, setup) => {
     // With the hills up, each stop of a tour is seen from its own direction; flat, north stays at the top.
     fly(at, zoom, pad, { animate, turn }) {
       map.flyTo({ center: turned(at), zoom: nearer(zoom), offset: offset(pad), animate, duration: animate ? 1800 : 0, ...(turn == null ? {} : { bearing: up ? turn : 0 }) });
+    },
+    keep() {
+      const tilt = up, c = { center: map.getCenter(), zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch(), elevation: map.getCenterElevation() };
+      return () => { map.jumpTo(tilt === up ? c : { center: c.center, zoom: c.zoom }); settled = true; };
     },
     panBy: (x, y) => map.panBy([x, y], { animate: false }),
     zoom: (by) => map.zoomTo(map.getZoom() + by, { duration: calm ? 0 : 300 }),

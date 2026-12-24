@@ -1,1 +1,1 @@
-{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"date":"1987-07-29","rating":"F2","miles":10,"yards":30},"geometry":{"type":"LineString","coordinates":[[-91.72,43.27],[-91.48,43.23]]}}]}
+{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"date":"1987-07-29","time":"1987-07-29T19:10:00-05:00","rating":"F2","miles":10,"yards":30},"geometry":{"type":"LineString","coordinates":[[-91.72,43.27],[-91.48,43.23]]}}]}
