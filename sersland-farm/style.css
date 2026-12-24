@@ -128,3 +128,4 @@ button.plain[aria-pressed="true"] { background: var(--accent); border-color: var
 .touring .side-label { bottom: auto; top: 84px; }
 .touring .leaflet-bottom { display: none; }
 .touring #divider span { top: 40%; }
+#parcel-row input { accent-color: #8a8f8c; }

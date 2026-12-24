@@ -1,7 +1,7 @@
 """Old USGS topographic maps as tile layers: the 1981 1:24,000 sheets and the 1906 1:62,500-era
 Decorah sheet (surveyed 1901-03, published at 1:125,000).
 
-Usage: python3 tools/topo_tiles.py DIR ELEVATION.npz
+Usage: python3 tools/topo_tiles.py DIR
 DIR holds the GeoTIFFs from https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/IA/ :
   IA_Freeport_174697_1981_24000_geo.tif, IA_Postville NW_175392_1981_24000_geo.tif, IA_Decorah_174460_1906_125000_geo.tif
 (any file whose name contains Freeport_174697, PostvilleNW_175392 / Postville NW_175392, Decorah_174460).
@@ -25,8 +25,9 @@ import lidar_tiles as lt
 
 TOP_Z = 16
 # Junctions matched by eye: (pixel in the 1906 sheet as published) -> (pixel where it really is),
-# both in a 4 m grid whose corner is 1500 m west and north of the elevation grid's corner.
+# both in a 4 m grid whose north-west corner is FRAME_W, FRAME_N (UTM zone 15N).
 A = np.array([(985, 826), (1384, 828), (1385, 1027), (195, 531), (378, 527), (190, 243), (380, 145), (185, 1238), (600, 1232)], float)
+FRAME_W, FRAME_N, EXTRA = 605117.0, 4791770.0, 300
 B = np.array([(1041, 829), (1444, 829), (1449, 1028), (226, 531), (424, 529), (226, 240), (424, 141), (247, 1234), (649, 1234)], float)
 
 
@@ -45,9 +46,7 @@ def warp(path, crs, bounds, w, h):
 
 
 def main():
-    folder, npz = sys.argv[1:3]
-    z = np.load(npz)
-    gx, gy = float(z["gx"]), float(z["gy"])
+    folder = sys.argv[1]
     tx0, ty0, tx1, ty1, _ = ft.track_extent()
     f = 1 << (TOP_Z - ft.BASE_Z)
     X0, Y0 = tx0 * f, ty0 * f
@@ -65,18 +64,21 @@ def main():
     m81[row:] = south81[row:]
 
     # 1906: warp as published into a UTM grid, apply the refit, then resample onto the tile grid.
-    box = (gx - 1500, gy - 3171 - 1500, gx + 4682, gy + 1500)
-    n = int((box[2] - box[0]) / 4)
-    raw = Image.fromarray(warp(find(folder, "Decorah_174460"), "EPSG:26915", box, n, n))
-    M = np.c_[A, np.ones(len(A))]
-    C, *_ = np.linalg.lstsq(M, B, rcond=None)
+    # The junctions were measured in a 1545 x 1545 grid with this corner and these cell sizes;
+    # EXTRA more rows on top carry the map north of it.
+    n, rx, ry = 1545, 6182 / 1545, 6171 / 1545
+    box = (FRAME_W, FRAME_N + EXTRA * ry - (n + EXTRA) * ry, FRAME_W + n * rx, FRAME_N + EXTRA * ry)
+    raw = Image.fromarray(warp(find(folder, "Decorah_174460"), "EPSG:26915", box, n, n + EXTRA))
+    shift = np.array([0, EXTRA])
+    M = np.c_[A + shift, np.ones(len(A))]
+    C, *_ = np.linalg.lstsq(M, B + shift, rcond=None)
     inv = np.linalg.inv(np.vstack([C.T, [0, 0, 1]]))
-    fixed = np.asarray(raw.transform((n, n), Image.AFFINE, tuple(inv[:2].ravel()), Image.BICUBIC))
+    fixed = np.asarray(raw.transform((n, n + EXTRA), Image.AFFINE, tuple(inv[:2].ravel()), Image.BICUBIC))
     lon = np.degrees((west + (np.arange(W) + 0.5) * step) / ft.R)
     lat = np.degrees(2 * np.arctan(np.exp((north - (np.arange(H) + 0.5) * step) / ft.R)) - math.pi / 2)
     E, N = lt.utm15(*np.meshgrid(lon, lat))
-    cols = (E - box[0]) / ((box[2] - box[0]) / n) - 0.5
-    rows = (box[3] - N) / ((box[3] - box[1]) / n) - 0.5
+    cols = (E - box[0]) / rx - 0.5
+    rows = (box[3] - N) / ry - 0.5
     m06 = np.stack([ndimage.map_coordinates(fixed[..., k].astype(np.float32), [rows, cols], order=1, mode="nearest")
                     for k in range(3)], axis=-1).clip(0, 255).astype(np.uint8)
 

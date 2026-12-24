@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sersland Farm from the air</title>
+<meta name="description" content="Sersland Farm near Decorah, Iowa, seen from the air: photos from 2008 to 2025, the shape of the land under the trees, and the farm's trails.">
+<link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="maplibre.css">
+</head>
+<body>
+<div id="map" aria-label="Aerial photo map of Sersland Farm"></div>
+<div id="divider" role="slider" tabindex="0" aria-label="Slide between the two pictures" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" hidden><span></span></div>
+
+<section id="panel" aria-label="Map controls">
+  <header>
+    <h1>Sersland Farm</h1>
+    <button id="collapse" type="button" aria-expanded="true" aria-controls="controls">Hide</button>
+  </header>
+  <div id="controls">
+    <p id="status">Loading…</p>
+
+    <div id="time" hidden>
+      <div class="year-row">
+        <button id="prev" type="button" class="round" aria-label="Earlier photo">◀</button>
+        <output id="year" for="slider">2023</output>
+        <button id="next" type="button" class="round" aria-label="Later photo">▶</button>
+      </div>
+      <input id="slider" type="range" min="0" max="1" step="1" value="0" aria-label="Photo year">
+      <div class="ends"><span id="first-year"></span><button id="play" type="button">▶ Play the years</button><span id="last-year"></span></div>
+    </div>
+
+    <fieldset id="views" hidden>
+      <legend>What to show</legend>
+      <div id="view-list" class="chips"></div>
+    </fieldset>
+    <p id="note"></p>
+
+    <fieldset id="places" hidden>
+      <legend>Go to</legend>
+      <div id="place-list" class="chips"></div>
+    </fieldset>
+
+    <label id="compare-row" hidden>
+      <span>Then and now: slide between two pictures</span>
+      <select id="compare"></select>
+    </label>
+
+    <label class="check"><input type="checkbox" id="track" checked> <span id="track-label">Trails</span></label>
+
+    <label class="check" id="parcel-row" hidden><input type="checkbox" id="parcels"> <span>Property lines</span></label>
+    <label class="check" id="sink-row" hidden><input type="checkbox" id="sinks"> <span id="sink-label">Sinkholes</span></label>
+
+    <div id="hills" hidden>
+      <label class="check"><input type="checkbox" id="hills-on"> <span>3D: show the hills and valleys</span></label>
+      <div id="taller" hidden>
+        <span class="label">Make the hills taller</span>
+        <div class="row"><input type="range" id="exaggerate" min="1" max="3" step="0.25" value="1.75" aria-label="Make the hills taller"><output id="exaggerate-out" for="exaggerate">1.75×</output></div>
+      </div>
+    </div>
+
+    <div id="here-row" hidden>
+      <button id="here" type="button" class="plain" aria-pressed="false">Show where I am</button>
+      <p id="here-note" aria-live="polite"></p>
+    </div>
+
+    <p class="links">
+      <button id="tour-start" type="button" class="plain">Take the tour</button>
+      <a class="button" href="3d.html">3D model with trees</a>
+      <a class="button" href="poster.html">Print a poster</a>
+      <a id="classic" href="./">Classic map</a>
+    </p>
+
+    <details>
+      <summary>About these pictures</summary>
+      <p>The colour photos were taken from aircraft for the U.S. Department of Agriculture, between July and September. The 2023 photo is the sharpest. The black-and-white photos are county mosaics kept by the Iowa Department of Natural Resources; the exact year of each is not recorded here.</p>
+      <p>The ground, treetop and trail pictures come from a laser survey flown for the U.S. Geological Survey and the State of Iowa in April 2020, before the leaves came out. A laser can reach the ground between the branches, so it shows the land under the woods.</p>
+      <p>The 1906 and 1981 maps are U.S. Geological Survey topographic maps.</p>
+      <p>Property lines are from county parcel records of September 2024. They are drawn for reference and are not a survey.</p>
+      <p>Sinkholes are from the Iowa Department of Natural Resources inventory. Their depths were measured here from the laser survey and are approximate.</p>
+      <p>Sources: USDA National Agriculture Imagery Program; USGS 3D Elevation Program; University of Northern Iowa GeoTREE Center; Iowa Department of Natural Resources (1930s–1970s photos, sinkholes).</p>
+      <p><a href="sersland-farm.gpx" download>Download the trail as a GPX file</a></p>
+    </details>
+  </div>
+</section>
+
+<div id="welcome" hidden>
+  <div role="dialog" aria-labelledby="welcome-title" aria-modal="true">
+    <h2 id="welcome-title">Sersland Farm from the air</h2>
+    <p>Photos of the farm from <span id="welcome-years">2008 to 2025</span>, and a laser survey that shows the ground under the trees.</p>
+    <ul>
+      <li>Pinch or scroll to zoom in. Drag to move around.</li>
+      <li>Press <b>3D</b> to see the hills. Turn the map with two fingers, or drag with the right mouse button.</li>
+      <li>Slide the year to go back in time.</li>
+      <li>Try <b>Hidden trails</b> to see old roads and paths in the woods.</li>
+    </ul>
+    <div class="choices">
+      <button id="welcome-tour" type="button">Show me around</button>
+      <button id="welcome-go" type="button" class="second">Explore on my own</button>
+    </div>
+  </div>
+</div>
+
+<div id="tour" hidden>
+  <p id="tour-text" aria-live="polite"></p>
+  <div class="tour-row">
+    <button id="tour-back" type="button" class="second">Back</button>
+    <span id="tour-count"></span>
+    <button id="tour-next" type="button">Next</button>
+  </div>
+  <button id="tour-close" type="button" aria-label="End the tour">✕</button>
+</div>
+
+<script src="vendor/maplibre/maplibre-gl.js"></script>
+<script src="maplibre.js"></script>
+</body>
+</html>

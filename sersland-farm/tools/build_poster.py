@@ -25,6 +25,18 @@ def mosaic(layer, z):
     return im, (west, south, east, north)
 
 
+def square(im, box):
+    """Crop to the square around the trail that the poster shows (the tiles cover more ground)."""
+    t = ft.track_extent()[4]
+    x0, y0 = ft.merc(t[0], t[1])
+    x1, y1 = ft.merc(t[2], t[3])
+    half = max(x1 - x0, y1 - y0) / 2 * 1.12
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    sx, sy = im.width / (box[2] - box[0]), im.height / (box[3] - box[1])
+    px = [round((cx - half - box[0]) * sx), round((box[3] - cy - half) * sy), round((cx + half - box[0]) * sx), round((box[3] - cy + half) * sy)]
+    return im.crop(px), (cx - half, cy - half, cx + half, cy + half)
+
+
 def trail(im, box, width):
     gpx = open(os.path.join(ft.ROOT, "sersland-farm.gpx")).read()
     pts = [ft.merc(float(a), float(b)) for a, b in re.findall(r'<trkpt lat="([^"]+)" lon="([^"]+)"', gpx)]
@@ -37,14 +49,14 @@ def trail(im, box, width):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    big, box = mosaic("naip_2023_nc", 17)
+    big, box = square(*mosaic("naip_2023_nc", 17))
     big = big.resize((5400, 5400), Image.LANCZOS)
     trail(big, box, 9)
     big.save(os.path.join(OUT, "farm.jpg"), quality=88, optimize=True, progressive=True)
     for layer, name in (("photo_1930s", "1930s"), ("topo_1906", "1906"), ("lidar_ground", "ground")):
         if not os.path.isdir(os.path.join(ft.ROOT, "tiles", layer)):
             continue
-        im, b = mosaic(layer, 16)
+        im, b = square(*mosaic(layer, 16))
         im = im.resize((1700, 1700), Image.LANCZOS)
         trail(im, b, 4)
         im.save(os.path.join(OUT, name + ".jpg"), quality=86, optimize=True)

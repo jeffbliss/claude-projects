@@ -66,7 +66,8 @@
     return;
   }
 
-  const bounds = L.latLngBounds(meta.bounds);
+  // Pulled in a hair so a tile that only touches the edge is not asked for.
+  const bounds = L.latLngBounds(meta.bounds).pad(-0.0005);
   const byId = Object.fromEntries(meta.layers.map((l) => [l.id, l]));
   const photos = meta.layers.filter((l) => l.kind === 'nc' || l.kind === 'bw').sort((a, b) => a.year - b.year);
   const infrared = Object.fromEntries(meta.layers.filter((l) => l.kind === 'cir').map((l) => [l.year, l]));
@@ -221,6 +222,22 @@
     if (e.target.checked) sinkGroup.addTo(map); else sinkGroup.remove();
   });
 
+  // ---- Property lines ---------------------------------------------------
+  const parcelGroup = L.layerGroup();
+  let farmBounds = null;
+  fetch('data/parcels.geojson').then((r) => (r.ok ? r.json() : null)).then((geo) => {
+    if (!geo) return;
+    if (!map.getPane('marks')) map.createPane('marks').style.zIndex = 440;
+    const casing = L.geoJSON(geo, { pane: 'marks', interactive: false, style: { color: '#101010', weight: 4, opacity: 0.5, fill: false } }).addTo(parcelGroup);
+    L.geoJSON(geo, { pane: 'marks', interactive: false, style: { color: '#ffffff', weight: 1.5, opacity: 0.95, fill: false, dashArray: '6 5' } }).addTo(parcelGroup);
+    farmBounds = casing.getBounds();
+    if (trackBounds) farmBounds.extend(trackBounds);
+    $('parcel-row').hidden = false;
+  }).catch(() => {});
+  $('parcels').addEventListener('change', (e) => {
+    if (e.target.checked) parcelGroup.addTo(map); else parcelGroup.remove();
+  });
+
   // ---- Where am I? ---------------------------------------------------
   // For standing on the land with a phone: a blue dot that follows you.
   let here = null, ring = null, watching = false, followed = false;
@@ -367,8 +384,9 @@
     const wide = !narrow() && !$('controls').hidden;
     const touring = document.body.classList.contains('touring');
     const options = { paddingTopLeft: [wide ? 380 : 10, wide ? 10 : 70], paddingBottomRight: [10, touring ? 170 : 30], duration: 1.2 };
-    if (fly) map.flyToBounds(trackBounds || bounds, options);
-    else map.fitBounds(trackBounds || bounds, options);
+    const target = (fly && $('parcels').checked && farmBounds) || trackBounds || bounds;
+    if (fly) map.flyToBounds(target, options);
+    else map.fitBounds(target, options);
   }
 
 
