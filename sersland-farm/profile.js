@@ -13,7 +13,7 @@
    FarmProfile.create(container, data, options) adds one panel to the container and returns a controller.
    OPTIONS (all optional)
      docked        true: a sheet fixed to the bottom of the window. false: an ordinary block in the container
-     open          true: start open. false: start as a small "Hills along the route" button
+     open          true: start open. false: start as a small "Hills along the ride" button
      follow        true: how "Follow on the map" starts
      speed         60: starting playback speed, one of 15, 30, 60, 120 times real time
      miles         0: starting place
@@ -114,7 +114,7 @@
     const root = el('section', 'fp' + (opt.docked ? ' fp-docked' : ''));
     root.setAttribute('aria-label', 'Hills along the ride, and its replay');
     const head = el('div', 'fp-head');
-    const title = el('h2', 'fp-title', 'Hills along the route');
+    const title = el('h2', 'fp-title', 'Hills along the ride');
     const totals = el('p', 'fp-totals', sum.distance.value.toFixed(1) + ' miles in ' + spoken(sum.elapsed.value) + ', climbing about ' + num(Math.round(sum.ascentFt.value / 100) * 100) + ' feet');
     const toggle = button('fp-pill fp-toggle', 'Hide', () => (isOpen ? api.close() : api.open()));
     toggle.setAttribute('aria-controls', id + '-body');

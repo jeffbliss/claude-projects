@@ -238,6 +238,10 @@ a.button { display: inline-flex; align-items: center; justify-self: start; min-h
 #tour-count { color: var(--muted); font-size: 1rem; text-align: center; }
 /* A stop of the tour stands in the bottom left corner of a wide screen, beside the open menu if there is one, so the whole height is left for the farm. */
 @media (min-width: 1024px) and (min-height: 561px) {
+  /* A fact or a story stands in the bottom right corner, like the other panels, so the map keeps its whole height beside it. */
+  #tour:not(.stops) { left: auto; right: max(12px, env(safe-area-inset-right)); transform: none; }
+}
+@media (min-width: 1024px) and (min-height: 561px) {
   #tour.stops { left: calc(var(--side) + max(12px, env(safe-area-inset-left))); transform: none; width: min(26rem, calc(100vw - var(--side) - 24px)); max-height: calc(var(--vh, 100dvh) - var(--card) - 90px); }
 }
 

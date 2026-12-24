@@ -123,7 +123,7 @@ function classify(r, scope) {
     if (r.dataId && r.ctxIds.includes('view-list')) return [];                                   // a view: listed by the part that tries each one
     if (r.tag === 'button' && !r.id && r.ctxIds.some((i) => /^(years-tools|trails-tools|more-views)$/.test(i))) return [];       // a component's button: listed as a tool
     if (r.ctxIds.includes('tour-picks') || r.ctxIds.includes('tour-offers') || r.ctxIds.includes('tour-more')) return r.tag === 'summary' ? [{ kind: 'control', id: 'tour-more', name: r.text, where }] : [];
-    if (r.role === 'application') return [{ kind: 'control', id: 'map', name: first(r.text, 30), where }];
+    if (r.role === 'application') return [{ kind: 'control', id: 'map', name: 'The map itself: ' + clean(r.text.replace(/^[^.]*\.\s*/, '')), where }];
     if (r.id === 'legend-button') return [{ kind: 'control', id: r.id, name: 'Key: the name of the picture on the map, and what it shows', where }];
     if (r.ctxIds.some((i) => /^(leaflet|maplibregl)/.test(i)) || /leaflet-|maplibregl-/.test(r.cls)) return [];
     if (r.tag === 'input' && r.type === 'checkbox') return [{ kind: 'switch', id: r.id, name: r.label, where }];
@@ -516,11 +516,16 @@ async function mainMap(browser, file, pass) {
   const center = async (place, zoom) => {
     await page.evaluate(([p, z]) => window.farmMap.fly(p, z, { left: 380, top: 0, right: 780, bottom: 320 }, { animate: false }), [place, zoom]);
     await wait(pass === 'hills' ? 1500 : 500);
+    // The map with hills leaves the open part of the screen out of account when it jumps without moving, so the last of the way is a nudge.
+    await page.evaluate((p) => { const q = window.farmMap.point(p), x = q.x - (380 + innerWidth - 780) / 2, y = q.y - (innerHeight - 320) / 2; if (Math.abs(x) > 2 || Math.abs(y) > 2) window.farmMap.panBy(x, y); }, place);
+    await wait(pass === 'hills' ? 700 : 250);
     const at = await page.evaluate((p) => { const q = window.farmMap.point(p), e = document.elementFromPoint(q.x, q.y); return [q.x, q.y, !!e && !!e.closest('#map') && !e.closest('.leaflet-control, .maplibregl-ctrl, .leaflet-popup, .maplibregl-popup')]; }, place);
     if (!at[2]) note(pass + ': the place brought to ' + Math.round(at[0]) + ', ' + Math.round(at[1]) + ' for a tap is under something else');
     return at;
   };
   const hills = pass === 'hills';
+  // The part of the map that takes the keyboard: the map itself, or the picture inside it.
+  const focusMap = () => page.evaluate(() => { const m = document.getElementById('map'); (m.tabIndex >= 0 ? m : m.querySelector('canvas[tabindex], [tabindex]') || m).focus(); });
   R('page', file, null, file);
   await snap();
 
@@ -540,14 +545,14 @@ async function mainMap(browser, file, pass) {
   trace('Every year');
   const stops = await page.evaluate(() => +document.getElementById('slider').max + 1);
   await page.focus('#slider');
-  await page.keyboard.press('Home');
-  const plants = [];
-  for (let i = 0, last = null; i < stops; i++) {
-    if (i) await page.keyboard.press('ArrowRight');
-    const id = await until(async () => { const p = await pic(); return p && p !== last ? p : null; }, 5000);
+  const plants = [], ids = [];
+  // The map with hills keeps the old picture until the new one has come, so each stop waits for a picture other than the one before.
+  for (let i = 0, last = await page.evaluate(() => +document.getElementById('slider').value) ? await pic() : null; i < stops; i++) {
+    await page.keyboard.press(i ? 'ArrowRight' : 'Home');
+    const id = await until(async () => { const p = await pic(); return p && p !== last ? p : null; }, 9000);
     const label = await $text(page, '#year');
     if (!id || id === last) { note(pass + ': year stop ' + (i + 1) + ' (' + label + ') did not put a new picture on the map'); continue; }
-    last = id;
+    last = ids[i] = id;
     R('photo-year', id, label + ' photo', MAP + ' › Through the years, stop ' + (i + 1) + ' of ' + stops);
     if (await shown(page, '#view-list button[data-id=plants]')) plants.push(i);
     for (const [t] of await legend()) if (t === 'When it was taken') R('control', 'key:when-taken', 'Key: When it was taken', MAP + ' › Key'); else if (t === 'How well it lines up') R('control', 'key:lines-up', 'Key: How well it lines up', MAP + ' › Key');
@@ -558,8 +563,9 @@ async function mainMap(browser, file, pass) {
     await page.focus('#slider');
     await page.keyboard.press('Home');
     for (let k = 0; k < i; k++) await page.keyboard.press('ArrowRight');
+    await until(async () => (await pic()) === ids[i], 12000);
     await P('#view-list button[data-id=plants]');
-    const id = await until(async () => { const p = await pic(); return /_cir$/.test(p || '') ? p : null; }, 5000);
+    const id = await until(async () => { const p = await pic(); return /_cir$/.test(p || '') ? p : null; }, 9000);
     if (id) R('photo-year', id, await $text(page, '#legend-name'), MAP + ' › More views and map details › Plant health'); else note(pass + ': Plant health at stop ' + (i + 1) + ' did not put an infrared picture on the map');
     if (id) key('plants', await legend());
   }
@@ -585,7 +591,7 @@ async function mainMap(browser, file, pass) {
     const told = await legend();
     if (id !== 'photo' && id !== 'plants' && id !== 'spring') key(id, told);
     if (id === 'spring') {
-      const p = await until(pic, 4000);
+      const p = await until(async () => { const p = await pic(); return p === 'esri_spring' ? p : null; }, 9000);
       if (p === 'esri_spring') R('photo-year', 'esri_spring', await $text(page, '#year') === 'Spring, no leaves' ? 'Spring 2022' : await $text(page, '#year'), MAP + ' › More views and map details › Spring, no leaves');
       const down = await until(() => $text(page, '#spring-down'), 5000);
       if (down) R('message', 'spring-down', first(down, 14), MAP);
@@ -600,7 +606,7 @@ async function mainMap(browser, file, pass) {
       if ((await act.layers(page)).drawings.drops.on) R('overlay', 'drops', null, MAP + ' › Follow the water');
       // The keyboard: Enter taps the middle of the map, where a cross shows; Escape puts the words away.
       await page.keyboard.press('Escape');
-      await page.focus('#map');
+      await focusMap();
       await page.keyboard.press('Enter');
       if (await until(popup, 9000)) R('control', 'keyboard:enter', 'Keyboard: Enter taps the middle of the map', MAP + ' › with the map focused');
       await page.keyboard.press('Escape');
@@ -708,7 +714,7 @@ async function mainMap(browser, file, pass) {
   const whole = await act.clearance(page, ['#panel']);
   if (whole.viewport.min > 0) R('control', 'entire:fits', 'Show entire farm: every property outline comes onto the screen', MAP + ' › Explore the land');
   else note(pass + ': after "Show entire farm" the property outlines are not all on the screen: ' + JSON.stringify(whole.viewport));
-  await page.focus('#map');
+  await focusMap();
   const k0 = await act.mapState(page);
   await page.keyboard.press('ArrowRight');
   await wait(600);
@@ -722,6 +728,7 @@ async function mainMap(browser, file, pass) {
   const k3 = await act.mapState(page);
   if (k2.zoom > k1.zoom && k3.zoom < k2.zoom) R('control', 'keyboard:zoom', 'Keyboard: plus and minus zoom the map', MAP + ' › with the map focused');
   if (hills) {
+    // The hills stand up only for this part: drawn in software they slow every other step several times over, and nothing else here depends on them.
     const up = () => page.evaluate(() => window.farmMap.hills.on);
     if (!await up()) await P('#hills');
     await until(async () => (await act.mapState(page)).pitch > 40, 4000);
@@ -739,8 +746,6 @@ async function mainMap(browser, file, pass) {
     await P('#hills');
     if (await until(async () => (await act.mapState(page)).pitch < 5, 4000)) R('control', 'hills:works', 'The 3D button lays the hills flat and stands them up again', MAP);
     await snap();
-    await P('#hills');
-    await until(async () => (await act.mapState(page)).pitch > 40, 4000);
   } else if (await shown(page, '#north')) R('control', 'north', await page.evaluate(() => document.getElementById('north').getAttribute('aria-label')), MAP + ' › Move the map');
 
   // ---- The tour, the facts, the stories ------------------------------------------------------------------------------------------------------
@@ -1324,7 +1329,7 @@ async function otherPages(browser, st) {
     const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     try {
       if (part('flat')) await mainMap(browser, 'index.html', 'flat');
-      if (part('hills')) await mainMap(browser, 'maplibre.html#hills', 'hills');
+      if (part('hills')) await mainMap(browser, 'maplibre.html', 'hills');
       if (part('messages')) await messages(browser);
       if (part('pages')) await otherPages(browser, st);
     } finally { await browser.close(); }

@@ -327,7 +327,7 @@
       // With only the way back in it, the menu is a small box in the corner and takes no column of the map.
       const f = foot && foot.getBoundingClientRect(), side = !narrow() && !$('controls').hidden && !$('panel').classList.contains('brief') ? Math.round(panel.right) : 0;
       // A panel in the right-hand corner of a wide screen leaves the whole height free beside it.
-      const beside = f && f.width && innerWidth - f.right < 40 && f.left - side > (low ? 240 : 420);
+      const beside = f && f.width && innerWidth - f.right < 40 && f.left - side > (low ? 240 : 400);
       // A card in the left-hand corner leaves the whole height free to its right.
       const aside = f && f.width && !beside && !narrow() && !low && f.left - side < 40 && innerWidth - f.right > 420;
       const tall = beside;
@@ -873,6 +873,7 @@
       } else shut({ all: true, stay: true });
       opened = thing;
       returnTo = from;
+      if (!thing.stop && !thing.own) host.marker('spot', null);       // the ring a topic or a stop drew belongs to its own picture, not to what opens over it
       sizes.observe(thing.element);
       if (!thing.stop && !thing.own && !o.quiet && !applying) { thing.pushed = true; note(true, { detail: thing.detail ? thing.detail() : null }); }
       if (o.pushed) thing.pushed = true;
@@ -907,6 +908,7 @@
       if (was.stop) { nav = null; setPane(); return retreat(); }
       if (was.own) { goHome(); retreat(); return rowOf(was.topic).focus({ preventScroll: true }); }   // the topic's own picture was closed: back to all topics
       setPane();
+      if (topic && topic.def && topic.def.start.ring) host.marker('spot', topic.def.start.ring, 'spot-ring');
       if (was.pushed) retreat();
       const back = returnTo && returnTo !== document.body && returnTo.getClientRects().length ? returnTo : $('controls').hidden ? $('collapse') : $('controls').querySelector('.pane:not([hidden]) :is(h2, button)');
       if (back) back.focus({ preventScroll: true });

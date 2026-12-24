@@ -26,7 +26,7 @@ data/traces.json
     lat, lon, zoom    marker and Leaflet zoom
     line        optional [[[lat, lon], ...], ...]   paths
     outline     optional [[[lat, lon], ...], ...]   rings
-    routeFeet   feet from the recorded route to the nearest part of the feature, to the nearest 10 (0 = the route runs along it)
+    routeFeet   feet from the 2021 ride to the nearest part of the feature, to the nearest 10 (0 = the route runs along it)
     layers      [tile layer id], best first
     images      [{role "old"|"old2"|"today"|"ground", src, layer, caption, acrossFeet}]
   }]

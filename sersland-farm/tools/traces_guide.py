@@ -64,7 +64,7 @@ def main():
         pics = {p["role"]: p for p in x["images"]}
         three = [pics["old"], pics["today"], pics["ground"]]
         fig = "".join('<figure><img src="%s"><figcaption>%s</figcaption></figure>' % (uri(p["src"]), h(p["caption"])) for p in three)
-        where = "On or right beside the recorded route" if x["routeFeet"] < 50 else "About %s feet from the recorded route" % format(x["routeFeet"], ",")
+        where = "On or right beside the 2021 ride" if x["routeFeet"] < 50 else "About %s feet from the 2021 ride" % format(x["routeFeet"], ",")
         pages.append('<div class="page"><div class="head"><span class="num">%d</span><div><h1>%s</h1><div class="sub"><span>%s</span>%s</div></div></div><p>%s</p><div class="pics">%s</div>'
                      '<div class="two"><div><h2>What shows it</h2><ul>%s</ul></div><div><h2>When</h2><dl>%s</dl><h2>Where</h2><dl><dd>%s. %.5f, %.5f. The bar in each picture is %s feet.</dd></dl></div></div>'
                      '<div class="notes"><h2>What I saw, and what I remember</h2><div class="lines">LINES</div></div>%s</div>'
