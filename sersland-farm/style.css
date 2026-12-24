@@ -242,7 +242,7 @@ a.button { display: inline-flex; align-items: center; justify-self: start; min-h
 /* A stop of the tour stands in the bottom left corner of a wide screen, beside the open menu if there is one, so the whole height is left for the farm. */
 @media (min-width: 1024px) and (min-height: 561px) {
   /* A fact or a story stands in the bottom right corner, like the other panels, so the map keeps its whole height beside it. */
-  #tour:not(.stops) { left: auto; right: max(12px, env(safe-area-inset-right)); transform: none; }
+  #tour:not(.stops) { left: auto; right: max(12px, env(safe-area-inset-right)); transform: none; max-height: calc(var(--vh, 100dvh) - 90px); }   /* as tall as its words need, up to "Start over" */
 }
 @media (min-width: 1024px) and (min-height: 561px) {
   #tour.stops { left: calc(var(--side) + max(12px, env(safe-area-inset-left))); transform: none; width: min(26rem, calc(100vw - var(--side) - 24px)); max-height: calc(var(--vh, 100dvh) - var(--card) - 90px); }
@@ -394,3 +394,5 @@ a.button { display: inline-flex; align-items: center; justify-self: start; min-h
 
 /* Read out, not shown. */
 .heard { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* With a panel across the bottom, the credits run the whole width above it: the open menu ends above them. */
+@media (min-width: 768px) { .footed #panel { max-height: calc(var(--vh, 100dvh) - 24px - var(--foot) - var(--credit) - env(safe-area-inset-top)); } }

@@ -344,6 +344,7 @@
       document.body.classList.toggle('tall', !!tall);
       document.body.classList.toggle('busy-foot', !!foot);
       document.body.classList.toggle('beside', !!beside);
+      document.body.classList.toggle('footed', room.foot > 0 && !!side);
       for (const [k, v] of Object.entries(room)) document.documentElement.style.setProperty('--' + k, v + 'px');
       // Where the column of buttons would not fit, it lies down (style.css).
       const buttons = $('tools').querySelectorAll('button:not([hidden]), [role=img]').length + 1;

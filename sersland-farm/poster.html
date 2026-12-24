@@ -44,19 +44,19 @@
 </nav>
 <p class="about">18 × 24 inches. The yellow line is the 2021 ride, recorded by GPS in a side-by-side on June 13, 2021<span class="length" hidden>: <span class="miles"></span> miles</span>.</p>
 <div class="sheet">
-  <img class="main" src="poster/farm_screen.webp?v=20261226a" width="1700" height="1700" alt="Sersland Farm from the air in 2023, with the 2021 ride in yellow">
+  <img class="main" src="poster/farm_screen.webp?v=20261226b" width="1700" height="1700" alt="Sersland Farm from the air in 2023, with the 2021 ride in yellow">
   <h2>Sersland Farm</h2>
   <p class="what name">Wall poster of the 2021 ride</p>
   <p class="where">Frankville Township · Winneshiek County, Iowa · From the air, August 30, 2023</p>
   <div class="row">
-    <figure><img src="poster/1906.jpg?v=20261226a" alt=""><figcaption>As mapped in 1906</figcaption></figure>
-    <figure><img src="poster/1930s.jpg?v=20261226a" alt=""><figcaption>From the air in the 1930s</figcaption></figure>
-    <figure><img src="poster/ground.jpg?v=20261226a" alt=""><figcaption>The ground beneath the trees</figcaption></figure>
+    <figure><img src="poster/1906.jpg?v=20261226b" alt=""><figcaption>As mapped in 1906</figcaption></figure>
+    <figure><img src="poster/1930s.jpg?v=20261226b" alt=""><figcaption>From the air in the 1930s</figcaption></figure>
+    <figure><img src="poster/ground.jpg?v=20261226b" alt=""><figcaption>The ground beneath the trees</figcaption></figure>
   </div>
   <p class="line">The yellow line is the 2021 ride, recorded by GPS in a side-by-side on June 13, 2021<span class="length" hidden>: <span class="miles"></span> miles</span>.</p>
   <p class="credit">Photos: U.S. Department of Agriculture; Iowa Department of Natural Resources. Map and laser survey: U.S. Geological Survey.</p>
 </div>
-<script src="content.js?v=20261226a"></script>
+<script src="content.js?v=20261226b"></script>
 <script>
   // The poster's name and the way back to where the reader came from are the same words as on every page (content.js).
   if (window.FarmContent) {
@@ -72,7 +72,7 @@
   document.getElementById('print').addEventListener('click', async () => {
     wait.textContent = 'Getting the full photo\u2026';
     try {
-      const full = Object.assign(new Image(), { src: 'poster/farm.jpg?v=20261226a' });
+      const full = Object.assign(new Image(), { src: 'poster/farm.jpg?v=20261226b' });
       await full.decode();
       photo.src = full.src;
       await photo.decode();
@@ -81,7 +81,7 @@
     } catch (e) { wait.textContent = 'The full photo did not load. Check your connection, then try again.'; }
   });
   // The length of the ride comes from data/stats.json. Without it the sentences stand without a length.
-  fetch('data/stats.json?v=20261226a').then((r) => r.json()).then((s) => {
+  fetch('data/stats.json?v=20261226b').then((r) => r.json()).then((s) => {
     const miles = s.trail.miles.toFixed(1);
     for (const e of document.querySelectorAll('.miles')) e.textContent = miles;
     for (const e of document.querySelectorAll('.length')) e.hidden = false;

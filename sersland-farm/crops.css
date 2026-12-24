@@ -109,3 +109,5 @@
   .fk-head { border-radius: 14px 14px 0 0; }
 }
 @media (max-height: 560px) and (max-width: 520px) { .fk-docked.fk-one { width: calc(100vw - 16px); } }
+/* An upright tablet with the menu open: the bar cannot stand beside the map, so it runs the whole width under the credits instead of leaving a strip of map beside it. */
+@media (min-width: 700px) and (max-width: 1023px) { body.footed .fk-docked.fk-all { left: max(12px, env(safe-area-inset-left)); width: auto; } }
