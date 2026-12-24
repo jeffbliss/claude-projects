@@ -312,6 +312,47 @@
     divider.addEventListener('pointerup', up);
   });
 
+  // ---- A short guided tour ---------------------------------------------
+  function show(o) {
+    stop();
+    if (o.year != null) { const i = photos.findIndex((q) => q.label === String(o.year)); if (i >= 0) index = i; }
+    view = o.view && VIEWS.find((v) => v.id === o.view && v.layer()) ? o.view : 'photo';
+    const want = o.compare && byId[o.compare] ? o.compare : '';
+    if ($('compare').value !== want) { $('compare').value = want; $('compare').dispatchEvent(new Event('change')); }
+    if ($('sinks').checked !== !!o.sinks) { $('sinks').checked = !!o.sinks; $('sinks').dispatchEvent(new Event('change')); }
+    refresh();
+    if (o.at) map.flyTo(o.at, o.zoom, { duration: 1.8 }); else fitFarm(true);
+  }
+  const oldest = photos[0];
+  const TOUR = [
+    { text: 'This is the farm on August 30, 2023. The yellow line is ' + $('track-label').textContent.replace(/^Trails walked /, 'the trails as walked on ').replace(' (', ': ').replace(')', '') + '.', year: 2023 },
+    oldest.kind === 'bw' && { text: 'The same land in the ' + oldest.label + ', photographed from an airplane. Look at how the woods and the fields have changed.', year: oldest.label },
+    oldest.kind === 'bw' && { text: 'The farmstead, then and now. Drag the white handle from side to side.', year: oldest.label, compare: 'naip_2023_nc', at: [43.2541, -91.6541], zoom: 17.5 },
+    { text: 'Back in the woods, the leaves hide everything from the air.', year: 2023, at: [43.2478, -91.6702], zoom: 17.5 },
+    trails && { text: 'But a laser survey reaches the ground between the leaves. This is the same spot with the trees taken away. Old roads, ditches and paths show up as lines.', view: 'trails', at: [43.2478, -91.6702], zoom: 17.5 },
+    byId.lidar_ground && { text: 'The blue outlines are sinkholes mapped by the state, most of them hidden under trees. Tap one to see how wide and deep it is.', view: 'ground', sinks: true, at: [43.2492, -91.6700], zoom: 17 },
+    byId.topo_1906 && { text: 'A map of this land surveyed in 1901–03. The black squares are houses that stood then. In places the yellow trail follows a road that was already there.', view: 'map1906' },
+    { text: 'That is the tour. Slide the year, try the other views, or see the farm in 3D. It is all yours to explore.', year: 2023 },
+  ].filter(Boolean);
+  let step = -1;
+  function tour(i) {
+    step = i;
+    const on = i >= 0 && i < TOUR.length;
+    $('tour').hidden = !on;
+    document.body.classList.toggle('touring', on);
+    if (!on) { show({ year: 2023 }); if (!narrow()) setPanel(true); return; }
+    setPanel(false);
+    $('tour-text').textContent = TOUR[i].text;
+    $('tour-count').textContent = (i + 1) + ' of ' + TOUR.length;
+    $('tour-back').disabled = i === 0;
+    $('tour-next').textContent = i === TOUR.length - 1 ? 'Done' : 'Next';
+    show(TOUR[i]);
+  }
+  $('tour-next').addEventListener('click', () => tour(step + 1));
+  $('tour-back').addEventListener('click', () => tour(step - 1));
+  $('tour-close').addEventListener('click', () => tour(-1));
+  $('tour-start').addEventListener('click', () => tour(0));
+
   // ---- Panel and welcome ----------------------------------------------
   function setPanel(open) {
     $('controls').hidden = !open;
@@ -322,8 +363,9 @@
   $('collapse').addEventListener('click', () => setPanel($('controls').hidden));
 
   function fitFarm(fly) {
-    const wide = !narrow();
-    const options = { paddingTopLeft: [wide ? 380 : 10, wide ? 10 : 70], paddingBottomRight: [10, 30], duration: 1.2 };
+    const wide = !narrow() && !$('controls').hidden;
+    const touring = document.body.classList.contains('touring');
+    const options = { paddingTopLeft: [wide ? 380 : 10, wide ? 10 : 70], paddingBottomRight: [10, touring ? 170 : 30], duration: 1.2 };
     if (fly) map.flyToBounds(trackBounds || bounds, options);
     else map.fitBounds(trackBounds || bounds, options);
   }
@@ -347,6 +389,7 @@
       try { sessionStorage.setItem('sersland-welcome', '1'); } catch (e) { /* private mode */ }
     };
     $('welcome-go').addEventListener('click', close);
+    $('welcome-tour').addEventListener('click', () => { close(); tour(0); });
     $('welcome').addEventListener('click', (e) => { if (e.target === $('welcome')) close(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
   }

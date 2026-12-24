@@ -56,6 +56,7 @@
     </div>
 
     <p class="links">
+      <button id="tour-start" type="button" class="plain">Take the tour</button>
       <a class="button" href="3d.html">See it in 3D</a>
       <a class="button" href="poster.html">Print a poster</a>
     </p>
@@ -81,8 +82,21 @@
       <li>Slide the year to go back in time.</li>
       <li>Try <b>Hidden trails</b> to see old roads and paths in the woods.</li>
     </ul>
-    <button id="welcome-go" type="button">Take a look</button>
+    <div class="choices">
+      <button id="welcome-tour" type="button">Show me around</button>
+      <button id="welcome-go" type="button" class="second">Explore on my own</button>
+    </div>
   </div>
+</div>
+
+<div id="tour" hidden>
+  <p id="tour-text" aria-live="polite"></p>
+  <div class="tour-row">
+    <button id="tour-back" type="button" class="second">Back</button>
+    <span id="tour-count"></span>
+    <button id="tour-next" type="button">Next</button>
+  </div>
+  <button id="tour-close" type="button" aria-label="End the tour">✕</button>
 </div>
 
 <script src="vendor/leaflet.js"></script>
