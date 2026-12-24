@@ -361,7 +361,7 @@ def sheet(d, k, photo):
     main_wind = max(winds, key=winds.get)
 
     # Heading, facts and the little map that shows where this strip lies.
-    text(L, 52, "The Twelve-Mile Ribbon", 17, extra='class="s" letter-spacing="1.2" font-style="italic"')
+    text(L, 52, "The trail, mile by mile", 17, extra='class="s" letter-spacing="1.2" font-style="italic"')
     end_name = "%.2f" % (end / MILE) if last else mile_name((k + 1) / 2)
     text(L, 102, ("Mile %s to %s" % (mile_name(k / 2), end_name)) if k else "The first half mile", 46, extra='class="s"')
     lo, hi = min(ground), max(ground)
@@ -500,7 +500,7 @@ def write_pdf(d):
     with tempfile.TemporaryDirectory() as tmp:
         page = os.path.join(tmp, "ribbon.html")
         with open(page, "w") as f:
-            f.write("<!doctype html><meta charset=utf-8><title>The Twelve-Mile Ribbon</title><style>%s</style>%s" % (SHEET_CSS, "".join(pages)))
+            f.write("<!doctype html><meta charset=utf-8><title>The trail, mile by mile</title><style>%s</style>%s" % (SHEET_CSS, "".join(pages)))
         subprocess.run(["node", "-e", """const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();
             const p=await b.newPage();await p.goto('file://'+process.argv[1],{waitUntil:'load'});
             await p.pdf({path:process.argv[2],width:'11in',height:'8.5in',printBackground:true});await b.close()})()""", page, pdf], check=True)

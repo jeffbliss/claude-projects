@@ -12,11 +12,11 @@
 //   image(id, { url, bounds, opacity, pixelated } or null)      a see-through picture over the base picture
 //   draw(name, geojson or null)      name: track, parcels, sinks, tornado, drops, ring
 //   marker(name, place or null, className)      popup(place, html, pad)  popup(null), which says whether one was open
-//   fit(box, pad, { animate, level })  fly(place, zoom, pad, { animate, turn })  panBy(x, y)  zoom(steps)  point(place) -> { x, y }  center() -> { lat, lon, scale }
+//   fit(box, pad, { animate, level })  fly(place, zoom, pad, { animate, turn, exact })  panBy(x, y)  zoom(steps)  point(place) -> { x, y }  center() -> { lat, lon, scale }
 //   credit(text or null)        one more credit beside the map's own
 //   north()  hills: { on, set(on), height(times) }              only where the map can turn and tilt
 //
-// WHAT A COMPONENT GETS (Satellite pictures, What changed). FarmUI.addTool({ id, group: 'years' or 'trails', label, scripts, styles, open(stage) }) puts a button in
+// WHAT A COMPONENT GETS (Satellite pictures, What changed). FarmUI.addTool({ id, group: 'years', 'trails' or 'soil' (beside Soil colors), label, scripts, styles, open(stage) }) puts a button in
 // the menu; its files load on the first press. open() may return a promise, and must give { element, close() }: the panel it put on the page, and how to take it away.
 // Only one of these, the trip, the tour and the facts is open at a time. stage is:
 //   root                       where to append the panel (dock it at the bottom; its height is watched and everything else moves up)
@@ -108,8 +108,9 @@
         <div id="first-views" class="chips"></div>
         <div id="switches">
           <label class="check"><input type="checkbox" id="parcels"> <span>Property lines</span></label>
-          <label class="check"><input type="checkbox" id="track" checked> <span id="track-label">Recorded route</span></label>
+          <label class="check"><input type="checkbox" id="track"> <span id="track-label">Recorded route</span></label>
         </div>
+        <button id="entire" type="button" class="link">${names.entire}</button>
         <button id="more" type="button" class="link" aria-expanded="false" aria-controls="more-views details"></button>
         <div id="more-views" class="chips"></div>
         <div id="details" hidden>
@@ -130,6 +131,7 @@
         <button id="trip" type="button" class="plain">${names.trip}</button>
         <a class="plain" href="ribbon.html">${names.ribbon}</a>
         <a class="plain" href="3d.html#fly">${names.fly}</a>
+        <a class="plain" id="model" href="3d.html">${names.model}</a>
       </div></details>
       <details><summary>Discover the past</summary><div class="stack">
         <button id="tour-start" type="button" class="plain">${names.tour}</button>
@@ -144,11 +146,9 @@
       </div></details>
       <details><summary>About these pictures</summary><div id="about"></div></details>
     </div>
-    <a class="plain" id="model" href="3d.html">${names.model}</a>
     <div id="elsewhere"></div>`;
   const REST = `
     <div id="dock" role="group" aria-label="Move the map">
-    <button id="home" type="button"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M2 8V2h6M14 2h6v6M20 14v6h-6M8 20H2v-6" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="11" cy="11" r="2.5" fill="currentColor"/></svg><span>${names.home}</span></button>
     <div id="tools">
       <span id="north"></span>
       <button id="hills" type="button" aria-pressed="false" aria-label="3D hills" hidden>3D</button>
@@ -157,13 +157,13 @@
       <button id="here" type="button" aria-label="${names.here}" aria-pressed="false">Where I am</button>
     </div></div>
     <section id="legend" aria-label="What this picture shows">
-      <button id="legend-button" type="button" aria-expanded="false" aria-controls="legend-body"><b id="legend-name"></b> <span id="legend-word">Key</span></button>
+      <button id="legend-button" type="button" aria-expanded="false" aria-controls="legend-body"><span><b id="legend-name"></b> <span id="caution" hidden></span></span> <span id="legend-word">Key</span></button>
       <div id="legend-body" tabindex="-1" hidden></div>
     </section>
     <div id="messages">
       <p id="busy" role="status" hidden></p>
       <p id="here-note" role="status" hidden></p>
-      <p id="caution" role="status" hidden></p>
+      <p id="spring-down" role="status" hidden></p>
       <div id="trouble" role="alert" hidden><span id="trouble-text"></span><button id="again" type="button">Try again</button><button id="trouble-close" type="button" aria-label="Close this message">✕</button></div>
     </div>
     <div id="left-label" class="side-label" hidden></div><div id="right-label" class="side-label" hidden></div>
@@ -219,7 +219,9 @@
     });
     const trailGeo = { type: 'FeatureCollection', features: lines.map((coordinates) => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates } })) };
     const bounds = meta.bounds, limit = meta.backdrop ? meta.backdrop.bounds : bounds;
-    const trailBox = lines.length ? boxOf(lines.flat().map(flip)) : bounds;
+
+    // How far the map may be moved: past the edge of the picture, so the farm can still sit in the open part beside a large panel.
+    const [[s0, w0], [n0, e0]] = limit, up = (n0 - s0) / 2, out = (e0 - w0) / 2, roam = [[s0 - up, w0 - out], [n0 + up, e0 + out]];
 
     $('status').hidden = true;
     $('status').textContent = '';
@@ -242,20 +244,22 @@
       const f = foot && foot.getBoundingClientRect(), side = !narrow() && !$('controls').hidden ? Math.round(panel.right) : 0;
       // A panel in the right-hand corner of a wide screen leaves the whole height free beside it.
       const beside = f && f.width && innerWidth - f.right < 40 && f.left - side > (low ? 240 : 420);
+      const tall = beside && (low || f.top < 330);
       room = {
         side, right: beside ? Math.round(innerWidth - f.left) : 0,
-        foot: f && !(low && beside) ? Math.max(0, Math.round(innerHeight - f.top)) : 0,
+        foot: f && !tall ? Math.max(0, Math.round(innerHeight - f.top)) : 0,
         'left-foot': f && !beside ? Math.max(0, Math.round(innerHeight - f.top)) : 0,
         credit: c ? Math.round(c.getBoundingClientRect().height) : 24,
         top: narrow() || (!side && !low && innerWidth < 1280) ? Math.round(panel.bottom) : 0,
         card: side ? 0 : Math.round(panel.bottom),
       };
       document.body.classList.toggle('low', low);
+      document.body.classList.toggle('tall', !!tall);
       document.body.classList.toggle('busy-foot', !!foot);
       document.body.classList.toggle('beside', !!beside);
       for (const [k, v] of Object.entries(room)) document.documentElement.style.setProperty('--' + k, v + 'px');
       // Where the column of buttons would not fit, it lies down (style.css).
-      const buttons = $('tools').querySelectorAll('button:not([hidden]), [role=img]').length + 1;
+      const buttons = $('tools').querySelectorAll('button:not([hidden]), [role=img]').length;
       const said = $('messages').offsetHeight + (document.body.classList.contains('comparing') ? 44 : 0);
       document.body.classList.toggle('short', low || innerHeight - room.foot - room.credit < buttons * 49 + 48 + room.top + said);
       divide();
@@ -324,14 +328,13 @@
     const from = new URLSearchParams(location.hash.slice(1));
     setPanel(!narrow() && innerHeight > 520);
     try {
-      host = createMap(on, { meta, bounds, limit, credit: farm.credit, pad: pad(), opening: farm.opening, hills: from.has('hills'), calm });
+      host = createMap(on, { meta, bounds, limit, roam, credit: farm.credit, pad: pad(), opening: farm.opening, hills: from.has('hills'), calm });
     } catch (e) {
       console.warn(e);
       for (const id of ['time', 'views', 'groups', 'elsewhere', 'tools', 'legend']) $(id).hidden = true;
       setPanel(true);
       return 'hills' in document.body.dataset && !(e instanceof ReferenceError) ? failed(say.noHills, el('a', { className: 'button', href: './', textContent: 'Open the flat map' })) : failed(say.noStart);
     }
-    host.draw('track', trailGeo);
 
     // ---- Pictures --------------------------------------------------------------------
     const pics = farm.pictures, { byId, photos, infrared } = pics;
@@ -381,9 +384,16 @@
       extras();
       show();
       announce($('year').textContent + '. ' + (playing ? '' : $('note').textContent));
-      const pass = [!host.hills && 'hills', (view !== 'photo' || photo.id !== 'naip_2023_nc') && 'view=' + view + '&photo=' + photo.id].filter(Boolean).join('&');
+    }
+    // The other map opens on the same view, year, place and lines. Once "Where I am" has found the reader, the place is left out:
+    // the middle of the map may then be where they stand, and that never goes into an address.
+    function handOver() {
+      const c = host.center(), photo = photos[index], zoom = Math.log2(40075016.7 * Math.cos(c.lat * Math.PI / 180) / c.scale) - 8;
+      const pass = [!host.hills && 'hills', (view !== 'photo' || photo.id !== 'naip_2023_nc') && 'view=' + view + '&photo=' + photo.id,
+        !located && 'at=' + [c.lat.toFixed(5), c.lon.toFixed(5), zoom.toFixed(2)], $('parcels').checked && 'parcels', (ownRoute === null ? $('track').checked : ownRoute) && 'route'].filter(Boolean).join('&');
       $('swap').href = $('swap').getAttribute('href').split('#')[0] + (pass && '#' + pass);
     }
+    for (const type of ['pointerdown', 'focus', 'click']) $('swap').addEventListener(type, handOver);
     // Names either side of the handle, cautions and the legend.
     function show() {
       const pair = special || [baseDef, compareDef].filter(Boolean), two = pair.length > 1;
@@ -391,9 +401,10 @@
       $('divider').hidden = $('left-label').hidden = $('right-label').hidden = !two;
       if (two) { $('left-label').textContent = nameOf(pair[0]); $('right-label').textContent = nameOf(pair[1]); }
       drawLegend(pair);
-      const cautions = pair.map((d) => farm.loose[d.id]).filter(Boolean);
-      // An open legend already says how well the picture lines up.
-      words('caution', [liveDown && say.springDown, ...($('legend-body').hidden ? cautions : [])].filter(Boolean).join(' '));
+      const loose = pair.filter((d) => farm.loose[d.id]);
+      // An open legend gives the figures instead.
+      words('caution', loose.length && $('legend-body').hidden ? say.shifted(loose.some((d) => photos.includes(d))) : '');
+      words('spring-down', liveDown ? say.springDown : '');
       divide();
     }
     // A piece of a picture arrived or did not. The spring photo comes from another service, so it has its own words.
@@ -472,7 +483,7 @@
     });
 
     // ---- Then and now ----------------------------------------------------------------------
-    $('compare').append(new Option('Nothing', ''));
+    $('compare').append(new Option('Off', ''));
     const choices = (label, list) => $('compare').append(el('optgroup', { label }, ...list));
     choices('Years', photos.slice().reverse().map((p) => new Option(p.label + ' photo', p.id)));
     choices('Maps and other views', offered.filter((v) => !dated(v.id) && v.id !== 'water').map((v) => new Option(v.label, v.layer().id)));
@@ -530,8 +541,10 @@
           return li;
         })));
       }
-      const where = pair.map((d) => farm.loose[d.id]).filter(Boolean);
-      if (where.length) body.push(el('h3', { textContent: 'How well it lines up' }), ...where.map((t) => el('p', { textContent: t })));
+      for (const [title, about] of [['When it was taken', (d) => farm.dated[d.id]], ['How well it lines up', (d) => farm.loose[d.id]]]) {
+        const told = pair.filter(about);
+        if (told.length) body.push(el('h3', { textContent: title }), ...told.map((d) => el('p', { textContent: nameOf(d) + ': ' + about(d) })));
+      }
       $('legend-body').replaceChildren(...body);
       $('legend').classList.toggle('dated', pair.some((d) => d.year || photos.includes(d)));
       const open = legendWish !== null ? legendWish : telling && innerWidth >= 1024 && innerHeight > 600 && !(opened && opened.card);
@@ -605,12 +618,21 @@
       if (box.checked && !marks[id]) marks[id] = await need(id, FILES[id][1], () => json(FILES[id][0]), () => mark(id));
       host.draw(id, box.checked ? marks[id] : null);
     }
-    for (const id of ['track', 'parcels', 'sinks', 'tornado']) $(id).addEventListener('change', () => { host.popup(null); mark(id); });
+    for (const id of ['track', 'parcels', 'sinks', 'tornado']) $(id).addEventListener('change', () => { if (id === 'track') ownRoute = null; host.popup(null); mark(id); });
+    // The trip and some cards need the route on the map. The reader's own choice waits in ownRoute and comes back afterward.
+    let ownRoute = null;
+    function lendRoute(want) {
+      if (!route || want === (ownRoute !== null)) return;
+      if (want) ownRoute = $('track').checked;
+      $('track').checked = want || ownRoute;
+      if (!want) ownRoute = null;
+      mark('track');
+    }
 
     // ---- Tapping the map -------------------------------------------------------------------------------
     // A fingertip is wider than a small sinkhole or a thin line, so look a little way around the tap.
     function under(lat, lon, scale) {
-      if (trip && $('track').checked && nearest(trailGeo, lat, lon, 16 * scale)) return ['route'];
+      if (trip && nearest(trailGeo, lat, lon, 16 * scale)) return ['route'];
       const sink = $('sinks').checked && marks.sinks && nearest(marks.sinks, lat, lon, 14 * scale);
       if (sink) return ['sink', sink];
       return $('tornado').checked && marks.tornado && nearest(marks.tornado, lat, lon, 15 * scale) ? ['tornado'] : null;
@@ -722,12 +744,13 @@
         $('tour-back').disabled = i === 0;
         $('tour-next').textContent = i === deck.length - 1 ? 'Done' : 'Next';
         measure();
+        lendRoute(!!c.route);
         put({ ...c, index: at < 0 ? null : at, view: c.view && viewById(c.view).layer() ? c.view : 'photo' });
         if (c.at) host.fly(c.at, c.zoom, pad(), { animate: !calm, turn: c.turn || 0 }); else home();
       };
       $('tour').hidden = false;
       $('tour').setAttribute('aria-label', title);
-      take({ card: true, element: $('tour'), close() { $('tour').hidden = true; put(before); home(); } });
+      take({ card: true, element: $('tour'), close() { $('tour').hidden = true; lendRoute(false); put(before); home(); } });
       $('tour-next').onclick = () => go(step + 1);
       $('tour-back').onclick = () => { go(step - 1); if (!step) $('tour-next').focus(); };
       go(0);
@@ -761,9 +784,9 @@
         return a;
       };
       panel.element.querySelector('.fp-body').append(el('p', { className: 'trip-links' }, 'See this place: ', link('mile by mile', 'ribbon.html', '#mile='), ' ', link('in 3D', '3d.html', '#fly=')));
-      take({ beside: true, element: panel.element, close() { trip = null; host.marker('trip', null); panel.destroy(); } });
+      take({ beside: true, element: panel.element, close() { trip = null; lendRoute(false); host.marker('trip', null); panel.destroy(); } });
       trip = panel;
-      if (!$('track').checked && route) { $('track').checked = true; mark('track'); }
+      lendRoute(true);
       home();
       panel.element.querySelector('.fp-main').focus({ preventScroll: true });
     }
@@ -778,10 +801,22 @@
 
     // ---- Moving the map -----------------------------------------------------------------------------------------------
     function home() {
-      const lots = $('parcels').checked && marks.parcels ? marks.parcels.features.flatMap((f) => f.geometry.coordinates.flat().map(flip)) : [];
-      host.fit(boxOf([...trailBox, ...lots]), pad(), { animate: !calm, level: true });
+      host.fit(farm.whole, pad(), { animate: !calm, level: true });
+      whole = 'coming';
+      clearTimeout(arriving);
+      arriving = setTimeout(() => { whole = host.center(); }, 1500);
     }
-    $('home').addEventListener('click', () => { host.popup(null); home(); });
+    // A turned or resized screen shows the whole farm again if it did before; a place the reader moved to stays as it is.
+    let whole = null, arriving = null, refit = null;
+    const moved = () => { if (whole === 'coming') { clearTimeout(arriving); whole = null; } };
+    for (const id of ['map', 'zoom-in', 'zoom-out']) for (const type of ['pointerdown', 'wheel']) $(id).addEventListener(type, moved, { passive: true });
+    addEventListener('resize', () => {
+      const c = host.center(), near = whole && (whole === 'coming' || (Math.abs(Math.log(c.scale / whole.scale)) < 0.05 && distance({ type: 'Point', coordinates: [c.lon, c.lat] }, whole.lat, whole.lon) < 20 * c.scale));
+      if (!near && !refit) return;
+      clearTimeout(refit);
+      refit = setTimeout(() => { refit = null; home(); }, 300);
+    });
+    $('entire').addEventListener('click', () => { host.popup(null); if (narrow()) setPanel(false); home(); });
     $('zoom-in').addEventListener('click', () => host.zoom(1));
     $('zoom-out').addEventListener('click', () => host.zoom(-1));
     const needle = '<svg width="30" height="42" viewBox="0 0 30 42" aria-hidden="true"><text x="15" y="13" text-anchor="middle">N</text><path d="M15 16l8 24-8-6-8 6z"/></svg>';
@@ -803,7 +838,7 @@
     }
 
     // ---- Where am I? The position stays in this page: nothing is stored or sent. -------------------------------------------
-    let watch = null, fix = null, found = false, clock = null;
+    let watch = null, fix = null, found = false, clock = null, located = false;
     const circle = ([lat, lon], meters) => {
       const up = meters / 111132, across = meters / (111320 * Math.cos(lat * Math.PI / 180));
       return Array.from({ length: 65 }, (_, i) => [lon + across * Math.cos(i * Math.PI / 32), lat + up * Math.sin(i * Math.PI / 32)]);
@@ -833,6 +868,7 @@
       found = false;
       clock = setInterval(tellHere, 5000);
       watch = navigator.geolocation.watchPosition(({ coords, timestamp }) => {
+        located = true;
         fix = { at: [coords.latitude, coords.longitude], accuracy: coords.accuracy, when: Math.min(Date.now(), timestamp || Date.now()) };
         tellHere();
         if (found || !inBox(limit, fix.at)) return;
@@ -859,9 +895,9 @@
       show();
     }
     addToolButton = (tool) => {
-      const box = $(tool.group + '-tools'), b = el('button', { type: 'button', className: tool.group === 'trails' ? 'plain' : '', textContent: tool.label });
-      box.hidden = false;
-      box.append(b);
+      const b = el('button', { type: 'button', className: { trails: 'plain', years: 'link', soil: 'extra' }[tool.group], textContent: tool.label });
+      const soil = tool.group === 'soil' && $('view-list').querySelector('[data-id=soil]');
+      if (soil) soil.after(b); else $(tool.group === 'soil' ? 'more-views' : tool.group + '-tools').append(b);
       const open = async () => {
         const ready = await need('tool-' + tool.id, tool.label, async () => { await Promise.all([...(tool.styles || []).map(style), ...(tool.scripts || []).map(script)]); return true; }, open);
         if (!ready || (opened && opened.tool === tool.id)) return;
@@ -898,7 +934,11 @@
     addEventListener('resize', measure);
     refresh();
     measure();
-    host.fly(farm.opening.at, farm.opening.zoom, pad(), { animate: false });       // again, now that the room beside the menu is known
+    // Where the other map was, or the opening place again, now that the room beside the menu is known.
+    const at = (from.get('at') || '').split(',').map(Number);
+    if (at.length === 3 && at.every(Number.isFinite) && inBox(limit, at)) host.fly(at.slice(0, 2), at[2], { left: 0, top: 0, right: 0, bottom: 0 }, { animate: false, exact: true });
+    else host.fly(farm.opening.at, farm.opening.zoom, pad(), { animate: false });
+    for (const [id, word] of [['parcels', 'parcels'], ['track', 'route']]) if (from.has(word) && !$(id).disabled) { $(id).checked = true; mark(id); }
     // One group of the menu open at a time.
     const groups = [...$('groups').children];
     for (const d of groups) d.addEventListener('toggle', () => { if (d.open) for (const o of groups) if (o !== d) o.open = false; });
@@ -930,7 +970,7 @@
   });
   // Crop history (crops.js): the fields colored by the crop the USDA's yearly maps show, drawn over the photo.
   addTool({
-    id: 'crops', group: 'years', label: 'Crop history', scripts: ['crops.js'], styles: ['crops.css'],
+    id: 'crops', group: 'soil', label: 'Crop history', scripts: ['crops.js'], styles: ['crops.css'],
     async open(stage) {
       const data = await json('data/crops/crops.json');
       const crops = FarmCrops.create(stage.root, data, {
@@ -945,7 +985,7 @@
       return { element: crops.element, close() { stage.image('fields', null); crops.close(); crops.destroy(); } };
     },
   });
-  // See what changed (change.js): woods gained and lost between two dates, drawn over the later photo.
+  // Where woods changed (change.js): woods gained and lost between two dates, drawn over the later photo.
   addTool({
     id: 'change', group: 'years', label: names.change, scripts: ['change.js'], styles: ['change.css'],
     async open(stage) {

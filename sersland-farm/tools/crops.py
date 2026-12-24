@@ -68,7 +68,7 @@ CHECK = {2000: (EARLY, [93.7, 95.1], [77.0, 95.2], [24.8, 39.8]), 2001: (EARLY, 
          2019: (STATE, 95.2, 94.5, 45.8), 2020: (STATE, 95.3, 94.5, 48.0), 2021: (STATE, 95.0, 94.6, 50.3), 2022: (STATE, 94.2, 93.9, 49.9),
          2023: (STATE, 94.3, 94.3, 50.1), 2024: (NATION, 92.6, 91.2, 79.6), 2025: (NATION, 92.2, 91.0, 67.3)}
 CAVEAT = "This is a satellite's best guess, not the farm's records, and it makes mistakes. If you remember it differently, trust your memory and correct it."
-LABEL = "Estimated from satellite pictures"
+LABEL = "Estimated from satellite pictures (USDA Cropland Data Layer)"
 OUTLINE_NOTE = "Today's field outlines are used for every year, so in older years an outline may take in parts of fields that were laid out differently."
 METHOD = "Squares on the satellite maps are 30 meters (about 100 feet) across, but 56 meters (about 180 feet) in 2006 and 2007 and 10 meters (about 33 feet) in 2024 and 2025."
 CHECK_NOTE = "The photos were read by the same process that made these estimates, not by someone independent."

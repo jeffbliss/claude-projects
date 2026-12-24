@@ -36,11 +36,15 @@ A static site (GitHub Pages) about one farm. No framework, no build step for the
 ## Layout and wording of the maps
 
 - A desktop monitor is the main way the site is used. Design for it first, then the laptop, the tablet and the phone. These are four layouts, not one that is scaled: 1440 px and wider, 1024 to 1439, 768 to 1023, and below 768. Height matters as much as width: under 900 px the menu is packed tighter, and at 560 px or less (a phone on its side, a page zoomed far in) panels stand at the side.
-- Always in reach without opening anything: the year, the four main views, "Property lines", "Recorded route", and "Whole farm" (a solid button set apart from the other map buttons). Sinkholes, the tornado and the other views are under "More views and map details".
+- Always in reach without opening anything: the year, the four main views, "Property lines", "Recorded route", and the quiet link "Show entire farm" beside them. Sinkholes, the tornado, "Crop history" and the other views are under "More views and map details". On a phone the menu starts closed, so these are one tap away; that is accepted, because the name of the picture stays in sight.
+- "Recorded route" and "Property lines" start off. The trip, its replay and the tour cards that speak of the route show it while they are open, then put the reader's own choice back.
+- "Show entire farm", the tour and the trip fit a fixed box (`farm.whole`, from content.js) around every parcel and the whole route, whatever is switched on. After a turn or a resize the maps fit it again only if the reader was looking at it.
+- Keep it calm: the year and the four main views stand out; "Satellite pictures" and "Where woods changed" are text links. One button at the bottom of the menu switches maps, and hands over the view, year, place, zoom and line choices in the address. A position found by "Where I am" never goes into an address.
+- An old picture that sits off gets one short line beside its name, "Old photo may be shifted. See Key.", never a message over the map. The figures are in the Key, by year. So are doubts about the date a photo was taken.
 - The name or year of the picture on the map is always in sight, with the menu open or hidden.
 - One panel at a time along the bottom. On a phone the menu takes at most 60% of the height and closes when a view is chosen, but not when a switch is flipped.
-- Every color or mark on the map is explained in the legend, and nothing is told by color alone. Touch targets are at least 44 px and type at least 16 px, except the scale bar, the map's credit line and the N on the compass.
-- Names: "Sersland Farm" (title), "Through the years", "Compare years", "Satellite pictures", "See what changed", "Explore the land", "Aerial photo", "More views and map details", "Explore the trails", "Hills along the route", "Discover the past" (tour, then traces, then facts), "Print and download", "Hide menu", "Whole farm", "See the hills in 3D", "Back to the flat map". Use the same words on every page.
+- Every color or mark on the map is explained in the legend, and nothing is told by color alone. Touch targets are at least 44 px and type at least 16 px, except the scale bar and the map's credit line (14 px) and the N on the compass (15 px).
+- Names: "Sersland Farm" (title), "Through the years", "Compare years", "Satellite pictures", "Where woods changed", "Explore the land", "Aerial photo", "More views and map details", "Explore the trails", "Hills along the route", "Discover the past" (tour, then traces, then facts), "Print and download", "Hide menu", "Show entire farm" (the 3D model's own button says "Whole farm"), "See the hills in 3D", "Back to the flat map". Use the same words on every page.
 
 ## Estimating effort
 

@@ -28,7 +28,7 @@ const root = path.join(__dirname, '..', '..'), data = JSON.parse(fs.readFileSync
     assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Crop history');
     const fits = async (what) => {
       const bad = await page.evaluate(() => {
-        const f = document.querySelector('.fc'), r = f.getBoundingClientRect(), out = [];
+        const f = document.querySelector('.fk'), r = f.getBoundingClientRect(), out = [];
         for (const n of f.querySelectorAll('button, select, input, a')) if (n.offsetParent && (n.offsetHeight < 44 || n.offsetWidth < 43.5)) out.push('small ' + n.textContent + n.offsetWidth);
         for (const n of f.querySelectorAll('p, li, h3')) if (n.offsetParent && parseFloat(getComputedStyle(n).fontSize) < 16) out.push('tiny text ' + n.textContent);
         if (r.left < 0 || r.right > innerWidth || r.top < 0 || r.bottom > innerHeight || f.scrollWidth > f.clientWidth) out.push('does not fit');
@@ -69,17 +69,17 @@ const root = path.join(__dirname, '..', '..'), data = JSON.parse(fs.readFileSync
       assert.deepEqual(await page.evaluate(() => [crops.position().field, picks.at(-1)]), [p.field, [p.field, p.bounds]]);
       await fits('field ' + p.field);
     }
-    assert.equal(await page.getAttribute('.fc-print', 'href'), 'fields.html?v=1&field=' + data.fields.features.length);
+    assert.equal(await page.getAttribute('.fk-print', 'href'), 'fields.html?v=1&field=' + data.fields.features.length);
     await page.getByRole('button', { name: /^2010:/ }).click();
     await shown(2010, data.fields.features.length);
     await page.getByRole('button', { name: 'Later year' }).press('Enter');
     await shown(2011, data.fields.features.length);
     assert.equal(await page.evaluate(() => crops.tap(43.0, -91.0)), false);
-    assert.match(await page.textContent('.fc-hint'), /not in one of the fields/);
+    assert.match(await page.textContent('.fk-hint'), /not in one of the fields/);
     await page.getByRole('button', { name: 'Close' }).click();
     assert.deepEqual(await page.evaluate(() => [closes, toggles.at(-1), document.activeElement.id, crops.isOpen()]), [1, [false, 0], 'opener', false]);
     await page.evaluate(() => crops.destroy());
-    assert.equal(await page.locator('.fc').count(), 0);
+    assert.equal(await page.locator('.fk').count(), 0);
     assert.deepEqual(errors, []);
     await page.close();
   }

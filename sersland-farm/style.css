@@ -49,8 +49,9 @@ button:disabled { opacity: .45; cursor: default; }
 #compare-row { display: flex; align-items: center; gap: 10px; font-weight: 600; }
 #compare-row span { flex: none; }
 #compare-row select { flex: 1; min-width: 0; }
-#years-tools { margin-top: 8px; display: grid; grid-template-columns: 1fr 1fr; }
-#years-tools button { padding: 4px; }
+#years-tools { margin-top: 8px; gap: 2px 12px; }
+#years-tools #play { padding: 6px 10px; }
+#years-tools .link { padding: 0; border: 0; color: var(--accent); }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chips button { font: inherit; color: var(--text); background: transparent; cursor: pointer; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; min-height: 44px; }
@@ -97,7 +98,7 @@ a.button { display: inline-flex; align-items: center; justify-self: start; min-h
 
 /* ---- On the map ---- */
 #dock { position: fixed; z-index: 950; right: max(12px, env(safe-area-inset-right)); bottom: calc(var(--foot) + var(--credit) + 10px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
-/* The way home is a solid button of its own, set apart from the small tools. */
+/* Only the 3D model has this button; the maps have a link in the menu. */
 #home { display: flex; align-items: center; justify-content: center; gap: 8px; flex: none; min-height: 50px; padding: 4px 16px 4px 13px; border: 2px solid #fff; border-radius: 14px; background: var(--accent); color: var(--on-accent); font: 700 1.05rem/1.1 system-ui, sans-serif; cursor: pointer; box-shadow: 0 2px 12px rgba(0, 0, 0, .4); }
 #home svg { flex: none; }
 #tools {
@@ -117,11 +118,13 @@ a.button { display: inline-flex; align-items: center; justify-self: start; min-h
 
 #legend {
   position: fixed; z-index: 940; left: calc(var(--side) + max(12px, env(safe-area-inset-left))); bottom: calc(var(--left-foot) + var(--credit) + 10px + env(safe-area-inset-bottom));
-  width: max-content; max-width: min(21rem, calc(100vw - var(--side) - 114px)); max-height: min(24rem, calc(100vh - var(--left-foot) - var(--credit) - max(var(--top), var(--card)) - 80px));
+  width: max-content; max-width: min(22.5rem, calc(100vw - var(--side) - 114px)); max-height: min(24rem, calc(100vh - var(--left-foot) - var(--credit) - max(var(--top), var(--card)) - 80px));
   display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 2px 12px rgba(0, 0, 0, .4);
 }
 #legend-button { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex: none; min-height: 46px; padding: 6px 14px; border: 0; border-radius: 14px; background: transparent; color: var(--text); font: inherit; text-align: left; line-height: 1.2; cursor: pointer; }
 #legend.dated #legend-name { font-size: 1.25rem; }
+#caution { display: block; margin-top: 2px; font-size: 1rem; }
+#caution[hidden] { display: none; }
 #legend-word { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
 #legend-body { overflow: auto; overscroll-behavior: contain; padding: 0 14px 12px; }
 #legend-body h3 { margin: 12px 0 4px; font-size: 1rem; }
@@ -177,7 +180,7 @@ a.button { display: inline-flex; align-items: center; justify-self: start; min-h
 /* ---- Leaflet ---- */
 .leaflet-container { font: inherit; background: #1b1f1d; }
 .leaflet-bottom.leaflet-right { bottom: calc(var(--foot) + env(safe-area-inset-bottom)); }
-.leaflet-control-attribution, .leaflet-control-scale-line { font-size: 13px; }
+.leaflet-control-attribution, .leaflet-control-scale-line { font-size: 14px; }
 .leaflet-container .leaflet-control-attribution { background: rgba(255, 255, 255, .85); color: #17211d; }
 .leaflet-container .leaflet-control-scale-line { background: rgba(255, 255, 255, .85); color: #17211d; }
 .leaflet-right .leaflet-control-scale { margin: 0 10px 4px; }
@@ -241,18 +244,19 @@ a.button { display: inline-flex; align-items: center; justify-self: start; min-h
   .paneled #tools button, .paneled #tools #north[role] { flex: 1 1 60px; width: auto; min-width: 44px; padding: 4px 2px; }
   .paneled #legend { bottom: calc(var(--foot) + var(--credit) + 72px + env(safe-area-inset-bottom)); }
   .paneled #legend-body, .paneled #legend-word, .paneled #caution { display: none; }
-  .leaflet-control-attribution, .maplibregl-ctrl-attrib { font-size: 12px; }
   #tour { padding: 14px 44px 12px 16px; }
   #tour-text { font-size: 1.08rem; }
 }
-/* Where the map is narrow, the way home is as slim as the tools under it. */
+/* On a narrow screen it is as slim as the tools under it. */
 @media (max-width: 767px), (max-height: 560px) { #home { width: 68px; padding: 4px 2px; font-size: 1rem; } #home svg { display: none; } }
-@media (max-width: 1023px) { .paneled #home { width: 68px; padding: 4px 2px; font-size: 1rem; } .paneled #home svg { display: none; } }
 /* Very little height: a phone on its side, or a page zoomed far in. The name of the picture moves to the top, and panels stand at the side. */
 @media (max-width: 767px) and (orientation: landscape) { :root { --menu: 19rem; } }
+/* A panel that fills most of the height at the right: the buttons stand beside it. */
+.tall #dock { right: calc(var(--right) + 12px); }
+.tall .leaflet-bottom.leaflet-right, .tall .maplibregl-ctrl-bottom-right { right: var(--right); max-width: calc(100vw - var(--right) - var(--side)); }
 .low #dock { right: calc(var(--right) + 12px); max-width: calc(100vw - var(--side) - var(--right) - 20px); gap: 6px; }
-@media (max-width: 767px) { .low #tools button, .low #tools #north[role] { flex: 0 1 50px; } .low #home { width: 60px; } }
-.low #legend { max-width: min(21rem, calc(100vw - var(--side) - var(--right) - 24px)); }
+@media (max-width: 767px) { .low #tools button, .low #tools #north[role] { flex: 0 1 50px; } }
+.low #legend { max-width: min(22.5rem, calc(100vw - var(--side) - var(--right) - 24px)); }
 @media (max-height: 400px) { .low.busy-foot .side-label { display: none; } }
 .low #legend { top: 78px; bottom: auto; left: 12px; max-height: max(48px, calc(100vh - var(--foot) - var(--credit) - 150px)); }
 .low #messages, .low.comparing #messages { top: 10px; left: 284px; right: calc(var(--right) + 12px); }
@@ -260,11 +264,13 @@ a.button { display: inline-flex; align-items: center; justify-self: start; min-h
 .low .side-label { top: 124px; }
 .low.paneled #legend { top: 8px; left: calc(var(--side) + 12px); max-height: max(48px, calc(100vh - var(--foot) - var(--credit) - 80px)); }
 .low.paneled .side-label { top: 62px; }
+.low:has(#caution:not([hidden])) .side-label { top: 160px; }
+.low.paneled:has(#caution:not([hidden])) .side-label { top: 90px; }
 .low.paneled #messages { top: 62px; left: calc(var(--side) + 12px); }
 .low.paneled.comparing #messages { top: 102px; }
-.low.busy-foot #caution { display: none; }
 .low:has(#legend-body:not([hidden])) .side-label { display: none; }
 .low .trip-links { display: none; }
 .low .fs { left: auto; right: 8px; bottom: 8px; width: 56vw; max-height: calc(100vh - 16px); overflow: auto; border-radius: 16px; }
+.low .fc-docked { width: min(34rem, 56vw); }
 .low .leaflet-bottom.leaflet-right, .low .maplibregl-ctrl-bottom-right { right: var(--right); max-width: calc(100vw - var(--right)); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

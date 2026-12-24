@@ -64,7 +64,7 @@ FarmUI.start((on, setup) => {
   const offset = (pad) => [(pad.left - pad.right) / 2, (pad.top - pad.bottom) / 2];      // the middle of the open part of the map
   const map = new maplibregl.Map({
     container: 'map', style: style(), attributionControl: false, maxPitch: 75, maxZoom: 19, minZoom: (meta.backdrop ? meta.backdrop.minZoom : 10) + 0.5,
-    maxBounds: boxed(limit), center: turned(setup.opening.at), zoom: setup.opening.zoom - 1, pitch: setup.hills ? PITCH : 0,
+    maxBounds: boxed(setup.roam), center: turned(setup.opening.at), zoom: setup.opening.zoom - 1, pitch: setup.hills ? PITCH : 0,
   });
   let credits = null;
   function credit(text) {
