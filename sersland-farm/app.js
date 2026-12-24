@@ -69,8 +69,9 @@
   // Pulled in a hair so a tile that only touches the edge is not asked for.
   const bounds = L.latLngBounds(meta.bounds).pad(-0.0005);
   // A sharp early-spring photo, loaded from Esri's map service as it is viewed: its licence does not allow keeping a copy here.
+  // Pinned to Esri's World Imagery release of December 17, 2026 (Wayback 12718), so the picture cannot change under us.
   meta.layers.push({ id: 'esri_spring', label: 'Spring 2022', kind: 'live', year: 2022, minZoom: 11, maxZoom: 19,
-    url: 'https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    url: 'https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/{z}/{y}/{x}',
     credit: 'Spring photo: Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community' });
   const byId = Object.fromEntries(meta.layers.map((l) => [l.id, l]));
   const photos = meta.layers.filter((l) => l.kind === 'nc' || l.kind === 'bw').sort((a, b) => a.year - b.year);
@@ -94,7 +95,7 @@
     { id: 'trails', label: 'Hidden trails', layer: () => trails,
       note: () => 'The ground under the trees, measured by laser. Red is steep. On a steep hillside a trail or old road shows as a pale thread. On gentler ground a worn lane shows as a thin dark line, and so does a ditch or washout.' },
     { id: 'spring', label: 'Spring, no leaves', layer: () => byId.esri_spring,
-      note: () => 'A color photo taken in early spring, before the leaves came out, and the sharpest picture here. Lanes and paths show through the bare woods. Esri lists it as taken March 20, 2022. It comes from Esri\u2019s map service, so it needs an internet connection and may change when Esri updates it.' },
+      note: () => 'A color photo taken in early spring, before the leaves came out, and the sharpest picture here. Lanes and paths show through the bare woods. Esri lists it as taken March 20, 2022. It comes from Esri\u2019s map service, so it needs an internet connection.' },
     { id: 'ground', label: 'Bare ground', layer: () => byId.lidar_ground,
       note: () => 'The shape of the land with every tree and building removed. Look for terraces, gullies, sinkholes and old field edges.' },
     { id: 'canopy', label: 'Tree height', layer: () => byId.lidar_canopy,
