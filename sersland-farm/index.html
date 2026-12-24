@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sersland Farm from the air</title>
+<meta name="description" content="Aerial photos of Sersland Farm near Decorah, Iowa, from 2004 to 2025, in natural color and color infrared, with a walked GPS track.">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="map" aria-label="Aerial photo map of Sersland Farm"></div>
+<div id="divider" hidden><span></span></div>
+
+<section id="panel" aria-label="Map controls">
+  <header>
+    <h1>Sersland Farm</h1>
+    <button id="collapse" type="button" aria-expanded="true" aria-controls="controls">Hide</button>
+  </header>
+  <div id="controls">
+    <p id="status">Loading…</p>
+    <fieldset id="years" hidden>
+      <legend>Photo year</legend>
+      <div id="year-list" class="chips"></div>
+    </fieldset>
+    <label id="compare-row" hidden>
+      <span>Compare with</span>
+      <select id="compare"></select>
+    </label>
+    <label class="check"><input type="checkbox" id="track" checked> GPS track <span id="track-info"></span></label>
+    <p id="note"></p>
+    <p class="links">
+      <a href="sersland-farm.gpx" download>Download GPX</a>
+      <a href="../">All projects</a>
+    </p>
+  </div>
+</section>
+
+<script src="vendor/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
