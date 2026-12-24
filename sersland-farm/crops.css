@@ -103,7 +103,7 @@
 }
 /* A phone on its side, or a page zoomed far in: at the side, as tall as the window allows. */
 @media (max-height: 560px) {
-  .fk-docked, .fk-docked.fk-all, .fk-docked.fk-one { left: auto; right: max(8px, env(safe-area-inset-right)); bottom: 8px; border-width: 1px; border-radius: 14px; max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); padding-bottom: 10px; }
+  .fk-docked, .fk-docked.fk-all, .fk-docked.fk-one { left: auto; right: max(8px, env(safe-area-inset-right)); bottom: 8px; border-width: 1px; border-radius: 14px; max-height: calc(100vh - 76px); max-height: calc(100dvh - 76px); padding-bottom: 10px; }      /* "Start over" stays free above it */
   .fk-docked.fk-all { width: min(22rem, calc(100vw - 16px)); }
   .fk-docked.fk-one { width: min(26rem, 58vw, calc(100vw - 16px)); }
   .fk-head { border-radius: 14px 14px 0 0; }
@@ -111,3 +111,5 @@
 @media (max-height: 560px) and (max-width: 520px) { .fk-docked.fk-one { width: calc(100vw - 16px); } }
 /* An upright tablet with the menu open: the bar cannot stand beside the map, so it runs the whole width under the credits instead of leaving a strip of map beside it. */
 @media (min-width: 700px) and (max-width: 1023px) { body.footed .fk-docked.fk-all { left: max(12px, env(safe-area-inset-left)); width: auto; } }
+/* On a low screen the panel stops short of the top, so "Start over" keeps its corner above it instead of moving in under the menu. */
+body.low:has(.fk-docked:not([hidden])) #reset { right: max(12px, env(safe-area-inset-right)); }

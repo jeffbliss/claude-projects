@@ -40,7 +40,7 @@ const say = (ok, what, note) => { ok ? passed++ : failed++; console.log((ok ? 'P
       const years = new Set(), pictures = new Set();
       for (let i = 0; i < 40 && !(await page.locator('#prev').isDisabled()); i++) await act.press(page, '#prev', { scroll: true });
       for (let i = 0; i < 40; i++) {
-        await page.waitForTimeout(file === 'index.html' ? 250 : 900);          // the map with hills fades from one photo to the next
+        for (let w = 0, was = [...pictures].pop(); w < 16; w++) { await page.waitForTimeout(250); if ((await act.layers(page)).picture !== was) break; }      // the map with hills fades from one photo to the next
         years.add(await name());
         pictures.add((await act.layers(page)).picture);
         if (await page.locator('#next').isDisabled()) break;

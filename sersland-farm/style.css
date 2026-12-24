@@ -325,7 +325,7 @@ a.button { display: inline-flex; align-items: center; justify-self: start; min-h
 @media (min-width: 1024px) and (max-height: 820px) {
   #groups { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; }
   #groups details[open] { grid-column: 1 / -1; }
-  #groups summary { font-size: .95rem; }
+  #groups summary { font-size: 1rem; }
 }
 /* A tablet: the menu can be put away, and everything is a little larger for fingers. */
 @media (min-width: 768px) and (max-width: 1023px) and (min-height: 850px) {

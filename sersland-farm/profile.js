@@ -421,7 +421,7 @@
     const milesAt = (e) => clamp((e.clientX - chart.getBoundingClientRect().left - box.L) / box.w, 0, 1) * data.lengthMiles;
     chart.addEventListener('pointerdown', (e) => {
       if (!box || (e.pointerType === 'mouse' && e.button)) return;
-      dragging = { id: e.pointerId, resume: playing };
+      dragging = { id: e.pointerId, resume: playing, from: now.preview ? at(sec).miles : now.miles };
       try { chart.setPointerCapture(e.pointerId); } catch (err) { /* the pointer is already gone */ }
       if (playing) setPlaying(false);
       seekMiles(milesAt(e));
@@ -432,8 +432,9 @@
     });
     const release = (e) => {
       if (!dragging || e.pointerId !== dragging.id) return;
-      const resume = dragging.resume;
+      const resume = dragging.resume, from = dragging.from;
       dragging = null;
+      if (e.type === 'pointercancel' && from != null) seekMiles(from);          // the browser took the finger for scrolling: back to where it was
       if (resume) api.play(); else move();
     };
     chart.addEventListener('pointerup', release);

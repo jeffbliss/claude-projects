@@ -23,7 +23,7 @@ To add a check, write a function under `@check("name")` in `validate.py`. Return
 Serve the folder first (`python3 -m http.server 8808`). Needs Playwright with Chromium. About 15 minutes for all of it.
 
     node tests/site/test.js http://localhost:8808/                    every part
-    node tests/site/test.js http://localhost:8808/ --only=tour        one part: opening, tour, ride, start over, return, downloads, touch
+    node tests/site/test.js http://localhost:8808/ --only=tour        one part: opening, tour, ride, start over, return, closing, downloads, touch
     node tests/site/test.js http://localhost:8808/ --shots=/tmp/site  keeps pictures of the opening, the ride, the tablet and the return
 
 It presses, taps and swipes what is on the screen (`tests/lib/act.js` refuses a control that is covered or off the screen) and checks:
@@ -33,6 +33,7 @@ It presses, taps and swipes what is on the screen (`tests/lib/act.js` refuses a 
 - "Show 2021 ride" two clicks from the start and in sight without scrolling, its words, and "Hide";
 - "Start over" during the replay, while the years play, while comparing and with a field open;
 - leaving for a field record and coming back with the browser, and names in an address that are not on the list;
+- a field's sheet closed three ways ("Close", the way back in the menu, Escape), each ending at the topic with the whole farm and every map button in sight;
 - outlines that fail, a ride that is slow or fails, and answers that arrive after "Hide" or "Start over";
 - the menu under one finger at five tablet sizes: both ways, from a slider, a button and the words, with the map, the page, the slider and every switch left alone.
 

@@ -251,6 +251,40 @@ const say = (ok, what, note) => { ok ? passed++ : failed++; console.log((ok ? 'P
   });
 
   // ---- Slow and failed downloads ---------------------------------------------------------------------------------------------
+  // ---- A field's sheet: "Close", the way back in the menu and Escape all lead to the same place ------------------------------------
+  await part('closing', async () => {
+    for (const file of ['index.html', 'maplibre.html']) for (const [how, close] of [['"Close"', (p) => act.press(p, '.fk-one .fk-solid')], ['the way back in the menu', (p) => act.press(p, '#detail-back')], ['Escape', (p) => p.keyboard.press('Escape')]]) {
+      const page = await visit(file, [1366, 768]), at = file + ', closing a field with ' + how + ': ';
+      await act.press(page, '[data-topic="fields"]');
+      await still(page);
+      const bar = await act.mapState(page);
+      await act.press(page, '#topic-main');
+      await page.waitForSelector('.fk-one:not([hidden])');
+      await still(page);
+      await close(page);
+      await page.waitForTimeout(600);
+      await still(page);
+      const s = await state(page), now = await act.mapState(page);
+      const seen = await page.evaluate(() => ({ bar: !!document.querySelector('.fk-all:not([hidden])'), sheet: !!document.querySelector('.fk-one:not([hidden])'),
+        buttons: ['entire', 'zoom-in', 'zoom-out', 'legend-button', 'reset'].every((id) => { const r = document.getElementById(id).getBoundingClientRect(); return r.width > 0 && r.top >= 0 && r.bottom <= innerHeight; }) }));
+      say(s.pane === 'topic-pane' && seen.bar && !seen.sheet, at + 'back at the topic with all the fields', JSON.stringify([s.pane, seen]));
+      say(seen.buttons && same(now, bar, 0.05), at + 'the map shows the whole farm again and its buttons are in sight', JSON.stringify([bar, now]));
+      // From the tools pane opened inside a topic, the way back names that topic.
+      if (how === 'Escape') {
+        await act.press(page, '#all-topics');
+        await act.press(page, '[data-topic="photos"]');
+        await still(page);
+        await page.locator('#topic-more button', { hasText: 'Choose any year' }).click();
+        say(/Photos over time/.test(await page.locator('#tools-back').textContent()), at + 'the tools opened from a topic offer the way back to it', await page.locator('#tools-back').textContent());
+        await act.press(page, '#tools-back');
+        await page.waitForTimeout(800);
+        say((await state(page)).hash === '#topic=photos', at + 'and it leads there');
+      }
+      errors(page, at.slice(0, -2));
+      await page.context().close();
+    }
+  });
+
   await part('downloads', async () => {
     let broken = true;
     const lines = await visit('index.html', [1366, 768], { before: (p) => p.route('**/data/parcels.geojson*', (r) => (broken ? r.abort() : r.continue())) });

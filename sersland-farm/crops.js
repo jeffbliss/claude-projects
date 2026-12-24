@@ -45,6 +45,7 @@
      onSelect(field, bounds)   a field was picked (its number and [[south, west], [north, east]]), or null, null for all fields. Also called from
                    open({ field }), and again when the window is turned on its side or upright with a field chosen, so that the map can fit it again
      onClose()     the panel closed: take the picture away
+     onAskClose()  optional. "Close" was pressed: the page decides what closes (one field back to all the fields, or the whole panel) and calls close() itself
      onToggle(open, height)    the panel opened, closed or changed height, in CSS pixels
    WHAT onShow RECEIVES
      { year, field: number or null,
@@ -150,7 +151,7 @@
   }
 
   function create(container, data, options) {
-    const o = Object.assign({ docked: true, version: '', from: '', hills: false, onShow() {}, onSelect() {}, onClose() {}, onToggle() {} }, options);
+    const o = Object.assign({ docked: true, version: '', from: '', hills: false, onShow() {}, onSelect() {}, onClose() {}, onToggle() {}, onAskClose: null }, options);
     const id = 'fk' + (++made), years = data.years.map((y) => y.year), fields = data.fields.features, tell = reader(data);
     const by = Object.fromEntries(fields.map((f) => [f.properties.field, f.properties]));
     const HINT = 'Choose a field on the map';
@@ -164,7 +165,7 @@
     title.id = id + '-title';
     title.tabIndex = -1;
     const head = el('div', 'fk-head');
-    head.append(title, button('fk-pill fk-solid', 'Close', () => close()));
+    head.append(title, button('fk-pill fk-solid', 'Close', () => (o.onAskClose ? o.onAskClose() : close())));
     const trouble = el('p', 'fk-trouble', 'The colored fields could not be drawn on the map. The list of fields and each field’s record still work.');
     trouble.setAttribute('role', 'status');
     trouble.hidden = true;

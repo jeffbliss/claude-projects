@@ -919,6 +919,7 @@
     }
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape' || host.popup(null)) return;
+      if (legendWish === true && !$('legend-body').hidden) { legendWish = false; show(); return $('legend-button').focus({ preventScroll: true }); }
       if (opened && opened.stop) endTour(); else if (opened) shut(); else if (narrow() && !$('controls').hidden) { menuWish = false; setPanel(false); $('collapse').focus(); }
     });
 
@@ -1095,7 +1096,11 @@
         if (d.record) return leaveFor('fields.html' + (f ? '?field=' + f.properties.field : ''));
         return openTool('crops', f ? { field: f.properties.field } : null);
       }
-      if (d.pane) { openTopic(d.pane); return note(false); }
+      if (d.pane) {                                         // the tools, from a topic: one more step, so the way back leads to that topic again
+        const from = topic && topic.def ? topic : null;
+        openTopic(d.pane, { from });
+        return note(!!from);
+      }
       if (d.tool) return openTool(d.tool, d.wish);
       if (d.deck) return cards(d.pick ? farm.facts.filter((c) => d.pick.includes(c.view)) : farm.facts, names.facts, false, { deck: 'facts', pick: d.pick || null });
       if (d.stories) return cards(farm.stories, names.storms, true, { deck: 'stories' });
@@ -1120,7 +1125,10 @@
     }
 
     // ---- The five topics, and "Map tools and prints" ---------------------------------------------------------------------
+    let toolsFrom = null;
     function openTopic(id, o = {}) {
+      toolsFrom = id === 'tools' && o.from ? o.from.id : null;
+      $('tools-back').textContent = '\u2039 ' + (toolsFrom ? 'Back to ' + o.from.name : names.topics);
       epoch++;
       stop();
       host.popup(null);
@@ -1169,7 +1177,12 @@
       return b;
     }));
     $('tools-open').addEventListener('click', () => enter(() => openTopic('tools')));
-    for (const id of ['all-topics', 'tools-back']) $(id).addEventListener('click', () => { const was = topic.id; goHome(); retreat(); rowOf(was).focus({ preventScroll: true }); });
+    for (const id of ['all-topics', 'tools-back']) $(id).addEventListener('click', () => {
+      const was = topic.id, to = id === 'tools-back' && toolsFrom;
+      if (to && depth > 0 && history.state && history.state.farm && history.state.depth === depth) return retreat();      // back to the topic the tools were opened from
+      if (to) { openTopic(to); return note(false); }
+      goHome(); retreat(); rowOf(was).focus({ preventScroll: true });
+    });
     $('topic-main').addEventListener('click', () => act(topic.def.main.do));
     $('detail-back').addEventListener('click', () => shut());
 
@@ -1835,6 +1848,7 @@
         $('controls').scrollTop = +st.scroll || 0;
         const box = Array.isArray(st.focus) && document.getElementById(String(st.focus[0]));
         let f = typeof st.focus === 'string' ? document.getElementById(st.focus) : box ? [...box.querySelectorAll('a, button, summary')].find((e) => e.textContent.trim().slice(0, 80) === st.focus[1]) : null;
+        if (f && !f.getClientRects().length && f.closest('details:not([open])')) f.closest('details').open = true;
         if (!(f && f.getClientRects().length)) f = tour && !tour.held ? $('tour-next') : null;
         if (f && f.getClientRects().length) f.focus({ preventScroll: true });
       } else if (to && to.topic === 'fields' && /^[a-z0-9-]{1,60}$/.test(from.get('near') || '')) nearby(from.get('near'));
@@ -1882,18 +1896,20 @@
     async open(stage, wish) {
       const data = await json('data/crops/crops.json');
       const sure = (w) => (w && typeof w === 'object' ? { field: Number.isInteger(w.field) ? w.field : undefined, year: Number.isInteger(w.year) ? w.year : undefined } : {});
+      let fitted = null;
       const crops = FarmCrops.create(stage.root, data, {
         version: V, calm: stage.calm, from: stage.from, hills: stage.hills,
         onShow(s) { stage.image('fields', s.picture || null); stage.legend(s.legend); stage.title(s.picture ? s.title : null); },
-        onSelect(field, area) { if (area) stage.fit(area); else stage.home(); stage.level(!!field); },
-        onClose: stage.done,
+        // Told again for the same field when a tablet is turned: the map already fits it again if the reader left it there, and stays put if they moved.
+        onSelect(field, area) { const same = area && field === fitted; fitted = field || null; if (same) return; if (area) stage.fit(area); else stage.home(); stage.level(!!field); },
+        onClose: stage.done, onAskClose: stage.done,
       });
       stage.credit(data.credit);
       stage.onTap((lat, lon) => { crops.tap(lat, lon); return true; });
       crops.open(sure(wish));
       return { element: crops.element, wish: (w) => {
         const q = sure(w), more = crops.element.querySelector('.fk-more');
-        if (q.field) crops.select(q.field);
+        if (q.field) { crops.select(q.field); const t = crops.element.querySelector('.fk-title'); if (t) t.focus({ preventScroll: true }); }
         else if (w && w.whole && more) { if (more.getAttribute('aria-expanded') !== 'true') more.click(); more.focus({ preventScroll: true }); }       // the acres of each crop over the whole farm
       }, position: () => crops.position(),
         up() { if (!crops.position().field) return false; crops.select(null); return true; },
