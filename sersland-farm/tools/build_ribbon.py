@@ -34,7 +34,7 @@ def smooth(a, metres):
 
 
 def read_track():
-    """The GPS track in UTM metres, one point per metre walked."""
+    """The GPS track in UTM metres, one point per metre driven."""
     gpx = open(os.path.join(ft.ROOT, "sersland-farm.gpx")).read()
     pts = np.array([(float(b), float(a)) for a, b in re.findall(r'<trkpt lat="([^"]+)" lon="([^"]+)"', gpx)])
     x, y = utm15(pts[:, 0], pts[:, 1])
@@ -144,7 +144,7 @@ def edge_distance(px, py, ring):
 
 
 def sinkholes(x, y, cx, cy, th):
-    """Every pass within 30 m of a mapped sinkhole: distance walked, side of the trail, and which one."""
+    """Every pass within 30 m of a mapped sinkhole: distance driven, side of the trail, and which one."""
     found = []
     for n, f in enumerate(json.load(open(os.path.join(ft.ROOT, "data", "sinkholes.geojson")))["features"]):
         ring = f["geometry"]["coordinates"][0]
@@ -170,7 +170,7 @@ def sinkholes(x, y, cx, cy, th):
 
 
 def repeats(x, y, within=12.0, shortest=80):
-    """Stretches that follow ground already walked at least 150 m earlier."""
+    """Stretches that follow ground already driven at least 150 m earlier."""
     first = np.full(len(x), -1)
     for i in range(150, len(x)):
         d = np.hypot(x[:i - 150] - x[i], y[:i - 150] - y[i])
@@ -294,9 +294,9 @@ def write_data(t, n):
     notes = [
         "%.1f miles in all, climbing about %s feet along the way, between %s and %s feet above sea level. About %d%% of it is in woods." % (
             t["length"] / MILE, format(int(round(t["climb"].sum() * FT, -2)), ","), format(round(t["ground"].min() * FT), ","), format(round(t["ground"].max() * FT), ","), round(100 * t["woods"].mean())),
-        "The page always runs the way the walk was going, so the arrows marked N above the photo show which way is north on it.",
+        "The page always runs the way the side-by-side was going, so the arrows marked N above the photo show which way is north on it.",
         "Where the trail turns back sharply, the photo is cut with a white line and starts again in the new direction. Small white bites mark bends where the picture would have overlapped itself, and the photo is stretched or squeezed near any bend.",
-        "About %.1f miles follow ground walked earlier the same day. Those stretches are drawn again, with a red dashed line and the mile where you saw them first." % twice,
+        "About %.1f miles follow ground driven earlier the same day. Those stretches are drawn again, with a red dashed line and the mile where you saw them first." % twice,
         "The yellow line is the GPS track, which can wander 30 feet or so under trees.",
         "Woods means trees taller than 10 feet cover more than half the ground within about 40 feet of the trail. The green on the profile is the tallest tree within about 13 feet; near buildings it can be a roof.",
         "Solid blue circles are sinkholes on the state\u2019s map; dashed ones were mapped in the past and may be filled in. The photo and the laser survey were made in different years, so trees may differ.",
@@ -442,7 +442,7 @@ def sheet(d, k, photo):
             g = d["ground"][min(len(d["ground"]) - 1, round(h["s"] / d["step"]))]
             put('<path d="M%.1f %.1fl-7 11h14z" fill="%s" stroke="%s" stroke-width="1.8"/>' % (x, Y(g) + 4, "#fff" if h["old"] else "#35e0ff", BLUE))
 
-    # Woods and open ground, then ground already walked.
+    # Woods and open ground, then ground already driven.
     for p, q, w in d["woods"]:
         p0, q0 = max(p, a), min(q, b)
         if q0 <= p0:
@@ -457,7 +457,7 @@ def sheet(d, k, photo):
             continue
         put('<line x1="%.1f" x2="%.1f" y1="%d" y2="%d" stroke="#c4321f" stroke-width="4" stroke-dasharray="9 5"/>' % (X(p0), X(q0), base + 36, base + 36))
         if q0 - p0 > 30:
-            words = "Walked before, near mile %.1f" % (r["first"] / MILE)
+            words = "Driven before, near mile %.1f" % (r["first"] / MILE)
             right_edge = min(X(p0), L + W - 6.9 * len(words))
             text(right_edge, base + 54, words, 13.5)
 
@@ -475,7 +475,7 @@ def sheet(d, k, photo):
         text(L + W + 36, 445, "Page %d goes on top of this edge" % (k + 2), 12, "middle", 'transform="rotate(90 %d 445)"' % (L + W + 34))
     text(L, 782, "Page %d of %d" % (k + 1, n), 19, extra='font-weight="700"')
     text(L + W, 777, "Photo: U.S. Department of Agriculture, August 2023. Ground and trees: USGS and State of Iowa laser survey, April 2020.", 11, "end")
-    text(L + W, 792, "Trail: GPS, June 13, 2021. Heights drawn %.1f times steeper than life. Blue marks: sinkholes mapped by the state within 100 feet." % (((base - high) / (hi_ft - lo_ft)) / (W / (strip * FT))), 11, "end")
+    text(L + W, 792, "Trail: GPS in a side-by-side, June 13, 2021. Heights drawn %.1f times steeper than life. Blue marks: sinkholes mapped by the state within 100 feet." % (((base - high) / (hi_ft - lo_ft)) / (W / (strip * FT))), 11, "end")
     if last:
         x = max(right + 45, 420)
         put('<line x1="%.1f" x2="%.1f" y1="%d" y2="%d" stroke="%s" stroke-width="2.4"/>' % (right, right, top, base + 27, INK))
@@ -513,7 +513,7 @@ def main():
     print("%.2f miles, %d strips, climb %.0f ft, ground %.0f-%.0f ft, woods %.0f%%" % (
         t["length"] / MILE, n, t["climb"].sum() * FT, t["ground"].min() * FT, t["ground"].max() * FT, 100 * t["woods"].mean()))
     print("cuts", [round(c / MILE, 2) for c in t["cuts"]])
-    print("walked twice: %.2f miles in %d stretches" % (sum(r["b"] - r["a"] for r in t["again"]) / MILE, len(t["again"])), t["again"])
+    print("driven twice: %.2f miles in %d stretches" % (sum(r["b"] - r["a"] for r in t["again"]) / MILE, len(t["again"])), t["again"])
     print("sinkholes: %d passes of %d" % (len(t["sinks"]), len({h["id"] for h in t["sinks"]})))
     print("tree height p50/p99/max m", np.percentile(t["tree"], [50, 99, 100]), "side max", np.abs(t["side"]).max())
     if "--no-photos" not in sys.argv:

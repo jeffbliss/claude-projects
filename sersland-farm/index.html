@@ -2,9 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sersland Farm from the air</title>
-<meta name="description" content="Sersland Farm near Decorah, Iowa, seen from the air: photos from 2008 to 2025, the shape of the land under the trees, and the farm's trails.">
+<meta name="description" content="Sersland Farm near Decorah, Iowa, seen from the air: photos from the 1930s to 2025, the shape of the land under the trees, and the farm's trails.">
 <link rel="stylesheet" href="vendor/leaflet.css">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -35,6 +36,7 @@
       <div id="view-list" class="chips"></div>
     </fieldset>
     <p id="note"></p>
+    <label class="check" id="cover-row" hidden><input type="checkbox" id="cover"> <span>Show what grows there (land cover, 2024)</span></label>
 
     <fieldset id="places" hidden>
       <legend>Go to</legend>
@@ -51,6 +53,7 @@
     <label class="check" id="parcel-row" hidden><input type="checkbox" id="parcels"> <span>Property lines</span></label>
     <label class="check" id="sink-row" hidden><input type="checkbox" id="sinks"> <span id="sink-label">Sinkholes</span></label>
     <label class="check" id="tornado-row" hidden><input type="checkbox" id="tornado"> <span>Path of the 1987 tornado</span></label>
+    <label class="check" id="tree-row" hidden><input type="checkbox" id="trees"> <span>Trees standing since the 1930s</span></label>
 
     <div id="here-row" hidden>
       <button id="here" type="button" class="plain" aria-pressed="false">Show where I am</button>
@@ -68,14 +71,14 @@
 
     <details>
       <summary>About these pictures</summary>
-      <p>The colour photos were taken from aircraft for the U.S. Department of Agriculture, between July and September. The 2023 photo is the sharpest. The black-and-white photos are county mosaics kept by the Iowa Department of Natural Resources; the exact year of each is not recorded here.</p>
+      <p>The color photos were taken from aircraft for the U.S. Department of Agriculture, between July and September. The 2023 photo is the sharpest. The black-and-white photos are county mosaics kept by the Iowa Department of Natural Resources; the exact year of each is not recorded here.</p>
       <p>The ground, treetop and trail pictures come from a laser survey flown for the U.S. Geological Survey and the State of Iowa in April 2020, before the leaves came out. A laser can reach the ground between the branches, so it shows the land under the woods.</p>
       <p>The spring photo with no leaves is shown from Esri’s World Imagery service (source: Esri, Vantor, Earthstar Geographics, and the GIS User Community). It is not stored here, so it needs an internet connection.</p>
       <p>The 1906 and 1981 maps are U.S. Geological Survey topographic maps, and the 1975 photo is a U.S. Geological Survey photo map.</p>
-      <p>“Before the farm” combines the General Land Office survey plats of 1836–1859 with the vegetation the surveyors recorded, both from the State of Iowa’s collection. Soil names, colours and corn ratings are from the USDA Natural Resources Conservation Service soil survey. “Follow the water” is worked out here from the laser survey. The tornado path is from the National Weather Service’s Storm Prediction Center records.</p>
+      <p>“Before the farm” combines the General Land Office survey plats of 1836–1859 with the vegetation the surveyors recorded, both from the State of Iowa’s collection. Soil names, colors and corn ratings are from the USDA Natural Resources Conservation Service soil survey. “Follow the water” is worked out here from the laser survey. The tornado path is from the National Weather Service’s Storm Prediction Center records. Land cover is the U.S. Geological Survey’s Annual National Land Cover Database. The old trees were picked out by eye from the 1930s photo and checked against the laser survey.</p>
       <p>Property lines are from county parcel records of December 2026. They are drawn for reference and are not a survey.</p>
       <p>Sinkholes are from the Iowa Department of Natural Resources inventory. Their depths were measured here from the laser survey and are approximate.</p>
-      <p>Sources: USDA National Agriculture Imagery Program; USGS 3D Elevation Program; University of Northern Iowa GeoTREE Center; Iowa Department of Natural Resources (1930s–1970s photos, sinkholes).</p>
+      <p>Sources: USDA National Agriculture Imagery Program (photos since 2008); USDA Natural Resources Conservation Service (SSURGO soil survey, with soil descriptions from the ncss-tech Soil Knowledge Base); U.S. Geological Survey (3D Elevation Program laser survey, 1906 and 1981 maps, 1975 photo map, National Land Cover Database); University of Northern Iowa GeoTREE Center (height models); Iowa Department of Natural Resources (1930s–1970s photos, sinkholes); Iowa State University and Iowa Department of Natural Resources (General Land Office plats and vegetation); NOAA Storm Prediction Center (tornado); Esri World Imagery (spring photo); Winneshiek County (parcel outlines).</p>
       <p><a href="sersland-farm.gpx" download>Download the trail as a GPX file</a></p>
     </details>
   </div>
@@ -84,7 +87,7 @@
 <div id="welcome" hidden>
   <div role="dialog" aria-labelledby="welcome-title" aria-modal="true">
     <h2 id="welcome-title">Sersland Farm from the air</h2>
-    <p>Photos of the farm from <span id="welcome-years">2008 to 2025</span>, and a laser survey that shows the ground under the trees.</p>
+    <p>Photos of the farm from <span id="welcome-years">the 1930s to 2025</span>, and a laser survey that shows the ground under the trees.</p>
     <ul>
       <li>Pinch or scroll to zoom in. Drag to move around.</li>
       <li>Slide the year to go back in time.</li>

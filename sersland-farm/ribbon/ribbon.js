@@ -76,7 +76,7 @@
       const name = w ? 'woods' : 'open ground';
       add(X(b - a) > (w ? 66 : 112) ? '<span>' + name + '</span>' : '', pad + X(a), coverTop, X(b - a), 'seg cover' + (w ? ' woods' : ''));
     }
-    for (const r of d.again) add('<span>walked before, near mile ' + (r.first / MILE).toFixed(1) + '</span>', pad + X(r.a), againTop, X(r.b - r.a), 'seg again');
+    for (const r of d.again) add('<span>driven before, near mile ' + (r.first / MILE).toFixed(1) + '</span>', pad + X(r.a), againTop, X(r.b - r.a), 'seg again');
     for (let t = 0; t * MILE / 10 <= d.length; t++) {
       const whole = t % 10 === 0, climb = d.climbByMile[t / 10];
       let words = whole ? 'Mile ' + t / 10 : (t / 10).toFixed(1);
@@ -93,7 +93,7 @@
     $('mile').textContent = 'Mile ' + (s / MILE).toFixed(2);
     if (s > 5) {
       const tree = d.tree[i] >= 10 ? ', trees up to ' + feet(d.tree[i]) + ' feet tall' : '';
-      $('facts').textContent = feet(d.ground[i]) + ' feet above sea level, in ' + (piece(d.woods, s)[2] ? 'woods' : 'open ground') + tree + ', heading ' + WINDS[piece(d.heading, s)[2]] + (near ? '. Walked before.' : '.');
+      $('facts').textContent = feet(d.ground[i]) + ' feet above sea level, in ' + (piece(d.woods, s)[2] ? 'woods' : 'open ground') + tree + ', heading ' + WINDS[piece(d.heading, s)[2]] + (near ? '. Driven before.' : '.');
     }
     $('dot').setAttribute('cx', d.x[i]);
     $('dot').setAttribute('cy', d.y[i]);

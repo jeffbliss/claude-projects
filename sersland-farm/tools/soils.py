@@ -141,7 +141,7 @@ def main():
     lid = "soil_colour"
     stats = ft.cut_pyramid(img, lid, TOP_Z, X0, Y0)
     meta["layers"] = [l for l in meta["layers"] if l["id"] != lid]
-    meta["layers"].append({"id": lid, "label": "Soil colours", "kind": "soil", "year": 2020, "maxZoom": TOP_Z,
+    meta["layers"].append({"id": lid, "label": "Soil colors", "kind": "soil", "year": 2020, "maxZoom": TOP_Z,
                            "minZoom": ft.MIN_Z, "via": "nrcs", **stats})
     json.dump(meta, open(meta_path, "w"), indent=1)
     print("%d soil areas, %d tiles, %.1f MB; no colour for: %s" % (len(out), stats["tiles"], stats["bytes"] / 1e6, sorted(missing)))

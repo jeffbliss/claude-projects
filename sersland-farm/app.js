@@ -34,10 +34,10 @@
     }
     const when = xml.querySelector('metadata > time');
     const date = when ? new Date(when.textContent) : null;
-    const walked = date && !isNaN(date)
+    const recorded = date && !isNaN(date)
       ? ' recorded ' + date.toLocaleDateString('en-US', { timeZone: 'America/Chicago', year: 'numeric', month: 'long', day: 'numeric' })
       : '';
-    $('track-label').textContent = 'Trails' + walked + ' (' + (metres / 1609.344).toFixed(1) + ' miles)';
+    $('track-label').textContent = 'Trails' + recorded + ' (' + (metres / 1609.344).toFixed(1) + ' miles)';
   } catch (e) {
     $('track-label').textContent = 'Trails (could not load)';
   }
@@ -69,25 +69,33 @@
   // Pulled in a hair so a tile that only touches the edge is not asked for.
   const bounds = L.latLngBounds(meta.bounds).pad(-0.0005);
   // A sharp early-spring photo, loaded from Esri's map service as it is viewed: its licence does not allow keeping a copy here.
+  // Pinned to Esri's World Imagery release of December 17, 2026 (Wayback 12718), so the picture cannot change under us.
   meta.layers.push({ id: 'esri_spring', label: 'Spring 2022', kind: 'live', year: 2022, minZoom: 11, maxZoom: 19,
-    url: 'https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    url: 'https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/{z}/{y}/{x}',
     credit: 'Spring photo: Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community' });
   const byId = Object.fromEntries(meta.layers.map((l) => [l.id, l]));
   const photos = meta.layers.filter((l) => l.kind === 'nc' || l.kind === 'bw').sort((a, b) => a.year - b.year);
   const infrared = Object.fromEntries(meta.layers.filter((l) => l.kind === 'cir').map((l) => [l.year, l]));
   const trails = byId.lidar_trails_50cm || byId.lidar_trails;
 
+  // Pictures that do not line up with the others, as measured in tools/fetch_tiles.py, old_trees.py and topo_tiles.py.
+  const LOOSE = {
+    photo_1930s: 'The 1930s photo can sit up to about 80 feet out of place.',
+    photo_1970s: 'The 1970s photo can sit up to about 90 feet out of place.',
+    topo_1906: 'Places on the 1906 map can be off by 100 feet or more.',
+  };
+
   // Each choice under "What to show": a label, the layer it resolves to, and a plain description.
   const VIEWS = [
     { id: 'photo', label: 'Photo', layer: () => photos[index],
-      note: (d) => (d.id === 'topo_1975' ? 'A photo map printed by the U.S. Geological Survey from photos taken September 26, 1975. It is coarser than the other photos because it was printed in dots, but its date is exact.' : d.kind === 'bw' ? 'Black-and-white photo from the ' + d.label + '.' : d.flown ? 'Photo taken ' + longDate(d.flown) + '.' : 'Photo from the summer of ' + d.year + '.'
+      note: (d) => (d.id === 'topo_1975' ? 'A photo map printed by the U.S. Geological Survey from photos taken September 26, 1975. It is coarser than the other photos because it was printed in dots, but its date is exact.' : d.kind === 'bw' ? 'Black-and-white photo from the ' + d.label + '.' + (LOOSE[d.id] ? ' ' + LOOSE[d.id] : '') : d.flown ? 'Photo taken ' + longDate(d.flown) + '.' : 'Photo from the summer of ' + d.year + '.'
         ) + (d.maxZoom >= 18 ? ' This is the sharpest photo of the farm.' : '') + (d.year === 2019 ? ' The dark patches are cloud shadows.' : '') },
     { id: 'plants', label: 'Plant health', layer: () => infrared[photos[index].year],
-      note: (d) => 'The same ' + d.year + ' photo in infrared. Healthy, growing plants show bright red. Roads and bare fields show pale grey or tan, and water shows dark.' },
+      note: (d) => 'The same ' + d.year + ' photo in infrared. Healthy, growing plants show bright red. Roads and bare fields show pale gray or tan, and water shows dark.' },
     { id: 'trails', label: 'Hidden trails', layer: () => trails,
       note: () => 'The ground under the trees, measured by laser. Red is steep. On a steep hillside a trail or old road shows as a pale thread. On gentler ground a worn lane shows as a thin dark line, and so does a ditch or washout.' },
     { id: 'spring', label: 'Spring, no leaves', layer: () => byId.esri_spring,
-      note: () => 'A colour photo taken in early spring, before the leaves came out, and the sharpest picture here. Lanes and paths show through the bare woods. Esri lists it as taken March 20, 2022. It comes from Esri\u2019s map service, so it needs an internet connection and may change when Esri updates it.' },
+      note: () => 'A color photo taken in early spring, before the leaves came out, and the sharpest picture here. Lanes and paths show through the bare woods. Esri lists it as taken March 20, 2022. It comes from Esri\u2019s map service, so it needs an internet connection.' },
     { id: 'ground', label: 'Bare ground', layer: () => byId.lidar_ground,
       note: () => 'The shape of the land with every tree and building removed. Look for terraces, gullies, sinkholes and old field edges.' },
     { id: 'canopy', label: 'Tree height', layer: () => byId.lidar_canopy,
@@ -96,10 +104,10 @@
       note: () => 'The top of everything: every treetop, roof and fencerow, as if the farm were carved in stone.' },
     { id: 'water', label: 'Follow the water', layer: () => byId.lidar_ground,
       note: () => 'Tap anywhere to let a drop of rain go and watch where it runs; the blue threads are where water gathers. This follows the shape of the ground only: real water also soaks in and runs through culverts and tile lines that the laser cannot see.' },
-    { id: 'soil', label: 'Soil colours', layer: () => byId.soil_colour,
-      note: () => 'The farm painted in the colours of its own soils, as they look about 20 inches down. Tap any spot for the soil\u2019s name and its corn rating. These are the typical colours of each kind of soil from the USDA soil survey, not samples dug here.' },
+    { id: 'soil', label: 'Soil colors', layer: () => byId.soil_colour,
+      note: () => 'The farm painted in the colors of its own soils, as they look about 20 inches down. Tap any spot for the soil\u2019s name and its corn rating. These are the typical colors of each kind of soil from the USDA soil survey, not samples dug here.' },
     { id: 'survey', label: 'Before the farm', layer: () => byId.glo_survey,
-      note: () => 'The ink lines are the first government survey of this land, drawn between 1836 and 1859: section lines, creeks and the acres in each piece. The tree and grass marks show what the surveyors wrote down as they walked: timber and scattered oaks over most of it, open prairie to the southeast. The marks show the kind of cover, not single trees.' },
+      note: () => 'The ink lines are the first government survey of this land, drawn between 1836 and 1859: section lines, creeks and the acres in each piece. The tree and grass marks show what the surveyors wrote down as they walked: timber and scattered oaks on the farm, and open prairie beyond it to the east and southeast. The marks show the kind of cover, not single trees.' },
     { id: 'map1981', label: '1981 map', layer: () => byId.topo_1981,
       note: () => 'The government survey map printed in 1981. Green is woodland, brown lines are heights in feet, small black squares are buildings.' },
     { id: 'map1906', label: '1906 map', layer: () => byId.topo_1906,
@@ -110,6 +118,7 @@
   if (index < 0) index = photos.length - 1;
   let view = 'photo';
   let baseLayer = null, baseDef = null, compareLayer = null, compareDef = null, split = 0.5, playing = null;
+  let liveDown = false;        // the spring photo comes from another service, which may not answer
 
   const backdrop = meta.backdrop;
   const limit = backdrop ? L.latLngBounds(backdrop.bounds) : bounds;
@@ -124,10 +133,17 @@
   map.options.maxBoundsViscosity = 0.9;
 
   function tileLayer(def, pane) {
-    return L.tileLayer(def.url || 'tiles/' + def.id + '/{z}/{x}/{y}.webp', {
+    const layer = L.tileLayer(def.url || 'tiles/' + def.id + '/{z}/{x}/{y}.webp', {
       pane, bounds, tileSize: def.url ? 256 : meta.tileSize, zoomOffset: def.url ? 0 : -1, attribution: def.credit || '',
       minNativeZoom: def.minZoom + 1, maxNativeZoom: def.maxZoom + 1, maxZoom: 22, keepBuffer: 3,
     });
+    if (def.url) {
+      let got = false;
+      liveDown = false;
+      layer.on('tileload', () => { got = true; if (liveDown) { liveDown = false; warn(); } });
+      layer.on('tileerror', () => { if (!got && !liveDown) { liveDown = true; warn(); } });
+    }
+    return layer;
   }
 
   function refresh() {
@@ -333,17 +349,78 @@
         onEachFeature: (f, layer) => {
           const q = f.properties;
           const row = (c, words) => '<div class="soil-row"><span class="swatch" style="background:' + c + '"></span>' + words + '</div>';
-          layer.bindPopup('<b>' + q.name + '</b>'
+          const html = '<b>' + q.name + '</b>'
             + (q.top ? row(q.top, 'At the surface: ' + plain(q.topName)) + row(q.deep, '20 inches down: ' + plain(q.deepName)) : '')
-            + (q.csr != null ? '<div class="soil-row">Corn suitability rating: <b>' + q.csr + '</b> out of 100</div>' : ''));
+            + (q.csr != null ? '<div class="soil-row">Corn suitability rating: <b>' + q.csr + '</b> out of 100</div>' : '');
+          layer.on('click', (e) => L.popup().setLatLng(e.latlng).setContent(html + coverLine(e.latlng)).openOn(map));
         } });
       modes();
     }).catch(() => {});
   }
 
+  // ---- Land cover, in the soils view -----------------------------------------
+  // data/landcover.png holds the national land-cover class of each spot in 2024 and in 1985 (tools/landcover.py).
+  let cover = null, coverAsked = false, coverLayer = null;
+  async function loadCover() {
+    coverAsked = true;
+    try {
+      const info = await fetch('data/landcover.json').then((r) => r.json());
+      const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = 'data/landcover.png'; });
+      const c = document.createElement('canvas');
+      c.width = info.width; c.height = info.height;
+      const g = c.getContext('2d', { willReadFrequently: true });
+      g.drawImage(img, 0, 0);
+      const px = g.getImageData(0, 0, c.width, c.height);
+      const paint = g.createImageData(c.width, c.height);
+      const rgb = {};
+      for (const [code, k] of Object.entries(info.classes)) rgb[code] = [1, 3, 5].map((i) => parseInt(k.colour.slice(i, i + 2), 16));
+      for (let i = 0; i < px.data.length; i += 4) if (rgb[px.data[i]]) paint.data.set([...rgb[px.data[i]], 175], i);
+      g.putImageData(paint, 0, 0);
+      coverLayer = L.imageOverlay(c.toDataURL(), info.bounds, { pane: 'marks', interactive: false, className: 'cover' });
+      cover = { info, data: px.data };
+      modes();
+    } catch (e) { /* the soils view works without it */ }
+  }
+  function coverLine(latlng) {
+    if (!cover) return '';
+    const { west, east, north, south, width, height, classes, years } = cover.info;
+    const p = L.CRS.EPSG3857.project(latlng);
+    const c = Math.floor((p.x - west) / (east - west) * width), r = Math.floor((north - p.y) / (north - south) * height);
+    if (c < 0 || r < 0 || c >= width || r >= height) return '';
+    const i = (r * width + c) * 4, now = classes[cover.data[i]], then = classes[cover.data[i + 1]];
+    if (!now) return '';
+    return '<div class="soil-row">Land cover in ' + years[0] + ': ' + now.name.toLowerCase()
+      + (then && then.name !== now.name ? ' (in ' + years[1] + ': ' + then.name.toLowerCase() + ')' : '') + '</div>';
+  }
+  $('cover').addEventListener('change', () => refresh());
+
+  // ---- Trees that have stood since the 1930s ----------------------------------
+  const treeGroup = L.layerGroup();
+  fetch('data/old_trees.geojson').then((r) => (r.ok ? r.json() : null)).then((geo) => {
+    if (!geo || !geo.features.length) return;
+    L.geoJSON(geo, {
+      pointToLayer: (f, at) => L.circleMarker(at, { pane: 'marks', radius: 13, color: '#7dff8a', weight: 3, fillColor: '#7dff8a', fillOpacity: 0.12 }),
+      onEachFeature: (f, layer) => {
+        const old = f.properties.seen.filter((d) => d !== '2020s');
+        layer.bindPopup('A tree has stood in this spot since at least the 1930s: one shows here in the photos from the '
+          + old.join(', ').replace(/, ([^,]*)$/, ' and $1') + '. The tree here now is about ' + f.properties.height_ft
+          + ' feet tall. The old photos can sit several yards off, so in them the ring may be beside the tree.');
+      },
+    }).addTo(treeGroup);
+    $('tree-row').hidden = false;
+  }).catch(() => {});
+  $('trees').addEventListener('change', (e) => {
+    if (e.target.checked) treeGroup.addTo(map); else treeGroup.remove();
+  });
+
   // What each view adds on top of its picture.
   function modes() {
     const water = view === 'water', soil = view === 'soil';
+    if (soil && !coverAsked) loadCover();
+    $('cover-row').hidden = !(soil && cover);
+    const covered = soil && cover && $('cover').checked;
+    if (coverLayer) { if (covered) coverLayer.addTo(map); else coverLayer.remove(); }
+    if (covered) $('note').textContent = 'What the national land-cover map shows for ' + cover.info.years[0] + ', in squares about 100 feet across: brown is row crops, yellow is hay or pasture, green is woods, pink is roads, yards and buildings. Tap a spot to see what it was in ' + cover.info.years[1] + '. It is read from satellite pictures, so edges and small patches can be wrong.';
     if (water && !flowAsked) loadFlow();
     if (soil && !soilsAsked) loadSoils();
     if (streams) { if (water) streams.addTo(map); else streams.remove(); }
@@ -408,12 +485,23 @@
   // ---- Then and now ----------------------------------------------------
   const leftLabel = Object.assign(document.createElement('div'), { className: 'side-label', hidden: true });
   const rightLabel = Object.assign(document.createElement('div'), { className: 'side-label', hidden: true });
-  document.body.append(leftLabel, rightLabel);
+  const caution = Object.assign(document.createElement('div'), { id: 'caution', hidden: true });
+  caution.setAttribute('role', 'status');
+  document.body.append(leftLabel, rightLabel, caution);
+  // A short line on the map itself, because on a phone the panel and its notes are closed.
+  function warn() {
+    const shown = [baseDef, compareDef].filter(Boolean);
+    const words = shown.map((d) => LOOSE[d.id]).filter(Boolean);
+    if (liveDown && shown.some((d) => d.url)) words.unshift('The spring photo did not load. It needs an internet connection. Try again later.');
+    caution.textContent = words.join(' ');
+    caution.hidden = !words.length;
+  }
   const nameOf = (def) => (def.kind === 'nc' || def.kind === 'bw' ? def.label
     : def.kind === 'cir' ? def.year + ' plant health'
     : (VIEWS.find((v) => v.layer() === def) || { label: def.label }).label);
 
   function labels() {
+    warn();
     const on = !!compareLayer;
     leftLabel.hidden = rightLabel.hidden = !on;
     if (!on) return;
@@ -468,7 +556,7 @@
     view = o.view && VIEWS.find((v) => v.id === o.view && v.layer()) ? o.view : 'photo';
     const want = o.compare && byId[o.compare] ? o.compare : '';
     if ($('compare').value !== want) { $('compare').value = want; $('compare').dispatchEvent(new Event('change')); }
-    for (const id of ['sinks', 'tornado']) {
+    for (const id of ['sinks', 'tornado', 'trees', 'cover']) {
       if ($(id).checked !== !!o[id]) { $(id).checked = !!o[id]; $(id).dispatchEvent(new Event('change')); }
     }
     refresh();
@@ -491,14 +579,16 @@
 
   // Things that are true of this land, each shown on the view that makes it plain.
   const FACTS = [
-    byId.glo_survey && { text: 'In 1830, by a treaty signed at Prairie du Chien, this land became part of the \u201cNeutral Ground\u201d, a strip 40 miles wide across northeast Iowa. It was then set aside for the Ho-Chunk (Winnebago) people, who were moved to Minnesota in 1848.', view: 'survey' },
-    byId.glo_survey && { text: 'Government surveyors first measured this land between 1836 and 1859. They recorded timber and scattered oaks over nearly all of what is now the farm, with open prairie beginning just to the southeast.', view: 'survey' },
+    byId.glo_survey && { text: 'In 1830, by a treaty signed at Prairie du Chien, this land became part of the \u201cNeutral Ground\u201d, a strip 40 miles wide across northeast Iowa, meant to keep the Dakota apart from the Sauk and Meskwaki. A second treaty, in 1832, set this part of it aside for the Ho-Chunk (Winnebago) people, who were moved to Minnesota in 1848.', view: 'survey' },
+    byId.glo_survey && { text: 'Government surveyors first measured this land between 1836 and 1859. They recorded timber and scattered oaks on what is now the farm. The nearest open prairie was just beyond it, to the east and southeast.', view: 'survey' },
     byId.lidar_ground && { text: 'Under the soil is limestone, laid down in a shallow sea about 450 million years ago. Water slowly dissolves it, and that is why this land has sinkholes: the state has mapped 51 of them on the farm, the widest 168 feet across.', view: 'ground', sinks: true, at: [43.2492, -91.6700], zoom: 16.5 },
-    byId.lidar_ground && { text: 'By the shape of the ground, rain that falls on about a quarter of the farm never reaches a creek on the surface. It runs into a sinkhole and goes underground. Tap the map to try it.', view: 'water' },
-    byId.soil_colour && { text: 'Twenty-six kinds of soil are mapped on the farm. The most common are Downs and Fayette silt loams, which formed in silt blown here by the wind. Their corn ratings run from 5 on the steep, stony slopes to 90 on the best ridgetop ground.', view: 'soil' },
+    byId.lidar_ground && { text: 'By the shape of the ground, rain that falls on about a quarter of the farm never reaches a creek on the surface. It runs into a sinkhole and goes underground. That counts only the sinkholes the state has mapped, so the true share may be larger. Tap the map to try it.', view: 'water' },
+    byId.soil_colour && { text: 'About a dozen main soils are mapped on the farm. The most common are Downs and Fayette silt loams, which formed in silt blown here by the wind. Their corn ratings run from 5 on the steep, stony slopes to 90 on the best ridgetop ground.', view: 'soil' },
+    byId.soil_colour && { text: 'The national land-cover map for 2024 puts 56 percent of the farm in row crops, 18 percent in hay or pasture and 21 percent in woods. In 1985 it was 52, 20 and 23 percent.', view: 'soil', cover: true },
     byId.topo_1981 && { text: 'Limestone was quarried here. The 1981 map marks two quarries with crossed picks, and the trail passes through one of the old pits.', view: 'map1981', at: [43.2328, -91.6665], zoom: 16.5 },
     { text: 'A tornado passed just north of the trails early in the evening of July 29, 1987. It was rated F2 and ran 10 miles. Only its start and end were written down, so the red line is approximate.', year: 2023, tornado: true },
-    byId.lidar_canopy && { text: 'The laser survey of April 2020 measured the woods on this map at about 50 feet tall on average, with the tallest crowns over 85 feet.', view: 'canopy', at: [43.2478, -91.6702], zoom: 16.5 },
+    byId.lidar_canopy && { text: 'The laser survey of April 2020 found that the woods on this map are typically about 50 feet tall, with the tallest crowns over 85 feet.', view: 'canopy', at: [43.2478, -91.6702], zoom: 16.5 },
+    oldest.kind === 'bw' && { text: 'Twelve trees that stand alone in the ' + oldest.label + ' photo still have a tall tree in the same spot today, 59 to 77 feet high. The green rings mark five of them here. It may not be the very same tree each time, but a tree has stood there all along.', year: oldest.label, trees: true, at: [43.2355, -91.6712], zoom: 17 },
     byId.lidar_ground && { text: 'The lowest ground on the farm is about 890 feet above sea level and the highest about 1,178 feet: a rise of 288 feet.', view: 'ground' },
   ].filter(Boolean);
   let deck = TOUR;
