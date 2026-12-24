@@ -1,0 +1,123 @@
+/* Traces of the Past. Colors, type and buttons follow style.css. */
+:root { --panel: #fafbf9; --text: #17211d; --muted: #4c5a54; --line: #c3cec9; --accent: #0b6349; --on-accent: #fff; --soft: #edf2ef; }
+@media (prefers-color-scheme: dark) {
+  :root { --panel: #181e1b; --text: #eef3f0; --muted: #b4c0ba; --line: #46544e; --accent: #5fd0a8; --on-accent: #06281d; --soft: #232c28; }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body {
+  font: 17px/1.5 system-ui, sans-serif; color: var(--text); background: #1b1f1d;
+  display: grid; grid-template-columns: minmax(22rem, 27rem) 1fr; height: 100vh; height: 100dvh; overflow: hidden;
+}
+#panel { background: var(--panel); overflow: auto; padding: 8px 22px 0; border-right: 1px solid var(--line); position: relative; display: flex; flex-direction: column; }
+#panel > section, #panel > article { flex: 1 0 auto; padding-bottom: 24px; }
+#stage { position: relative; min-width: 0; min-height: 0; }
+#map { position: absolute; inset: 0; background: #1b1f1d; }
+
+h1 { margin: 6px 0 8px; font-size: 1.75rem; line-height: 1.15; letter-spacing: -.015em; text-wrap: balance; }
+h1:focus { outline: none; }
+h2 { margin: 24px 0 8px; font-size: 1.1rem; }
+p { margin: 0 0 12px; }
+.lead, .small, #count { color: var(--muted); }
+.small { font-size: 1rem; }
+.small:empty { display: none; }
+a { color: var(--accent); text-underline-offset: .2em; }
+.back { display: inline-flex; align-items: center; align-self: flex-start; min-height: 44px; font-weight: 600; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.between { justify-content: space-between; }
+button, .plain, summary { font: inherit; font-weight: 600; cursor: pointer; }
+button, .plain {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 6px 18px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--panel); color: var(--accent); text-decoration: none;
+}
+.main, .solid, button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+summary { min-height: 44px; display: flex; align-items: center; color: var(--accent); }
+
+#list { list-style: none; margin: 0 -10px; padding: 0; }
+#list button {
+  width: 100%; min-height: 60px; border: 0; border-radius: 12px; background: none; color: var(--text);
+  display: grid; grid-template-columns: 38px 1fr; gap: 12px; justify-content: start; text-align: left; padding: 8px 10px; line-height: 1.3;
+}
+#list button:hover { background: var(--soft); }
+#list small { display: block; font-size: 1rem; font-weight: 400; color: var(--muted); }
+.num {
+  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; font: 700 17px/1 system-ui, sans-serif;
+  background: #fff; color: #17211d; border: 3px solid #17211d;
+}
+.tags { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; color: var(--muted); }
+.level { display: inline-flex; align-items: center; gap: 8px; color: var(--text); font-weight: 600; }
+/* Three dots filled for strong, two for likely, one for possible: shape, not color. */
+.dots { display: inline-flex; gap: 4px; }
+.dots i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--accent); }
+.dots i.on { background: var(--accent); }
+dl { margin: 0; }
+.levels dt { margin-top: 10px; }
+dd { margin: 0; color: var(--muted); }
+#dates { display: grid; grid-template-columns: minmax(6.5rem, auto) 1fr; gap: 6px 16px; }
+#dates dt { font-weight: 600; }
+#evidence { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
+.caution { margin-top: 24px; padding: 14px 16px; border-radius: 14px; background: var(--soft); }
+#pictures { display: grid; gap: 14px; }
+figure { margin: 0; }
+figure img { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 12px; background: var(--soft); }
+figcaption { margin-top: 5px; font-size: 1rem; color: var(--muted); }
+#steps {
+  position: sticky; bottom: 0; margin: 0 -22px; padding: 12px 22px max(12px, env(safe-area-inset-bottom));
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: var(--panel); border-top: 1px solid var(--line); z-index: 2;
+}
+#steps button { min-height: 54px; font-size: 1.1rem; }
+
+/* On the map */
+#looks { position: absolute; z-index: 1000; top: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; pointer-events: none; }
+#looks button, #below .plain, #lines { box-shadow: 0 2px 10px rgba(0, 0, 0, .4); pointer-events: auto; }
+#below { position: absolute; z-index: 1000; left: 12px; right: 70px; bottom: 34px; display: grid; gap: 8px; justify-items: start; pointer-events: none; }
+#below > .row { align-items: flex-end; }
+.pill { margin: 0; padding: 6px 14px; border-radius: 14px; background: rgba(0, 0, 0, .78); color: #fff; font-size: 1rem; line-height: 1.35; max-width: 34rem; }
+.pill:empty { display: none; }
+#lines { background: var(--panel); border: 1px solid var(--line); border-radius: 24px; padding: 0 18px; }
+/* Opens above everything in #below, so it never covers the buttons or runs off a small screen. */
+#lines div { position: absolute; left: 0; bottom: calc(100% + 8px); pointer-events: auto; width: max-content; max-width: 88vw; padding: 6px 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 2px 14px rgba(0, 0, 0, .45); }
+#lines label { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+#lines input { width: 24px; height: 24px; margin: 0; accent-color: var(--accent); flex: none; }
+.k { flex: none; width: 34px; height: 9px; background: #6d7571; border-radius: 3px; position: relative; }
+.k::after { content: ""; position: absolute; left: 2px; right: 2px; top: 3px; height: 3px; }
+.k.marks::after { background: repeating-linear-gradient(90deg, #fff 0 8px, #111 8px 11px); }
+.k.route::after { background: #ffd23f; }
+.k.parcels::after { background: repeating-linear-gradient(90deg, #fff 0 4px, transparent 4px 8px); top: 4px; height: 2px; }
+.leaflet-container { font: inherit; }
+.leaflet-control-attribution, .leaflet-control-scale-line { font-size: 13px; }
+.leaflet-bar a, .leaflet-touch .leaflet-bar a { width: 46px; height: 46px; line-height: 46px; font-size: 24px; }
+.spot { width: 44px !important; height: 44px !important; margin: -22px 0 0 -22px !important; display: grid; place-items: center; }
+.spot .num { box-shadow: 0 1px 5px rgba(0, 0, 0, .6); }
+.spot.on .num { background: #17211d; color: #fff; border-color: #fff; }
+.spot.faded { opacity: .55; }
+.far .spot .num { width: 27px; height: 27px; font-size: 14px; border-width: 2px; }
+.leaflet-container .spot:focus-visible { outline: 4px solid #fff; border-radius: 50%; }
+
+@media (max-width: 899px) {
+  body { grid-template: 52vh 1fr / 1fr; grid-template: 52dvh 1fr / 1fr; }
+  #stage { order: -1; display: flex; flex-direction: column; }
+  #map { position: relative; inset: auto; flex: 1; z-index: 0; }
+  #below { position: relative; inset: auto; padding: 8px 12px; gap: 4px; background: var(--panel); }
+  #below .plain, #lines { box-shadow: none; }
+  #below .pill { padding: 0; background: none; color: var(--text); }
+  #here-note { order: 2; }
+  #panel { border-right: 0; border-top: 1px solid var(--line); }
+  #pictures { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+}
+@media (max-width: 599px) {
+  #panel { padding: 4px 16px 0; }
+  #steps { margin: 0 -16px; padding: 8px 16px max(8px, env(safe-area-inset-bottom)); }
+  #steps button { min-height: 48px; }
+  h1 { font-size: 1.5rem; }
+  #looks { top: 8px; left: 8px; right: 8px; gap: 6px; }
+  #looks button { min-height: 44px; padding: 4px 13px; font-size: 1rem; }
+  #below .plain { min-height: 44px; padding: 4px 13px; font-size: 1rem; }
+  #lines { padding: 0 13px; font-size: 1rem; }
+  .leaflet-control-attribution { font-size: 12px; max-width: 74vw; }
+  #lines div { left: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

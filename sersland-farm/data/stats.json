@@ -1,0 +1,142 @@
+{
+ "note": "Written by tools/stats.py, where the method and unit of each number is described. Acres are mapped acres, not deeded.",
+ "trail": {
+  "miles": 12.2
+ },
+ "farm": {
+  "mappedAcres": 863.2,
+  "enclosedAcresLeftOut": 0.0
+ },
+ "elevation": {
+  "lowestFt": 890,
+  "highestFt": 1179,
+  "riseFt": 289
+ },
+ "sinkholes": {
+  "farm": 51,
+  "map": 294,
+  "widestFt": 168,
+  "deepestFt": 15
+ },
+ "water": {
+  "unknownPercent": 0.0,
+  "sinkholePercent": 26.3,
+  "edgePercent": 67.7,
+  "hollowPercent": 6.0,
+  "nodataPercent": 0.0
+ },
+ "soils": {
+  "series": {
+   "Downs": {
+    "acres": 303.5,
+    "percent": 35.2
+   },
+   "Fayette": {
+    "acres": 289.5,
+    "percent": 33.5
+   },
+   "Lacrescent": {
+    "acres": 79.3,
+    "percent": 9.2
+   },
+   "Lawson": {
+    "acres": 47.1,
+    "percent": 5.5
+   },
+   "Dubuque": {
+    "acres": 45.5,
+    "percent": 5.3
+   },
+   "Ion": {
+    "acres": 32.0,
+    "percent": 3.7
+   },
+   "Otter": {
+    "acres": 28.6,
+    "percent": 3.3
+   },
+   "Bearpen": {
+    "acres": 14.5,
+    "percent": 1.7
+   },
+   "Nordness": {
+    "acres": 7.1,
+    "percent": 0.8
+   },
+   "Festina": {
+    "acres": 4.3,
+    "percent": 0.5
+   },
+   "Yellowriver": {
+    "acres": 2.5,
+    "percent": 0.3
+   },
+   "Eitzen": {
+    "acres": 0.2,
+    "percent": 0.0
+   }
+  },
+  "waterAcres": 2.2,
+  "quarryPitsAcres": 6.9,
+  "mapUnits": 25,
+  "csr2Lowest": 5,
+  "csr2Highest": 90,
+  "topTwoPercent": 68.7
+ },
+ "trees": {
+  "wooded": {
+   "map": {
+    "mean": 48.3,
+    "median": 51.1,
+    "p95": 76.8,
+    "p99": 85.8,
+    "max": 149.6,
+    "acres": 1339.6
+   },
+   "farm": {
+    "mean": 47.1,
+    "median": 50.0,
+    "p95": 77.6,
+    "p99": 87.0,
+    "max": 106.8,
+    "acres": 172.7
+   }
+  },
+  "allGround": {
+   "map": {
+    "mean": 12.7,
+    "median": 0.7,
+    "p95": 64.8,
+    "p99": 78.0,
+    "max": 149.6,
+    "acres": 5730.6
+   },
+   "farm": {
+    "mean": 11.0,
+    "median": 0.7,
+    "p95": 61.6,
+    "p99": 77.8,
+    "max": 106.8,
+    "acres": 864.5
+   }
+  }
+ },
+ "cover": {
+  "2024": {
+   "crops": 56,
+   "hay": 18,
+   "woods": 21
+  },
+  "1985": {
+   "crops": 52,
+   "hay": 20,
+   "woods": 23
+  }
+ },
+ "tornado": {
+  "recordedMiles": 10,
+  "drawnMiles": 12.4,
+  "yardsToFarm": 127,
+  "yardsToTrail": 529
+ }
+}

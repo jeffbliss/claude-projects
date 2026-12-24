@@ -16,7 +16,14 @@
  "north": 5354260.957320027,
  "south": 5346311.506378368,
  "cellMetres": 3.48,
- "base": 250.0,
- "unit": 0.1,
- "sinkholes": 296
+ "baseFeet": 877,
+ "ends": [
+  "unknown",
+  "sinkhole",
+  "edge",
+  "hollow",
+  "nodata"
+ ],
+ "sinkholes": 296,
+ "hollows": 31
 }

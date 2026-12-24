@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Traces of the Past · Sersland Farm</title>
+<meta name="description" content="Old roads, a moved creek, vanished woods and other traces of the past on Sersland Farm, found in old photos, old maps and a laser survey of the ground.">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="traces.css">
+</head>
+<body>
+<main id="panel" aria-label="Discoveries">
+  <a class="back" href="index.html">← Back to the map</a>
+
+  <section id="home">
+    <h1>Traces of the Past</h1>
+    <p class="lead">Things on this land that were forgotten, moved, plowed under or hidden by trees. They were found by comparing old photos and maps with a laser survey that sees the ground under the woods.</p>
+    <div class="row">
+      <button id="tour" type="button" class="main">Take the tour</button>
+      <a class="plain" href="traces/sersland-farm-traces-guide.pdf">Print the guide</a>
+    </div>
+    <h2>All the discoveries</h2>
+    <ol id="list"></ol>
+    <h2>How sure are we?</h2>
+    <dl class="levels"></dl>
+    <p id="caution" class="caution"></p>
+    <p id="photo-note" class="small"></p>
+  </section>
+
+  <article id="detail" hidden>
+    <div class="row between">
+      <button id="all" type="button" class="plain">All discoveries</button>
+      <span id="count"></span>
+    </div>
+    <h1 id="name" tabindex="-1"></h1>
+    <p class="tags"><span id="kind"></span><span id="level" class="level"></span></p>
+    <p id="text"></p>
+    <p id="extra" class="small"></p>
+    <button id="show" type="button" class="plain">Show on map</button>
+    <h2>See it</h2>
+    <div id="pictures"></div>
+    <p class="small">North is up in every picture. The arrows point at the same spots each time.</p>
+    <h2>What shows it</h2>
+    <ul id="evidence"></ul>
+    <h2>When</h2>
+    <dl id="dates"></dl>
+    <h2>Where</h2>
+    <p id="where"></p>
+    <details>
+      <summary>How sure are we?</summary>
+      <dl class="levels"></dl>
+    </details>
+  </article>
+
+  <section id="done" hidden>
+    <h1 id="done-title" tabindex="-1">That is the whole tour</h1>
+    <p class="lead">Do you remember any of these places, or know what one of them was for? The printed guide has room to write it down.</p>
+    <div class="row">
+      <a class="plain solid" href="traces/sersland-farm-traces-guide.pdf">Print the guide</a>
+      <button id="again" type="button" class="plain">See all the discoveries</button>
+    </div>
+  </section>
+
+  <nav id="steps" hidden aria-label="Discoveries, one by one">
+    <button id="prev" type="button">Previous</button>
+    <button id="next" type="button" class="main">Next</button>
+  </nav>
+</main>
+
+<div id="stage">
+  <div id="map" aria-label="Map of the discoveries"></div>
+  <div id="looks" role="group" aria-label="Choose the picture on the map"></div>
+  <div id="below">
+    <p id="here-note" class="pill" role="status" hidden></p>
+    <p id="key" class="pill"></p>
+    <div class="row">
+      <button id="here" type="button" class="plain" aria-pressed="false" hidden>Show where I am</button>
+      <details id="lines">
+        <summary>Lines on the map</summary>
+        <div>
+          <label><input type="checkbox" id="on-marks" checked> <i class="k marks"></i> The discovery</label>
+          <label><input type="checkbox" id="on-route" checked> <i class="k route"></i> Recorded route, June 13, 2021</label>
+          <label><input type="checkbox" id="on-parcels" checked> <i class="k parcels"></i> Property lines</label>
+        </div>
+      </details>
+    </div>
+  </div>
+</div>
+
+<script src="vendor/leaflet.js"></script>
+<script src="traces.js"></script>
+</body>
+</html>
