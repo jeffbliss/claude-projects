@@ -783,7 +783,7 @@
     byId.topo_1981 && { text: 'Limestone was quarried here. The 1981 map marks two quarries with crossed picks, and the trail passes through one of the old pits.', view: 'map1981', at: [-91.6665, 43.2328], zoom: 15.5 },
     { text: 'A tornado passed just north of the trails early in the evening of July 29, 1987. It was rated F2 and ran 10 miles. Only its start and end were written down, so the red line is approximate.', year: 2023, tornado: true },
     byId.lidar_canopy && { text: 'The laser survey of April 2020 measured the woods on this map at about 50 feet tall on average, with the tallest crowns over 85 feet.', view: 'canopy', at: [-91.6702, 43.2478], zoom: 15.5 },
-    oldest.kind === 'bw' && { text: 'Twelve trees that stand alone in the ' + oldest.label + ' photo still have a tall tree in the same spot today, 59 to 77 feet high. The green rings mark five of them here. It may not be the very same tree each time, but a tree has stood there all along.', year: oldest.label, trees: true, at: [43.2355, -91.6712], zoom: 16 },
+    oldest.kind === 'bw' && { text: 'Twelve trees that stand alone in the ' + oldest.label + ' photo still have a tall tree in the same spot today, 59 to 77 feet high. The green rings mark five of them here. It may not be the very same tree each time, but a tree has stood there all along.', year: oldest.label, trees: true, at: [-91.6712, 43.2355], zoom: 16 },
     byId.lidar_ground && { text: 'The lowest ground on the farm is about 890 feet above sea level and the highest about 1,178 feet: a rise of 288 feet.', view: 'ground' },
   ].filter(Boolean);
   let deck = TOUR;
