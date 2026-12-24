@@ -928,4 +928,21 @@
       return { element: stage.root.querySelector('.fs'), close() { years.close(); years.destroy(); } };
     },
   });
+  // Crop history (crops.js): the fields colored by the crop the USDA's yearly maps show, drawn over the photo.
+  addTool({
+    id: 'crops', group: 'years', label: 'Crop history', scripts: ['crops.js'], styles: ['crops.css'],
+    async open(stage) {
+      const data = await json('data/crops/crops.json');
+      const crops = FarmCrops.create(stage.root, data, {
+        version: V, calm: stage.calm,
+        onShow(s) { stage.image('fields', s.picture); stage.legend(s.legend); },
+        onSelect(field, bounds) { if (bounds) stage.fit(bounds); else stage.home(); },
+        onClose: stage.done,
+      });
+      stage.credit(data.credit);
+      stage.onTap((lat, lon) => { crops.tap(lat, lon); return true; });
+      crops.open();
+      return { element: crops.element, close() { stage.image('fields', null); crops.close(); crops.destroy(); } };
+    },
+  });
 })();
