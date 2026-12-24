@@ -22,7 +22,7 @@ The second line adds the year. Both maps then show it on their year slider, with
         naip_1-1_2n_s_ia191_2005_1.zip   117 MB      naip_1-1_2n_s_ia191_2007_1.zip    134 MB
     Each holds one MrSID image (.sid), which usually has to be converted first; the tool says how if so.
     The image does not carry its flight day, but the sheet index in the same zip (the .shp and .dbf) does.
-    For the sheets on the farm it says 2004-08-13, 2005-07-10, 2006-07-18 and 2007-08-25: give that to
+    For the sheets on the farm it says 2004-08-13, 2005-07-13 (the index stamps the whole county 2005-07-10, but the metadata's source list gives July 13 for the farm's sheets), 2006-07-18 and 2007-08-25: give that to
     --date. (In 2007 the western edge of the map, off the farm, was flown on September 4.)
 World files (.tfw, .j2w), .prj and .xml files beside a photo are used when present. Preview JPEGs are ignored.
 

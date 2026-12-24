@@ -230,7 +230,8 @@
     "file": "naip_1-1_2n_s_ia191_2007_1.zip",
     "sha256": "dadc5d979b63c617cf4717876e77a5a88ca87d6f9a7d57b5619d1cfbeee633fd",
     "from": "https://nrcs.app.box.com/v/naip"
-   }
+   },
+   "flownNote": "The western edge of the map, including a small part of the farm, was taken September 4."
   },
   {
    "id": "naip_2006_nc",
@@ -264,7 +265,7 @@
    "maxZoom": 15,
    "minZoom": 13,
    "via": "import",
-   "flown": "2005-07-10",
+   "flown": "2005-07-13",
    "tiles": 53,
    "bytes": 1269502,
    "source": "USDA Farm Service Agency, National Agriculture Imagery Program",
@@ -278,7 +279,8 @@
     "file": "naip_1-1_2n_s_ia191_2005_1.zip",
     "sha256": "459567edbc6b3a23b92677ffe4c111c2f215fe40b1bfd6e882c39137da27bee4",
     "from": "https://nrcs.app.box.com/v/naip"
-   }
+   },
+   "flownNote": "USDA's own records give this sheet's flight roll as July 13; its sheet index stamps the whole county July 10. The western edge of the map is from July 10."
   },
   {
    "id": "naip_2004_nc",
