@@ -55,6 +55,8 @@
   function picture(def) {
     // The tiles are 512 px. Calling them 256 px draws them at double density, sharp on phone and tablet screens,
     // and lets the whole-farm level still show when zoomed right out.
+    if (def.url) return { type: 'raster', tiles: [def.url], tileSize: 256, attribution: def.credit,
+      minzoom: def.minZoom + 1, maxzoom: def.maxZoom + 1, bounds: edges(meta.bounds) };
     return { type: 'raster', tiles: [here + 'tiles/' + def.id + '/{z}/{x}/{y}.webp'], tileSize: 256,
       minzoom: def.minZoom, maxzoom: def.maxZoom, bounds: edges(meta.bounds) };
   }
@@ -205,6 +207,10 @@
 
   // ---- Pictures --------------------------------------------------------
   const farm = new maplibregl.LngLatBounds(meta.bounds[0].slice().reverse(), meta.bounds[1].slice().reverse());
+  // A sharp early-spring photo, loaded from Esri's map service as it is viewed: its licence does not allow keeping a copy here.
+  meta.layers.push({ id: 'esri_spring', label: 'Spring 2022', kind: 'live', year: 2022, minZoom: 11, maxZoom: 19,
+    url: 'https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    credit: 'Spring photo: Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community' });
   const byId = Object.fromEntries(meta.layers.map((l) => [l.id, l]));
   const photos = meta.layers.filter((l) => l.kind === 'nc' || l.kind === 'bw').sort((a, b) => a.year - b.year);
   const infrared = Object.fromEntries(meta.layers.filter((l) => l.kind === 'cir').map((l) => [l.year, l]));
@@ -219,6 +225,8 @@
       note: (d) => 'The same ' + d.year + ' photo in infrared. Healthy, growing plants show bright red. Roads and bare fields show pale grey or tan, and water shows dark.' },
     { id: 'trails', label: 'Hidden trails', layer: () => trails,
       note: () => 'The ground under the trees, measured by laser. Red is steep. On a steep hillside a trail or old road shows as a pale thread. On gentler ground a worn lane shows as a thin dark line, and so does a ditch or washout.' },
+    { id: 'spring', label: 'Spring, no leaves', layer: () => byId.esri_spring,
+      note: () => 'A colour photo taken in early spring, before the leaves came out, and the sharpest picture here. Lanes and paths show through the bare woods. Esri lists it as taken March 20, 2022. It comes from Esri\u2019s map service, so it needs an internet connection and may change when Esri updates it.' },
     { id: 'ground', label: 'Bare ground', layer: () => byId.lidar_ground,
       note: () => 'The shape of the land with every tree and building removed. Look for terraces, gullies, sinkholes and old field edges.' },
     { id: 'canopy', label: 'Tree height', layer: () => byId.lidar_canopy,
