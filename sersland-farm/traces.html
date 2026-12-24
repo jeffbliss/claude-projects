@@ -6,8 +6,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Traces of the Past · Sersland Farm</title>
 <meta name="description" content="Old roads, a moved creek, vanished woods and other traces of the past on Sersland Farm, found in old photos, old maps and a laser survey of the ground.">
-<link rel="stylesheet" href="vendor/leaflet.css">
-<link rel="stylesheet" href="traces.css">
+<script>
+/* If a script or a data file is missing or out of step, say so instead of loading forever. The page's own script calls farmReady() once it is up, or has said what went wrong. */
+(function () {
+  var box = null, done = false;
+  function stuck(anyway) {
+    if ((done && !anyway) || box || !document.body) return;
+    box = document.createElement('div');
+    box.setAttribute('role', 'alert');
+    box.style.cssText = 'position:fixed;z-index:2000;left:12px;right:12px;top:40%;margin:auto;max-width:24rem;padding:18px;border-radius:14px;background:#fff;color:#17211d;font:17px/1.4 system-ui,sans-serif;text-align:center;box-shadow:0 4px 24px rgba(0,0,0,.6)';
+    box.innerHTML = 'The page did not finish loading.<br><button type="button" style="margin-top:12px;min-height:48px;padding:0 22px;border:0;border-radius:24px;background:#0b6349;color:#fff;font:inherit;font-weight:700;cursor:pointer">Reload the page</button>';
+    box.querySelector('button').onclick = function () { location.reload(); };
+    document.body.appendChild(box);
+  }
+  window.farmReady = function () { done = true; if (box) box.remove(); };
+  addEventListener('error', function (e) { if (e.target === window || /^(SCRIPT|LINK)$/.test(e.target.tagName)) setTimeout(stuck, 300, e.target.rel === 'stylesheet' && document.readyState !== 'complete'); }, true);
+  addEventListener('unhandledrejection', function () { setTimeout(stuck, 300, false); });
+  setTimeout(stuck, 25000, false);
+})();
+</script>
+<link rel="stylesheet" href="vendor/leaflet.css?v=20261224d">
+<link rel="stylesheet" href="traces.css?v=20261224d">
 </head>
 <body>
 <main id="panel" aria-label="Discoveries">
@@ -88,7 +107,7 @@
   </div>
 </div>
 
-<script src="vendor/leaflet.js"></script>
-<script src="traces.js"></script>
+<script src="vendor/leaflet.js?v=20261224d"></script>
+<script src="traces.js?v=20261224d"></script>
 </body>
 </html>

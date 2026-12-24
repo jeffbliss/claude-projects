@@ -1,8 +1,19 @@
 # Sersland Farm
 
-A static site (GitHub Pages) showing one farm from the air. `index.html` + `app.js` is the main Leaflet map, `maplibre.html` + `maplibre.js` the tilt-and-turn version, `3d.html` the three.js model, `poster.html` the printable poster. Everything under `tiles/`, `data/`, `3d/` and `poster/` is built by the scripts in `tools/`.
+A static site (GitHub Pages) about one farm. No framework, no build step for the pages, no offline mode. Everything under `tiles/`, `data/`, `3d/` and `poster/` is built by the scripts in `tools/`.
 
-- `content.js`: every word, place and credit the two maps share. Edit text here, not in `app.js` or `maplibre.js`. Places are `[lat, lon]` with Leaflet zooms; the tilt map converts them.
+## Pages and scripts
+
+- `index.html` + `app.js`: the main map, flat (Leaflet). `maplibre.html` + `maplibre.js`: the same map with hills (MapLibre). To the reader they are one map; never mention the libraries.
+- `ui.js`: everything the two maps share: the menu, years, comparison, legend, lines and marks, taps, tour, fact cards, the trip panel, location, messages, keyboard. `app.js` and `maplibre.js` only draw. The "host" interface they implement, and the "stage" interface for adding a component with `FarmUI.addTool`, are described at the top of `ui.js`. A new control goes in `ui.js` once, never in one map.
+- `content.js`: every name, note, legend, card, message and credit the pages share. Edit text here. Places are `[lat, lon]` with Leaflet zooms; the hill map converts them. Taking the spring photo off the site is one line there (`OFFER_SPRING`).
+- `style.css`: both maps and the 3D page. `maplibre.css`: additions for the hill map.
+- `profile.js`, `satellite.js`, `water.js`: components that know nothing about any map. `ui.js` loads each one, and its data, the first time it is opened. `profile.js` also has its own description at its top.
+- `3d.html` + `view3d.js`: the three.js model. `ribbon.html` + `ribbon/ribbon.js`: the trail mile by mile. `poster.html`: the poster, with a small photo on screen and the full one only for printing. `traces.html` + `traces.js`: the discoveries.
+- Links between pages: `ribbon.html#mile=3.2`, `3d.html#fly=3.2`, and `#view=...&photo=...` between the two maps.
+- Versions: browsers keep old copies of files, and an old script with a new page does not work. Every local script, style sheet and data file is asked for with `?v=...`. The number stands only in the `.html` files; the scripts pass on the one they were loaded with. **Change it on every deploy**, in all pages at once: `sed -i -E 's/\?v=[0-9a-z]+/?v=NEW/g' *.html` (NEW is the date and a letter, like 20261224c). Tiles are not versioned, except the older photos and maps, and any layer with a `rev` in `tiles/layers.json`: change its `rev` when its tiles are remade under the same names.
+- The short script at the top of each page shows "Reload the page" when a script or data file is missing. The page's own script calls `farmReady()` when it is up.
+- `data/route.json`: the recorded route in a small form for drawing. `sersland-farm.gpx` is only a download.
 - `data/stats.json`: every calculated number on the maps, written by `tools/stats.py` (methods and units are in its docstring). Rerun it when the trail, parcels, soils, sinkholes, water model or laser survey data change. A card whose number is missing is left out.
 - `water.js`: traces a drop of rain and says how it ended, for both maps and for node. It reads `data/flow.png` and `data/flow.json`, written by `tools/flow.py`; the format is described there.
 - `node tests/water/test.js` checks the tracer and the water model. Run it after changing either.
@@ -21,6 +32,15 @@ A static site (GitHub Pages) showing one farm from the air. `index.html` + `app.
 - The 1987 tornado is a dashed line between two recorded points. Never draw its footprint, and do not alter its points or its recorded length to make them agree.
 - The corn rating is CSR2, not the older CSR. Soil colors are typical of each named soil, not samples from here.
 - People lived here long before the 1848 survey. Never call that time empty or "before" history, and use the names Ho-Chunk, Dakota, Sauk and Meskwaki.
+
+## Layout and wording of the maps
+
+- A desktop monitor is the main way the site is used. Design for it first, then the laptop, the tablet and the phone. These are four layouts, not one that is scaled: 1440 px and wider, 1024 to 1439, 768 to 1023, and below 768. Height matters as much as width: under 900 px the menu is packed tighter, and at 560 px or less (a phone on its side, a page zoomed far in) panels stand at the side.
+- Always in reach without opening anything: the year, the four main views, "Property lines", "Recorded route", and "Whole farm" (a solid button set apart from the other map buttons). Sinkholes, the tornado and the other views are under "More views and map details".
+- The name or year of the picture on the map is always in sight, with the menu open or hidden.
+- One panel at a time along the bottom. On a phone the menu takes at most 60% of the height and closes when a view is chosen, but not when a switch is flipped.
+- Every color or mark on the map is explained in the legend, and nothing is told by color alone. Touch targets are at least 44 px and type at least 16 px, except the scale bar, the map's credit line and the N on the compass.
+- Names: "Sersland Farm" (title), "Through the years", "Compare years", "Satellite pictures", "See what changed", "Explore the land", "Aerial photo", "More views and map details", "Explore the trails", "Hills along the route", "Discover the past" (tour, then traces, then facts), "Print and download", "Hide menu", "Whole farm", "See the hills in 3D", "Back to the flat map". Use the same words on every page.
 
 ## Estimating effort
 

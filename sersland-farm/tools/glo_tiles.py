@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-""""Before the farm": the land as the government surveyors recorded it between 1836 and 1859.
+""""The surveyors' map": the land as the government surveyors recorded it between 1836 and 1859.
 
 Two public-domain sources from the State of Iowa's GLO collection (Iowa State University / Iowa DNR):
   the township plats drawn from the first land survey (scanned, georeferenced, 4 m cells), and
@@ -110,7 +110,7 @@ def main():
     path = os.path.join(ft.ROOT, "tiles", "layers.json")
     meta = json.load(open(path))
     meta["layers"] = [l for l in meta["layers"] if l["id"] != lid]
-    meta["layers"].append({"id": lid, "label": "Before the farm", "kind": "survey", "year": 1850, "maxZoom": TOP_Z,
+    meta["layers"].append({"id": lid, "label": "The surveyors' map", "kind": "survey", "year": 1848, "maxZoom": TOP_Z,
                            "minZoom": ft.MIN_Z, "via": "glo", **stats})
     json.dump(meta, open(path, "w"), indent=1)
     print("%s: %d tiles, %.1f MB" % (lid, stats["tiles"], stats["bytes"] / 1e6))

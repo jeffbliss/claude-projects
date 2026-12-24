@@ -1,23 +1,27 @@
-// Every word and place the two maps share: view names and notes, the tour, the fact cards, what a tap says, cautions and credits.
-// Loaded by index.html and maplibre.html before their own scripts.
+// Every word and place the pages share: names, view notes, legends, the tour, the fact cards, what a tap says, cautions and credits.
+// Loaded by index.html and maplibre.html (through ui.js) and by 3d.html, poster.html and ribbon.html.
 //
-//   const farm = await FarmContent.load(meta);     meta is tiles/layers.json, or null
+//   const farm = await FarmContent.load(meta);     meta is tiles/layers.json, a promise of it, or null
 //   farm.stats      the numbers in data/stats.json (made by tools/stats.py), or {} when it did not load
 //   farm.pictures   { byId, photos, infrared, trails } sorted out of meta, with the live spring photo added; null without meta
-//   farm.views      [{ id, label, pick(pictures, index), note(layer) }]
-//   farm.places     [{ label, whole } or { label, view, at, zoom }]
+//   farm.views      [{ id, label, group, first, pick(pictures, index), note(layer) }]; "first" ones show without "More"
 //   farm.tour, farm.facts   cards: { text, view, year, compare, sinks, tornado, cover, at, zoom, turn }
-//   farm.say        what a tap or a label says
-//   farm.loose      cautions for pictures that sit out of place, by layer id
+//   farm.legend     what the colors and lines mean, by view id and by the id of what is drawn on top (format above "Legends")
+//   farm.say        what a tap, a label or a message says
+//   farm.loose      how well a picture lines up, by layer id, from accuracyNote or accuracyFeet in tiles/layers.json
+//   farm.opening    where the maps start: { at, zoom }
 //   farm.credit, farm.about   the credit line on the map, and the paragraphs under "About these pictures"
+//   FarmContent.names, FarmContent.credits   what things are called on every page, and each page's credit line
 //
 // Places are [lat, lon] and zooms are Leaflet's; MapLibre turns the pair round and takes one off the zoom.
 // Calculated numbers are never typed here: they come from farm.stats. A card that needs a missing number is left out.
 (function (root) {
   'use strict';
+  const V = new URL(document.currentScript.src).search;       // the page's version, for the data (see CLAUDE.md)
   const whole = (n) => Math.round(n).toLocaleString('en-US');
   // Fails, and so drops the card that asked, when a number is missing.
   const need = (n) => { if (typeof n !== 'number' || !isFinite(n)) throw new Error('number missing'); return n; };
+  const opening = { at: [43.25372, -91.65391], zoom: 17.5 };       // where both maps start
   const WOODS = [43.2478, -91.6702], SINKS = [43.2492, -91.6700], MIDDLE = [43.2437, -91.6671];
 
   // A full date, or just the month when the two halves of the farm were photographed on different days.
@@ -25,73 +29,152 @@
     ? 'in ' + new Date(iso + '-15T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', year: 'numeric', month: 'long' })
     : 'on ' + new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric' }));
 
+  // What things are called, the same on every page.
+  const names = {
+    home: 'Whole farm', here: 'Show where I am', back: 'Back to the map',
+    hills: 'See the hills in 3D', flat: 'Back to the flat map', model: '3D model with trees',
+    trip: 'Hills along the route', ribbon: 'The trail, mile by mile', fly: 'Fly along the trails in 3D',
+    traces: 'Traces of the Past', facts: 'Facts about this land', tour: 'Take the tour',
+    satellite: 'Satellite pictures', change: 'See what changed',
+    poster: 'Wall poster', ribbonPdf: 'The trail, mile by mile (PDF, 25 pages)', guidePdf: 'Guide to Traces of the Past (PDF)', gpx: 'The trail for a GPS (GPX file)',
+  };
+  const LASER = 'Laser survey: USGS, State of Iowa';
+  const credits = {
+    map: 'Photos: USDA, Iowa DNR \u00b7 Maps: USGS \u00b7 ' + LASER,
+    model: 'Photos: USDA \u00b7 ' + LASER + ', April 2020 \u00b7 Trail: GPS in a side-by-side, June 13, 2021',
+    ribbon: 'Photo: USDA, August 30, 2023 \u00b7 ' + LASER + ', April 2020 \u00b7 Trail: GPS in a side-by-side, June 13, 2021',
+  };
+
+  // THE SPRING PHOTO. To take it off the site, set OFFER_SPRING to false. If Esri gives a key, put it in SPRING_KEY.
+  const OFFER_SPRING = true, SPRING_KEY = '';
   // A sharp early-spring photo, loaded from Esri's map service as it is viewed: its licence does not allow keeping a copy here.
   // Pinned to Esri's World Imagery release of December 17, 2026 (Wayback 12718), so the picture cannot change under us.
   const SPRING = { id: 'esri_spring', label: 'Spring 2022', kind: 'live', year: 2022, minZoom: 11, maxZoom: 19,
-    url: 'https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/{z}/{y}/{x}',
+    url: 'https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/{z}/{y}/{x}' + (SPRING_KEY && '?token=' + SPRING_KEY),
     credit: 'Spring photo: Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community' };
 
   function pictures(meta) {
     if (!meta || !meta.layers.length) return null;
-    const layers = [...meta.layers, SPRING];
+    const layers = OFFER_SPRING ? [...meta.layers, SPRING] : meta.layers;
+    // Tiles that were remade under the same names are asked for by version, so no browser mixes old ones in. The measured layers were all remade.
+    for (const l of meta.layers) l.query = l.rev ? '?v=' + l.rev : l.accuracyNote ? V : '';
     const byId = Object.fromEntries(layers.map((l) => [l.id, l]));
     return { byId, trails: byId.lidar_trails_50cm || byId.lidar_trails,
       photos: layers.filter((l) => l.kind === 'nc' || l.kind === 'bw').sort((a, b) => a.year - b.year),
       infrared: Object.fromEntries(layers.filter((l) => l.kind === 'cir').map((l) => [l.year, l])) };
   }
 
-  // Pictures that do not line up with the others.
-  const loose = {
-    photo_1930s: 'The 1930s photo can sit up to about 80 feet out of place.',
-    photo_1970s: 'The 1970s photo can sit up to about 90 feet out of place.',
-    topo_1906: 'Places on the 1906 map can be off by 100 feet or more.',
-  };
+  // How well the older pictures line up, as measured for each layer (tiles/layers.json).
+  function cautions(meta) {
+    const loose = {};
+    for (const l of (meta && meta.layers) || []) {
+      if (l.accuracyNote) loose[l.id] = l.accuracyNote;
+      else if (l.accuracyFeet) loose[l.id] = 'Places in the ' + l.label + ' picture can sit up to about ' + whole(l.accuracyFeet) + ' feet off.';
+    }
+    return loose;
+  }
 
   // ---- What to show ------------------------------------------------------
+  // County-wide ranges from the Iowa DNR's own description of each mosaic, not dates for this farm.
+  const FLOWN = {
+    photo_1930s: 'The county\u2019s photos for this set were flown between 1936 and 1941.',
+    photo_1960s: 'The county\u2019s photos for this set were flown between June 27 and August 7, 1964.',
+    photo_1970s: 'The county\u2019s photos for this set were flown between July 24 and 31, 1971.',
+  };
+  const REMARKS = {
+    naip_2004_nc: 'A softer picture than later years.',
+    naip_2007_nc: 'The small white patch is a cloud, and the color changes where separate photos were joined.',
+    naip_2019_nc: 'The dark patches are cloud shadows.',
+  };
   function photoNote(d) {
     if (d.id === 'topo_1975') return 'A photo map printed by the U.S. Geological Survey from photos taken on September 26, 1975. It is coarser than the other photos because it was printed in dots, but its date is exact.';
-    if (d.kind === 'bw') return 'Black-and-white photo from the ' + d.label + '.' + (loose[d.id] ? ' ' + loose[d.id] : '');
+    if (d.kind === 'bw') return 'Black-and-white photo from the ' + d.label + '.' + (FLOWN[d.id] ? ' ' + FLOWN[d.id] : '');
     return (d.flown ? 'Photo taken ' + longDate(d.flown) + '.' : 'Photo from the summer of ' + d.year + '.')
-      + (d.maxZoom >= 18 ? ' This is the sharpest of the summer photos.' : '') + (d.year === 2019 ? ' The dark patches are cloud shadows.' : '');
+      + (d.maxZoom >= 18 ? ' This is the sharpest of the summer photos.' : '') + (REMARKS[d.id] ? ' ' + REMARKS[d.id] : '') + (d.flownNote ? ' ' + d.flownNote : '');
   }
   const one = (id) => (p) => p.byId[id];
   const views = [
-    { id: 'photo', label: 'Photo', pick: (p, i) => p.photos[i], note: photoNote },
-    { id: 'plants', label: 'Plant health', pick: (p, i) => p.infrared[p.photos[i].year],
+    { id: 'photo', label: 'Aerial photo', group: 'air', first: true, pick: (p, i) => p.photos[i], note: photoNote },
+    { id: 'plants', label: 'Plant health', group: 'air', pick: (p, i) => p.infrared[p.photos[i].year],
       note: (d) => 'The same ' + d.year + ' photo in infrared. Healthy, growing plants show bright red. Roads and bare fields show pale gray or tan, and water shows dark.' },
-    { id: 'trails', label: 'Hidden trails', pick: (p) => p.trails,
+    { id: 'trails', label: 'Hidden trails', group: 'ground', first: true, pick: (p) => p.trails,
       note: () => 'The ground under the trees, measured by laser. Red is steep. On a steep hillside a trail or old road shows as a pale thread. On gentler ground a worn lane shows as a thin dark line, and so does a ditch or washout.' },
-    { id: 'spring', label: 'Spring, no leaves', pick: one('esri_spring'),
+    { id: 'spring', label: 'Spring, no leaves', group: 'air', pick: one('esri_spring'),
       note: () => 'A color photo taken in early spring, before the leaves came out, and the sharpest picture here. Lanes and paths show through the bare woods. Esri lists it as taken March 20, 2022. It comes from Esri\u2019s map service, so it needs an internet connection.' },
-    { id: 'ground', label: 'Bare ground', pick: one('lidar_ground'),
+    { id: 'ground', label: 'Bare ground', group: 'ground', first: true, pick: one('lidar_ground'),
       note: () => 'The shape of the land with every tree and building removed. Look for terraces, gullies, sinkholes and old field edges.' },
-    { id: 'canopy', label: 'Tree height', pick: one('lidar_canopy'),
+    { id: 'canopy', label: 'Tree height', group: 'ground', pick: one('lidar_canopy'),
       note: () => 'How tall the trees and buildings stood in April 2020. Pale green is about 6 feet; the darker the green, the taller the trees.' },
-    { id: 'surface', label: 'Treetops and roofs', pick: one('lidar_surface'),
+    { id: 'surface', label: 'Treetops and roofs', group: 'ground', pick: one('lidar_surface'),
       note: () => 'The top of everything: every treetop, roof and fencerow, as if the farm were carved in stone.' },
-    { id: 'water', label: 'Follow the water', pick: one('lidar_ground'),
+    { id: 'water', label: 'Follow the water', group: 'land', first: true, pick: one('lidar_ground'),
       note: () => 'Tap anywhere to let a drop of rain go and see which way the shape of the land would send it. The blue threads are where water would gather. This is worked out from the ground\u2019s shape, not from watching real water, which also soaks in and runs through culverts, tile lines and openings underground.' },
-    { id: 'soil', label: 'Soil colors', pick: one('soil_colour'),
+    { id: 'soil', label: 'Soil colors', group: 'land', pick: one('soil_colour'),
       note: () => 'Each kind of soil is painted in its own typical color, as it looks about 20 inches down. Tap any spot for the soil\u2019s name and its corn rating. The colors are from the USDA\u2019s description of each soil, not from samples dug here.' },
-    { id: 'survey', label: 'The surveyors\u2019 map', pick: one('glo_survey'),
+    { id: 'survey', label: 'The surveyors\u2019 map', group: 'maps', pick: one('glo_survey'),
       note: () => 'The first United States survey of this land, on plats dated 1848. People had lived in this country for thousands of years by then. The ink lines are the surveyors\u2019 own: section lines, creeks and the acres in each piece. The tree and grass marks were added here to show the cover they wrote down: woods and thinly wooded ground on the farm, open prairie just beyond it to the east and southeast. They are not single trees.' },
-    { id: 'map1981', label: '1981 map', pick: one('topo_1981'),
+    { id: 'map1981', label: '1981 map', group: 'maps', pick: one('topo_1981'),
       note: () => 'The U.S. Geological Survey map of 1981, drawn from air photos taken in 1975 and checked on the ground in 1977. Green is woodland, brown lines are heights in feet, and small squares are buildings.' },
-    { id: 'map1906', label: '1906 map', pick: one('topo_1906'),
+    { id: 'map1906', label: '1906 map', group: 'maps', pick: one('topo_1906'),
       note: () => 'Printed in 1906 from a survey made in 1901 to 1903. Black squares are buildings that stood then, and dashed double lines are rougher roads. It is a small-scale map, so places can be off by 100 feet or more. In places the yellow trail follows a road that was already there.' },
   ];
 
-  const places = [
-    { label: 'Whole farm', whole: true },
-    { label: 'Trails in the woods', view: 'trails', at: WOODS, zoom: 17.5 },
-  ];
+  // ---- Legends --------------------------------------------------------------
+  // By view id, then by the id of what is drawn on top. Each: { title, how, keys, open }. "how" is one or two sentences;
+  // open: true starts it open on a wide screen, for pictures that mean nothing without it.
+  // A key is { text, and one of
+  //   fill: color, pattern: 'lines' | 'dots' | 'cross'     an area; the pattern is drawn on the map too
+  //   ramp: [colors]                                       a scale, low to high
+  //   line: color, width, dash: '5 4', on: color           a line, with an edge color under it
+  //   ring: color, dash                                    a circle
+  //   dot: color }                                         a filled spot
+  // To add a view, add its id here; a component can also hand sections in this form straight to the legend (see ui.js).
+  const COVER = {        // which national classes share a key, and the pattern that tells them apart without color
+    82: 'lines', 81: 'dots', 71: 'dots', 41: '', 42: '', 43: '', 21: 'cross', 22: 'cross', 23: 'cross', 24: 'cross',
+  };
+  const legendFor = (stats) => ({
+    plants: { title: 'Plant health', keys: [
+      { fill: '#d8383f', text: 'Bright red: healthy, growing plants' }, { fill: '#cfc8bd', text: 'Pale gray or tan: roads, bare or dry ground' }, { fill: '#1d2b33', text: 'Nearly black: water or deep shade' }] },
+    trails: { title: 'How to read this picture', keys: [
+      { fill: '#b5482f', text: 'Red: steep ground' }, { fill: '#dcdad4', text: 'Gray: gentle ground' },
+      { line: '#f4f1ea', width: 3, on: '#b5482f', text: 'Pale thread on a steep hillside: a trail or old road' }, { line: '#3b3936', width: 3, on: '#dcdad4', text: 'Thin dark line on gentle ground: a worn lane, ditch or washout' }] },
+    ground: { title: 'How to read this picture', keys: [
+      { ramp: ['#f2f2f0', '#9a9a98', '#3a3a3a'], text: 'Light and shade only: one side of each hill is lit, the other is in shadow' }, { dot: '#4a4a4a', text: 'Round dents: sinkholes, pits or ponds' }] },
+    canopy: { title: 'Height of trees and buildings', open: true, keys: [
+      { fill: '#deecaa', text: 'About 6 feet' }, { fill: '#a0d06e', text: 'About 20 feet' }, { fill: '#56a84e', text: 'About 40 feet' }, { fill: '#227a3e', text: 'About 65 feet' },
+      { fill: '#0e543c', text: 'About 90 feet' }, { fill: '#9b9b98', text: 'Gray: nothing taller than about 6 feet' }] },
+    surface: { title: 'How to read this picture', keys: [{ ramp: ['#f2f2f0', '#9a9a98', '#3a3a3a'], text: 'Light and shade only, as if lit from one side. Bumpy means trees; smooth means fields' }] },
+    water: { title: 'Follow the water', how: 'Worked out from the shape of the land. Nobody watched this water.', keys: [
+      { line: '#3caaff', width: 1.5, on: '#4a514d', text: 'Thin thread: more than about 2\u00bd acres drain through here' }, { line: '#3caaff', width: 3, on: '#4a514d', text: 'Brighter: more than about 15 acres' },
+      { line: '#3caaff', width: 5, on: '#4a514d', text: 'Brightest: more than about 100 acres' }, { line: '#bfe6ff', width: 4, on: '#4a514d', text: 'The path of a drop you let go' },
+      { dot: '#101010', text: 'Black spot: the drop ended in a sinkhole on the state\u2019s list' },
+      { dot: '#2a8cff', text: 'Blue spot: it left the edge of the map, or stopped in a low spot. The words beside it say which' }] },
+    soil: { title: 'Soil colors', how: 'Typical colors about 20 inches down, from the USDA\u2019s description of each soil, not from samples dug here. The survey splits one soil into several areas by slope and wear, so neighbors can share a color. Tap a spot for its name.',
+      keys: stats.soils ? [['Fayette', '#735c41'], ['Downs', '#785b36'], ['Dubuque', '#92754e'], ['Lawson', '#373029']].map(([name, fill]) => ({ fill, text: name + ' silt loam' })) : [] },
+    survey: { title: 'The surveyors\u2019 map', keys: [
+      { line: '#3a3128', width: 1.5, on: '#e9dfc8', text: 'Ink: section lines, creeks and acres, as the surveyors drew them' }, { dot: '#56704a', text: 'Tree and grass marks, added here to show the cover they wrote down' }] },
+    map1981: { title: '1981 map', keys: [
+      { fill: '#c9e3b4', text: 'Green: woodland' }, { line: '#a8704a', width: 1.5, on: '#f5f3ea', text: 'Brown lines: height above sea level, in feet' }, { line: '#4b87b9', width: 2, on: '#f5f3ea', text: 'Blue: creeks and water' }, { dot: '#101010', text: 'Small black squares: buildings' }] },
+    map1906: { title: '1906 map', keys: [
+      { dot: '#101010', text: 'Black squares: buildings that stood then' }, { line: '#101010', width: 2, dash: '6 4', on: '#efe6d2', text: 'Dashed double lines: rougher roads' }, { line: '#a8704a', width: 1.5, on: '#efe6d2', text: 'Brown lines: height above sea level, in feet' }] },
+    track: { title: 'Lines and marks', keys: [{ line: '#ffd23f', width: 3, on: '#101010', text: 'The trails, recorded in a side-by-side on June 13, 2021' }] },
+    parcels: { title: 'Lines and marks', keys: [{ line: '#ffffff', width: 2, dash: '5 4', on: '#4a514d', text: 'Property lines, from county records. Not a survey' }] },
+    sinks: { title: 'Lines and marks', keys: [
+      { ring: '#35e0ff', text: 'A sinkhole mapped by the state. Tap one for its size' }, { ring: '#35e0ff', dash: '2 3', text: 'Small dashed circle: mapped in the past, may be filled in' }] },
+    tornado: { title: 'Lines and marks', keys: [{ line: '#ff5a3c', width: 3.5, dash: '7 5', on: '#101010', text: 'July 29, 1987 tornado: a straight line between its recorded start and end. Its true path between them is not known' }] },
+    satellite: { title: 'Satellite pictures', how: 'Taken from space. Each square is about 100 feet across, so it shows fields and woods, not buildings or trails.', keys: [
+      { fill: '#2f4a2c', text: 'Dark green: woods in leaf' }, { fill: '#7f9a4f', text: 'Lighter green: crops, hay and pasture' }, { fill: '#b49a78', text: 'Tan or brown: bare soil, ripe or cut fields' },
+      { fill: '#f4f6f7', text: 'White: cloud, or snow in the winter views' }] },
+    cover: { title: 'What grows there, 2024', open: true, how: 'Read from satellite pictures in squares about 100 feet across. Edges and small patches can be wrong.', keys: [
+      { fill: '#ab6c28', pattern: 'lines', text: 'Row crops (striped)' }, { fill: '#dcd939', pattern: 'dots', text: 'Hay, pasture or grass (dotted)' }, { fill: '#68ab5f', text: 'Woods (plain)' }, { fill: '#dec5c5', pattern: 'cross', text: 'Roads, yards and buildings (checked)' }] },
+  });
 
   // ---- What a tap or a label says ------------------------------------------
   function speech(stats) {
     const plain = (t) => (t || '').replace(/ ?\(.*\)/, '').replace(/^stratified /, '');
     const storm = stats.tornado || {}, sinks = stats.sinkholes || {};
     return {
-      trails: (date) => 'Trails' + (date && !isNaN(date) ? ' recorded ' + date.toLocaleDateString('en-US', { timeZone: 'America/Chicago', year: 'numeric', month: 'long', day: 'numeric' }) : '')
+      trails: (date) => 'Trails' + (date ? ' recorded ' + longDate(date).slice(3) : '')
         + (stats.trail ? ' (' + stats.trail.miles.toFixed(1) + ' miles)' : ''),
       sinkholes: 'Sinkholes mapped by the state' + (sinks.farm ? ' (' + sinks.farm + ' on the farm)' : ''),
       sinkhole: (q) => (q.historic ? 'A sinkhole was mapped here in the past. It may have been filled in.'
@@ -108,8 +191,21 @@
       cover: (now, then, years) => '<div class="soil-row">Land cover in ' + years[0] + ': ' + now.name.toLowerCase()
         + (then && then.name !== now.name ? ' (in ' + years[1] + ': ' + then.name.toLowerCase() + ')' : '') + '</div>',
       coverNote: (years) => 'What the national land-cover map shows for ' + years[0] + ', in squares about 100 feet across: brown is row crops, yellow is hay or pasture, green is woods, pink is roads, yards and buildings. Tap a spot to see what it was in ' + years[1] + '. It is read from satellite pictures, so edges and small patches can be wrong.',
-      waterDown: 'The water map could not be loaded.',
+      didNotLoad: (what) => what + ' did not load. Check your connection, then try again.',
+      tilesDown: 'Some of this picture did not load.',
       springDown: 'The spring photo did not load. It needs an internet connection. Try again later.',
+      noStart: 'The map did not load. Check your connection, then try again.',
+      noHills: 'This device cannot show the hills in 3D. Everything else is on the flat map.',
+      hillsLost: 'The 3D picture stopped. This can happen when a device runs short of memory.',
+      here: {
+        finding: 'Finding you\u2026',
+        dot: (feet) => (feet > 150 ? 'Your location is rough right now: give or take ' + whole(feet) + ' feet. Open sky helps.' : 'The blue dot is you, give or take ' + whole(feet) + ' feet.'),
+        away: (miles) => 'You are about ' + (miles < 10 ? miles.toFixed(1) : whole(miles)) + ' miles from the farm. The blue dot appears when you are there.',
+        old: (minutes) => 'No new location for ' + (minutes < 2 ? 'about a minute' : 'about ' + whole(minutes) + ' minutes') + '. The gray dot is where you were then.',
+        denied: 'Location is turned off for this page. Allow it in your browser\u2019s settings, then try again.',
+        lost: 'Your location could not be found just now. Try again under open sky.',
+        none: 'This device cannot tell this page where it is.',
+      },
       noPhotos: 'The aerial photos have not been added yet. The trails are shown on their own.',
       noTrails: 'Trails (could not load)',
     };
@@ -135,7 +231,7 @@
     { if: 'glo_survey', view: 'survey',
       text: () => 'People have lived in what is now Iowa for about 13,000 years. In 1830, by a treaty signed at Prairie du Chien, the Dakota gave up a strip of land 20 miles wide, and the Sauk and Meskwaki gave up another beside it. Together they were called the \u201cNeutral Ground\u201d, meant to keep the two sides apart. This land lies inside it.' },
     { if: 'glo_survey', view: 'survey',
-      text: () => 'In an 1832 treaty the United States took Ho-Chunk (Winnebago) land east of the Mississippi and gave them the eastern part of the Neutral Ground, including this land, in exchange. Many were brought here under army escort in 1840. That year soldiers began Fort Atkinson, about 15 miles southwest of here, partly to keep them from leaving.' },
+      text: () => 'In an 1832 treaty the United States took Ho-Chunk (Winnebago) land east of the Mississippi and gave them the eastern part of the Neutral Ground, including this land, in exchange. Many were brought here under army escort in 1840. That year soldiers began Fort Atkinson, about 15 miles southwest of here. The army built it to keep the Ho-Chunk on the Neutral Ground, and to keep other nations and settlers away from them.' },
     { if: 'glo_survey', view: 'survey',
       text: () => 'The Ho-Chunk gave up this land in an 1846 treaty and in 1848 were made to leave for Minnesota, the first of several forced moves. Some refused and went home to Wisconsin. Winneshiek County is named for a Ho-Chunk leader. Today the Ho-Chunk Nation is in Wisconsin and the Winnebago Tribe is in Nebraska.' },
     { if: 'glo_survey', view: 'survey',
@@ -170,10 +266,10 @@
   }
 
   // ---- Credits ---------------------------------------------------------------
-  const about = [
-    'The color photos were taken from aircraft for the U.S. Department of Agriculture, between July and September. The 2023 photo is the sharpest of them. The black-and-white photos are county mosaics kept by the Iowa Department of Natural Resources; the exact year of each is not recorded here.',
+  const about = (pics) => [
+    'The color photos were taken from aircraft for the U.S. Department of Agriculture, between July and September. The 2023 photo is the sharpest of them. The black-and-white photos from the 1930s to the 1970s are county mosaics from the Iowa Department of Natural Resources. Across the whole county, the 1930s set was flown from 1936 to 1941, the 1960s set from June 27 to August 7, 1964, and the 1970s set from July 24 to 31, 1971. The day this farm was photographed is not recorded.',
     'The ground, treetop and trail pictures come from a laser survey flown for the U.S. Geological Survey and the State of Iowa in April 2020, before the leaves came out. A laser can reach the ground between the branches, so it shows the land under the woods.',
-    'The spring photo with no leaves is shown from Esri\u2019s World Imagery service (source: Esri, Vantor, Earthstar Geographics, and the GIS User Community). It is not stored here, so it needs an internet connection.',
+    OFFER_SPRING && 'The spring photo with no leaves is shown from Esri\u2019s World Imagery service (source: Esri, Vantor, Earthstar Geographics, and the GIS User Community). It is not stored here, so it needs an internet connection.',
     'The 1906 and 1981 maps are U.S. Geological Survey topographic maps, and the 1975 photo is a U.S. Geological Survey photo map.',
     '\u201cThe surveyors\u2019 map\u201d combines the General Land Office plats of this land, dated 1848, with the plant cover the surveyors recorded, both from the State of Iowa\u2019s collection.',
     'Soil names, areas and corn ratings are from the USDA Natural Resources Conservation Service soil survey. The colors are the typical ones in the USDA\u2019s description of each soil, not samples from this farm. Land cover is the U.S. Geological Survey\u2019s Annual National Land Cover Database.',
@@ -181,21 +277,24 @@
     'The tornado line joins the start and end points in the Storm Prediction Center\u2019s records, which are part of the National Weather Service.',
     'Sinkholes are from the Iowa Department of Natural Resources inventory, which does not list every one. Their depths were measured here from the laser survey and are approximate.',
     'Property lines are from county parcel records of December 2026. They are drawn for reference and are not a survey. Acres given here are measured on the map, not taken from deeds.',
-    'Sources: USDA National Agriculture Imagery Program (photos since 2008); USDA Natural Resources Conservation Service (SSURGO soil survey, with soil descriptions from the ncss-tech Soil Knowledge Base); U.S. Geological Survey (3D Elevation Program laser survey, 1906 and 1981 maps, 1975 photo map, National Land Cover Database); University of Northern Iowa GeoTREE Center (ground model); Iowa Department of Natural Resources (1930s\u20131970s photos, sinkholes, bedrock); Iowa State University and Iowa Department of Natural Resources (General Land Office plats and plant cover); the treaties of 1830, 1832 and 1846, and Royce\u2019s map of Native land cessions; NOAA Storm Prediction Center (tornado); Esri World Imagery (spring photo); Winneshiek County (parcel outlines).',
-    '<a href="sersland-farm.gpx" download>Download the trail as a GPX file</a>',
-  ];
+    'Sources: USDA National Agriculture Imagery Program (photos since ' + ((pics && pics.photos.find((p) => p.kind === 'nc')) || { year: 2008 }).year + (pics && pics.photos.some((p) => p.via === 'import')
+      ? '; those of ' + pics.photos.filter((p) => p.via === 'import').map((p) => p.year).join(', ').replace(/, (\d+)$/, ' and $1') + ' from the USDA Farm Service Agency\u2019s Aerial Photography Field Office' : '') + '); USDA Natural Resources Conservation Service (SSURGO soil survey, with soil descriptions from the ncss-tech Soil Knowledge Base); U.S. Geological Survey (3D Elevation Program laser survey, 1906 and 1981 maps, 1975 photo map, National Land Cover Database); University of Northern Iowa GeoTREE Center (ground model); Iowa Department of Natural Resources (1930s\u20131970s photos, sinkholes, bedrock); Iowa State University and Iowa Department of Natural Resources (General Land Office plats and plant cover); the treaties of 1830, 1832 and 1846, and Royce\u2019s map of Native land cessions; NOAA Storm Prediction Center (tornado); ' + (OFFER_SPRING ? 'Esri World Imagery (spring photo); ' : '') + 'Winneshiek County (parcel outlines).',
+  ].filter(Boolean);
 
   async function load(meta) {
     let stats = {};
+    const asked = fetch('data/stats.json' + V);       // both at once
+    asked.catch(() => {});
+    meta = await meta;
     try {
-      const r = await fetch('data/stats.json');
+      const r = await asked;
       if (r.ok) stats = await r.json();
     } catch (e) { /* cards that need a number are left out */ }
     const pics = pictures(meta), first = pics && pics.photos[0];
-    return { stats, pictures: pics, views, places, loose, about, say: speech(stats),
-      credit: 'Photos: USDA · Laser survey: USGS, State of Iowa',
+    return { stats, pictures: pics, views, loose: cautions(meta), about: about(pics), legend: legendFor(stats), coverPatterns: COVER, say: speech(stats),
+      credit: credits.map, opening,
       tour: pics ? cards(tourCards(stats, first.kind === 'bw' && first.label), pics) : [],
       facts: pics ? cards(factCards(stats), pics) : [] };
   }
-  root.FarmContent = { load };
+  root.FarmContent = { load, names, credits };
 })(window);
