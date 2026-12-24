@@ -1,4 +1,4 @@
-/* "See what changed": where woods have come and gone on the farm since the 1930s. No dependencies, knows nothing about any map.
+/* "Where woods changed": where woods have come and gone on the farm since the 1930s. No dependencies, knows nothing about any map.
 
    HOW TO USE IT
      <link rel="stylesheet" href="change.css">   after style.css (it borrows that page's colors)
@@ -32,7 +32,7 @@
      Draw it with hard-edged squares: CSS `image-rendering: pixelated` in Leaflet, 'raster-resampling': 'nearest' in MapLibre. Its corners are exact
      in Web Mercator, so stretching it between them is right.
    CONTROLLER
-     open()            open at the first comparison (1930s to today), or where it was left
+     open()            open at the first comparison (1950s to today), or where it was left
      close()           hide the panel, call onClose. Does nothing when already closed
      compare(a, b)     open (if needed) comparing two dates by id, such as '1950s' and '2025', in either order. Returns false if either is unknown
      show(which)       'before', 'after' or 'change'
@@ -154,35 +154,38 @@
     const used = dates.filter((d) => d.state !== 'unused'), runs = [];
     for (const d of used) { const r = runs[runs.length - 1]; if (r && r[0].state === d.state) r.push(d); else runs.push([d]); }
     const names = (r) => and(r.map((d) => inDate(d.date))), start = inDate(used[0].date);
+    const { width: w, height: h } = cells, x = i % w, y = (i - x) / w;
+    const close = used.filter((d) => disc(d.date.trustworthyFeet / data.grid.feetPerCell).some(([dx, dy]) => {
+      const a = x + dx, b = y + dy;
+      return a >= 0 && b >= 0 && a < w && b < h && (cells.woods[b * w + a] >> d.k & 1) !== (d.state === 'woods' ? 1 : 0);
+    }));
     const open = 'open ground';
+    // The last date before a change and the first after it that are neither near an edge nor set to match their neighbors.
+    const clear = (d) => !d.set && !close.includes(d);
+    const turn = (a, b) => {
+      const from = a.filter(clear).pop(), to = b.find(clear), was = (d) => (d.state === 'woods' ? 'wooded' : 'open');
+      return (from ? 'last clearly ' + was(from) + ' in ' + inDate(from.date) : was(a[0]) + ' in ' + inDate(a[a.length - 1].date) + ', but not clearly') + (to ? ', and first reliably ' + was(to) + ' in ' + inDate(to.date) : ', and ' + was(b[0]) + ' by ' + inDate(b[0].date) + ', but not clearly');
+    };
     let text;
     if (runs.length === 1) text = used[0].state === 'woods' ? 'There have been woods here in every photo since ' + start + '.' : 'This has been open ground in every photo since ' + start + '.';
     else if (runs.length === 2) {
-      const [a, b] = runs, first = inDate(b[0].date), stayed = b.length > 1;
-      text = a[0].state === 'open'
-        ? 'This was open ground in ' + names(a) + '. Woods show here in ' + first + (stayed ? ' and have stayed since.' : '.')
-        : 'There were woods here in ' + names(a) + '. By ' + first + ' they were gone' + (stayed ? ', and it has been open ground since.' : '.');
+      text = 'This spot was ' + turn(runs[0], runs[1]) + '.';
     } else text = runs.map((r, k) => (r[0].state === 'woods' ? (k ? 'woods' : 'Woods stood here') : (k ? open : 'This was open ground')) + ' in ' + (k === runs.length - 1 && r.length > 1 ? inDate(r[0].date) + ' and since' : names(r))).join(', then ') + '.';
     const notes = [];
     for (let r = 1; r < runs.length; r++) {
       const a = runs[r - 1][runs[r - 1].length - 1], b = runs[r][0];
-      let note = 'The change came sometime between ' + inDate(a.date) + ' and ' + inDate(b.date) + '.';
+      let note = runs.length > 2 ? 'It was ' + turn(runs[r - 1], runs[r]) + '.' : '';
       if (a.date.id.endsWith('s') && !b.date.id.endsWith('s')) {
         const then = cells.early[i] ? 'woods' : 'open';
-        note += then === b.state ? ' A coarse government land cover map already shows ' + (then === 'woods' ? 'woods' : open) + ' here in 1985.' : ' A coarse government land cover map still shows ' + (then === 'woods' ? 'woods' : open) + ' here in 1985.';
+        note += (note && ' ') + (then === b.state ? 'A coarse government land cover map already shows ' + (then === 'woods' ? 'woods' : open) + ' here in 1985.' : 'A coarse government land cover map still shows ' + (then === 'woods' ? 'woods' : open) + ' here in 1985.');
       }
-      notes.push(note);
+      if (note) notes.push(note);
     }
     if (runs.length > 1) notes.push('“Open” can still mean a few scattered trees.');
     const missing = dates.filter((d) => d.state === 'unused');
     if (missing.length) notes.push('Not used here: ' + names(missing) + ', because the photo may be out of place in this area.');
     const odd = used.filter((d) => d.set);
     if (odd.length) notes.push(capital(names(odd)) + ' looked different here, but the photos before and after agree with each other, so ' + (odd.length > 1 ? 'those were' : 'it was') + ' set to match them.');
-    const { width: w, height: h } = cells, x = i % w, y = (i - x) / w;
-    const close = used.filter((d) => disc(d.date.trustworthyFeet / data.grid.feetPerCell).some(([dx, dy]) => {
-      const a = x + dx, b = y + dy;
-      return a >= 0 && b >= 0 && a < w && b < h && (cells.woods[b * w + a] >> d.k & 1) !== (d.state === 'woods' ? 1 : 0);
-    }));
     if (close.length) notes.push('This spot is close to the edge of the woods in ' + (close.length === used.length ? 'every photo' : names(close)) + ', so the answer could be off there. Try a spot farther in.');
     if (!cells.farm[i]) notes.push('This spot is outside the mapped property lines.');
     return { text, notes, dates: dates.map(({ label, state, set }) => ({ label, state, set })) };
@@ -249,7 +252,7 @@
     const o = Object.assign({ docked: true, base: 'data/change/', version: '', onShow() {}, onMark() {}, onClose() {}, onToggle() {} }, options);
     const id = 'fc' + (++made), index = (d) => data.dates.findIndex((x) => x.id === d);
     let from = index(data.default[0]), to = index(data.default[1]), showing = 'change', isOpen = false, cells = null, shown = null, returnTo = null, turn = 0, url = null, spot = null, gone = false;
-    const on = { gained: true, lost: true, kept: true, edge: false, out: true, possible: false };
+    const on = { gained: true, lost: true, kept: true, edge: true, out: true, possible: false };
     const results = new Map(), canvas = document.createElement('canvas');
 
     const root = el('section', 'fc' + (o.docked ? ' fc-docked' : ''));
@@ -262,6 +265,7 @@
     const answer = el('p', 'fc-answer');
     answer.setAttribute('aria-live', 'polite');
 
+    const doubt = el('p', 'fc-small');
     const views = el('div', 'fc-views');
     views.setAttribute('role', 'group');
     views.setAttribute('aria-label', 'Picture on the map');
@@ -286,7 +290,7 @@
     // Pick two dates.
     const picks = el('div', 'fc-picks'), pick = [0, 1].map((k) => {
       const select = el('select');
-      for (const d of data.dates) { const op = el('option', '', d.label); op.value = d.id; select.append(op); }
+      for (const d of data.dates) { const op = el('option', '', d.label + (d.lessCertain ? ' (less certain)' : '')); op.value = d.id; select.append(op); }
       select.addEventListener('change', () => compareDates(pick[0].value, pick[1].value));
       picks.append(el('label', 'fc-pick', el('span', '', k ? 'Later date' : 'Earlier date'), select));
       return select;
@@ -301,13 +305,15 @@
 
     const section = (name, body) => { const d = el('details', 'fc-part', el('summary', '', name), body); d.addEventListener('toggle', () => measure()); return d; };
     const parts = { picks: section('Pick two dates', picks), spot: section('When did it change?', reading), about: section('How sure is this?', about) };
-    root.append(head, answer, views, legend, parts.spot, parts.picks, parts.about, el('p', 'fc-small fc-caveat', data.caveat));
+    root.append(head, answer, doubt, views, legend, parts.spot, parts.picks, parts.about, el('p', 'fc-small fc-caveat', data.caveat));
     container.append(root);
 
     function fill() {
       const a = data.dates[from], b = data.dates[to], p = data.pairs[a.id + '|' + b.id].farm, [least, most] = p.netRange;
       const span = capital(a.label) + ' to ' + b.label;
       period.textContent = span + ', acres on the farm';
+      doubt.textContent = a.lessCertain || '';
+      doubt.hidden = !a.lessCertain;
       view.before.textContent = a.label + ' photo';
       view.change.textContent = 'What changed';
       view.after.textContent = b.label + ' photo';
@@ -320,14 +326,14 @@
       amounts.lost.textContent = capital(range(p.lost));
       amounts.kept.textContent = 'Outlined';
       amounts.edge.textContent = 'Edges, small patches';
-      amounts.out.textContent = p.leftOut >= 1 ? Math.round(p.leftOut) + ' acres left out' : 'None on the farm';
+      amounts.out.textContent = p.leftOut >= 1 ? Math.round(p.leftOut) + ' acres not assessed' : 'None on the farm';
       amounts.possible.textContent = 'Photos disagree';
       pick.forEach((s, k) => { s.value = data.dates[k ? to : from].id; for (const op of s.options) op.disabled = k ? index(op.value) <= from : index(op.value) >= to; });
 
-      const part = p.leftOut >= 1 ? ' That covers ' + Math.round(100 * p.compared / data.farmAcres) + ' of every 100 acres inside the property lines; the rest was not compared.' : '';
-      const sizes = [Math.abs(least), Math.abs(most)].sort((x, y) => x - y), percent = sizes.map((v) => Math.round(100 * v / p.before));
-      const totals = el('p', '', 'Woods inside the property lines: about ' + Math.round(p.before) + ' acres in ' + inDate(a) + ' and ' + Math.round(p.after) + ' in ' + inDate(b)
-        + ', ' + (sizes[1] < 3 ? 'nearly the same.' : least * most <= 0 || sizes[0] < 1 ? 'too close to say whether they grew or shrank.' : 'a ' + (least > 0 ? 'gain' : 'drop') + ' of ' + range(sizes) + ' (' + (percent[0] === percent[1] ? '' : percent[0] + ' to ') + percent[1] + ' percent).') + part + ' ' + data.acresNote);
+      const part = p.leftOut >= 1 ? ' That covers ' + Math.round(100 * p.compared / data.farmAcres) + ' of every 100 acres inside the property lines; the other ' + Math.round(p.leftOut) + ' acres were not assessed.' : '';
+      const sizes = [Math.abs(least), Math.abs(most)].sort((x, y) => x - y);
+      // p.net counts every doubtful cell. Where it points the other way, the direction is not settled.
+      const totals = el('p', '', 'On balance, the woods on the farm ' + (sizes[1] < 3 ? 'stayed nearly the same size.' : least * most <= 0 || least * p.net <= 0 ? 'came out too close to say whether they grew or shrank.' : (least > 0 ? 'grew by ' : 'shrank by ') + range(sizes) + '.') + part + ' ' + data.rangeNote + ' ' + data.acresNote);
       const picksNote = picks.querySelector('p');
       if (picksNote) picksNote.replaceWith(totals); else picks.append(totals);
     }
@@ -340,7 +346,9 @@
       link.href = 'traces.html';
       const kinds = el('dl', 'fc-levels');
       for (const c of data.classes) kinds.append(el('dt', '', c.label), el('dd', '', c.means + '.'));
-      about.append(list, el('h3', '', 'What the colors mean'), kinds, el('p', '', data.woodsMeans), ...data.method.map((m) => el('p', '', m)), el('h3', '', 'The photos'), flown,
+      const counts = el('ul', '');
+      for (const d of data.dates) { const c = data.checks.byEye[d.layer]; if (c) counts.append(el('li', '', d.label + ': the map agreed with the photo at ' + c.all.agree + ' of ' + c.all.checked + ' spots')); }
+      about.append(list, el('h3', '', 'How it was checked'), el('p', '', data.checksNote), counts, el('p', '', data.laserNote), el('h3', '', 'How the acres are counted'), el('p', '', data.rangeNote), el('h3', '', 'What the colors mean'), kinds, el('p', '', data.woodsMeans), ...data.method.map((m) => el('p', '', m)), el('h3', '', 'The photos'), flown,
         el('h3', '', 'What is not shown'), ...data.leftOut.map((m) => el('p', '', m.what + '. ' + m.why)), el('p', '', 'For old roads, building sites and the quarry, see ', link, '.'));
     }
     function fillSpot() {

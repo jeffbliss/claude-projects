@@ -1,7 +1,10 @@
 {
- "title": "See what changed",
+ "title": "Where woods changed",
  "caveat": "Worked out from photographs. Edges and small patches can be wrong, and old photos sit up to about 30 feet out of place, more in a few spots.",
  "acresNote": "Mapped acres, not deeded acres.",
+ "rangeNote": "The low end counts only patches that pass every test. The high end adds the doubtful strip along the edges of those patches, about as wide as the photos can be out of place. Doubtful patches standing alone are in neither.",
+ "checksNote": "The same process that drew this map also checked it, so these are development checks, not an independent test.",
+ "laserNote": "The new photos were sorted by a computer that learned from the 2020 laser survey. Their close match to that survey is not independent proof.",
  "woodsMeans": "“Woods” here means trees standing close together over at least a quarter acre and about 50 feet wide. Single trees and fence rows are not counted. Trees around farm buildings are, where they stand close enough.",
  "cells": "cells.png",
  "grid": {
@@ -24,7 +27,7 @@
  "farmAcres": 863.4,
  "mapAcres": 5735.1,
  "default": [
-  "1930s",
+  "1950s",
   "2025"
  ],
  "dates": [
@@ -53,7 +56,8 @@
     }
    },
    "outOfPlaceFeet": 15,
-   "worstFeet": 26
+   "worstFeet": 26,
+   "lessCertain": "The 1930s photo is less certain: it missed the first limit set for how well a photo must line up, and passed only after that limit was loosened."
   },
   {
    "id": "1950s",
@@ -273,7 +277,7 @@
    "label": "Too close to call",
    "color": "#ffffff",
    "pattern": "fine dots",
-   "means": "Edges of woods and small patches, where a difference may only be a photo sitting out of place"
+   "means": "Dotted white. Edges of woods and small patches, where a difference may only be a photo sitting out of place"
   },
   {
    "id": "out",
@@ -330,7 +334,7 @@
     "after": 70.4,
     "gained": [
      0.5,
-     5.5
+     1.1
     ],
     "gainedByEvidence": {
      "strong": 0.0,
@@ -339,7 +343,7 @@
     },
     "lost": [
      4.1,
-     12.7
+     5.9
     ],
     "lostByEvidence": {
      "strong": 0.0,
@@ -348,8 +352,8 @@
     },
     "net": -7.2,
     "netRange": [
-     -7.2,
-     -3.6
+     -5.4,
+     -3.0
     ]
    },
    "map": {
@@ -359,7 +363,7 @@
     "after": 531.0,
     "gained": [
      3.1,
-     37.8
+     4.9
     ],
     "gainedByEvidence": {
      "strong": 0.0,
@@ -368,7 +372,7 @@
     },
     "lost": [
      21.8,
-     51.1
+     24.5
     ],
     "lostByEvidence": {
      "strong": 0.0,
@@ -377,8 +381,8 @@
     },
     "net": -13.3,
     "netRange": [
-     -18.7,
-     -13.3
+     -21.4,
+     -16.9
     ]
    }
   },
@@ -390,7 +394,7 @@
     "after": 52.9,
     "gained": [
      4.3,
-     11.2
+     5.4
     ],
     "gainedByEvidence": {
      "strong": 2.4,
@@ -399,7 +403,7 @@
     },
     "lost": [
      5.3,
-     11.7
+     5.7
     ],
     "lostByEvidence": {
      "strong": 0.9,
@@ -408,8 +412,8 @@
     },
     "net": -0.5,
     "netRange": [
-     -1.0,
-     -0.5
+     -1.4,
+     0.1
     ]
    },
    "map": {
@@ -419,7 +423,7 @@
     "after": 692.9,
     "gained": [
      13.6,
-     82.7
+     20.1
     ],
     "gainedByEvidence": {
      "strong": 2.4,
@@ -428,7 +432,7 @@
     },
     "lost": [
      30.7,
-     66.7
+     33.3
     ],
     "lostByEvidence": {
      "strong": 4.7,
@@ -437,8 +441,8 @@
     },
     "net": 15.9,
     "netRange": [
-     -17.1,
-     15.9
+     -19.7,
+     -10.6
     ]
    }
   },
@@ -450,7 +454,7 @@
     "after": 113.9,
     "gained": [
      6.3,
-     20.5
+     7.9
     ],
     "gainedByEvidence": {
      "strong": 2.6,
@@ -459,7 +463,7 @@
     },
     "lost": [
      7.4,
-     14.6
+     8.8
     ],
     "lostByEvidence": {
      "strong": 1.6,
@@ -468,8 +472,8 @@
     },
     "net": 5.9,
     "netRange": [
-     -1.1,
-     5.9
+     -2.5,
+     0.5
     ]
    },
    "map": {
@@ -479,7 +483,7 @@
     "after": 756.9,
     "gained": [
      30.1,
-     127.8
+     45.9
     ],
     "gainedByEvidence": {
      "strong": 7.9,
@@ -488,7 +492,7 @@
     },
     "lost": [
      34.4,
-     69.2
+     39.9
     ],
     "lostByEvidence": {
      "strong": 7.2,
@@ -497,8 +501,8 @@
     },
     "net": 58.7,
     "netRange": [
-     -4.3,
-     58.7
+     -9.8,
+     11.5
     ]
    }
   },
@@ -510,7 +514,7 @@
     "after": 149.3,
     "gained": [
      22.1,
-     44.5
+     27.1
     ],
     "gainedByEvidence": {
      "strong": 18.2,
@@ -519,7 +523,7 @@
     },
     "lost": [
      18.6,
-     27.1
+     20.1
     ],
     "lostByEvidence": {
      "strong": 7.2,
@@ -528,8 +532,8 @@
     },
     "net": 17.4,
     "netRange": [
-     3.5,
-     17.4
+     2.0,
+     8.5
     ]
    },
    "map": {
@@ -539,7 +543,7 @@
     "after": 1077.1,
     "gained": [
      134.1,
-     280.8
+     179.0
     ],
     "gainedByEvidence": {
      "strong": 97.3,
@@ -548,7 +552,7 @@
     },
     "lost": [
      70.6,
-     114.4
+     85.2
     ],
     "lostByEvidence": {
      "strong": 22.1,
@@ -557,8 +561,8 @@
     },
     "net": 166.4,
     "netRange": [
-     63.5,
-     166.4
+     48.9,
+     108.4
     ]
    }
   },
@@ -570,7 +574,7 @@
     "after": 157.5,
     "gained": [
      27.7,
-     53.9
+     34.3
     ],
     "gainedByEvidence": {
      "strong": 21.9,
@@ -579,7 +583,7 @@
     },
     "lost": [
      19.7,
-     28.2
+     21.8
     ],
     "lostByEvidence": {
      "strong": 8.1,
@@ -588,8 +592,8 @@
     },
     "net": 25.6,
     "netRange": [
-     8.0,
-     25.6
+     5.9,
+     14.6
     ]
    },
    "map": {
@@ -599,7 +603,7 @@
     "after": 1119.0,
     "gained": [
      173.8,
-     337.6
+     233.8
     ],
     "gainedByEvidence": {
      "strong": 131.2,
@@ -608,7 +612,7 @@
     },
     "lost": [
      82.7,
-     129.3
+     100.8
     ],
     "lostByEvidence": {
      "strong": 31.0,
@@ -617,8 +621,8 @@
     },
     "net": 208.3,
     "netRange": [
-     91.1,
-     208.3
+     73.0,
+     151.1
     ]
    }
   },
@@ -630,7 +634,7 @@
     "after": 153.9,
     "gained": [
      26.9,
-     51.8
+     32.0
     ],
     "gainedByEvidence": {
      "strong": 21.6,
@@ -639,7 +643,7 @@
     },
     "lost": [
      21.0,
-     29.7
+     25.0
     ],
     "lostByEvidence": {
      "strong": 8.8,
@@ -648,8 +652,8 @@
     },
     "net": 22.0,
     "netRange": [
-     5.9,
-     22.0
+     1.9,
+     11.0
     ]
    },
    "map": {
@@ -659,7 +663,7 @@
     "after": 1123.0,
     "gained": [
      183.2,
-     345.3
+     245.5
     ],
     "gainedByEvidence": {
      "strong": 143.2,
@@ -668,7 +672,7 @@
     },
     "lost": [
      87.8,
-     133.0
+     109.2
     ],
     "lostByEvidence": {
      "strong": 32.0,
@@ -677,8 +681,8 @@
     },
     "net": 212.3,
     "netRange": [
-     95.4,
-     212.3
+     74.0,
+     157.7
     ]
    }
   },
@@ -690,7 +694,7 @@
     "after": 151.9,
     "gained": [
      27.5,
-     51.6
+     34.2
     ],
     "gainedByEvidence": {
      "strong": 20.9,
@@ -699,7 +703,7 @@
     },
     "lost": [
      20.9,
-     31.6
+     23.7
     ],
     "lostByEvidence": {
      "strong": 9.2,
@@ -708,8 +712,8 @@
     },
     "net": 20.0,
     "netRange": [
-     6.6,
-     20.0
+     3.8,
+     13.3
     ]
    },
    "map": {
@@ -719,7 +723,7 @@
     "after": 1126.2,
     "gained": [
      197.4,
-     357.5
+     267.7
     ],
     "gainedByEvidence": {
      "strong": 142.5,
@@ -728,7 +732,7 @@
     },
     "lost": [
      88.7,
-     142.0
+     110.0
     ],
     "lostByEvidence": {
      "strong": 31.7,
@@ -737,8 +741,8 @@
     },
     "net": 215.5,
     "netRange": [
-     108.7,
-     215.5
+     87.4,
+     179.0
     ]
    }
   },
@@ -750,7 +754,7 @@
     "after": 80.7,
     "gained": [
      7.3,
-     14.3
+     8.5
     ],
     "gainedByEvidence": {
      "strong": 2.4,
@@ -759,7 +763,7 @@
     },
     "lost": [
      0.8,
-     2.8
+     0.8
     ],
     "lostByEvidence": {
      "strong": 0.0,
@@ -769,7 +773,7 @@
     "net": 11.5,
     "netRange": [
      6.5,
-     11.5
+     7.7
     ]
    },
    "map": {
@@ -779,7 +783,7 @@
     "after": 586.1,
     "gained": [
      18.1,
-     51.1
+     22.2
     ],
     "gainedByEvidence": {
      "strong": 2.4,
@@ -788,7 +792,7 @@
     },
     "lost": [
      7.5,
-     21.2
+     7.9
     ],
     "lostByEvidence": {
      "strong": 2.6,
@@ -797,8 +801,8 @@
     },
     "net": 29.9,
     "netRange": [
-     10.6,
-     29.9
+     10.2,
+     14.7
     ]
    }
   },
@@ -810,7 +814,7 @@
     "after": 100.1,
     "gained": [
      10.8,
-     23.1
+     12.9
     ],
     "gainedByEvidence": {
      "strong": 3.7,
@@ -819,7 +823,7 @@
     },
     "lost": [
      2.3,
-     5.7
+     2.8
     ],
     "lostByEvidence": {
      "strong": 0.1,
@@ -828,8 +832,8 @@
     },
     "net": 17.4,
     "netRange": [
-     8.5,
-     17.4
+     8.0,
+     10.6
     ]
    },
    "map": {
@@ -839,7 +843,7 @@
     "after": 674.8,
     "gained": [
      30.8,
-     94.6
+     38.8
     ],
     "gainedByEvidence": {
      "strong": 8.9,
@@ -848,7 +852,7 @@
     },
     "lost": [
      21.5,
-     40.4
+     25.5
     ],
     "lostByEvidence": {
      "strong": 3.3,
@@ -857,8 +861,8 @@
     },
     "net": 54.2,
     "netRange": [
-     9.3,
-     54.2
+     5.3,
+     17.3
     ]
    }
   },
@@ -870,7 +874,7 @@
     "after": 125.5,
     "gained": [
      28.0,
-     47.5
+     33.7
     ],
     "gainedByEvidence": {
      "strong": 20.9,
@@ -879,7 +883,7 @@
     },
     "lost": [
      13.3,
-     20.0
+     14.8
     ],
     "lostByEvidence": {
      "strong": 9.8,
@@ -888,8 +892,8 @@
     },
     "net": 27.5,
     "netRange": [
-     14.7,
-     27.5
+     13.2,
+     20.4
     ]
    },
    "map": {
@@ -899,7 +903,7 @@
     "after": 878.0,
     "gained": [
      146.8,
-     248.1
+     180.7
     ],
     "gainedByEvidence": {
      "strong": 107.6,
@@ -908,7 +912,7 @@
     },
     "lost": [
      51.1,
-     81.9
+     59.9
     ],
     "lostByEvidence": {
      "strong": 22.5,
@@ -917,8 +921,8 @@
     },
     "net": 166.2,
     "netRange": [
-     95.7,
-     166.2
+     86.9,
+     129.6
     ]
    }
   },
@@ -930,7 +934,7 @@
     "after": 134.3,
     "gained": [
      36.1,
-     57.3
+     43.6
     ],
     "gainedByEvidence": {
      "strong": 26.8,
@@ -939,7 +943,7 @@
     },
     "lost": [
      14.7,
-     21.1
+     16.3
     ],
     "lostByEvidence": {
      "strong": 10.7,
@@ -948,8 +952,8 @@
     },
     "net": 36.3,
     "netRange": [
-     21.4,
-     36.3
+     19.8,
+     28.9
     ]
    },
    "map": {
@@ -959,7 +963,7 @@
     "after": 919.4,
     "gained": [
      192.6,
-     302.5
+     237.4
     ],
     "gainedByEvidence": {
      "strong": 145.0,
@@ -968,7 +972,7 @@
     },
     "lost": [
      64.4,
-     94.9
+     76.1
     ],
     "lostByEvidence": {
      "strong": 33.4,
@@ -977,8 +981,8 @@
     },
     "net": 207.6,
     "netRange": [
-     128.2,
-     207.6
+     116.5,
+     173.0
     ]
    }
   },
@@ -990,7 +994,7 @@
     "after": 131.7,
     "gained": [
      35.7,
-     55.9
+     41.8
     ],
     "gainedByEvidence": {
      "strong": 26.3,
@@ -999,7 +1003,7 @@
     },
     "lost": [
      15.3,
-     22.2
+     17.0
     ],
     "lostByEvidence": {
      "strong": 10.9,
@@ -1008,8 +1012,8 @@
     },
     "net": 33.7,
     "netRange": [
-     20.4,
-     33.7
+     18.7,
+     26.5
     ]
    },
    "map": {
@@ -1019,7 +1023,7 @@
     "after": 929.4,
     "gained": [
      207.4,
-     314.1
+     254.7
     ],
     "gainedByEvidence": {
      "strong": 163.3,
@@ -1028,7 +1032,7 @@
     },
     "lost": [
      65.8,
-     96.6
+     77.9
     ],
     "lostByEvidence": {
      "strong": 35.1,
@@ -1037,8 +1041,8 @@
     },
     "net": 217.6,
     "netRange": [
-     141.6,
-     217.6
+     129.5,
+     188.9
     ]
    }
   },
@@ -1050,7 +1054,7 @@
     "after": 129.9,
     "gained": [
      36.2,
-     56.0
+     43.2
     ],
     "gainedByEvidence": {
      "strong": 25.1,
@@ -1059,7 +1063,7 @@
     },
     "lost": [
      16.2,
-     24.1
+     17.9
     ],
     "lostByEvidence": {
      "strong": 11.2,
@@ -1068,8 +1072,8 @@
     },
     "net": 31.9,
     "netRange": [
-     20.0,
-     31.9
+     18.3,
+     27.0
     ]
    },
    "map": {
@@ -1079,7 +1083,7 @@
     "after": 939.6,
     "gained": [
      217.6,
-     326.6
+     267.1
     ],
     "gainedByEvidence": {
      "strong": 161.1,
@@ -1088,7 +1092,7 @@
     },
     "lost": [
      66.6,
-     98.9
+     79.0
     ],
     "lostByEvidence": {
      "strong": 34.4,
@@ -1097,8 +1101,8 @@
     },
     "net": 227.8,
     "netRange": [
-     151.0,
-     227.8
+     138.6,
+     200.5
     ]
    }
   },
@@ -1110,7 +1114,7 @@
     "after": 85.1,
     "gained": [
      1.3,
-     9.6
+     1.3
     ],
     "gainedByEvidence": {
      "strong": 0.0,
@@ -1119,7 +1123,7 @@
     },
     "lost": [
      0.4,
-     3.4
+     0.9
     ],
     "lostByEvidence": {
      "strong": 0.1,
@@ -1128,8 +1132,8 @@
     },
     "net": 6.2,
     "netRange": [
-     0.9,
-     6.2
+     0.4,
+     0.9
     ]
    },
    "map": {
@@ -1139,7 +1143,7 @@
     "after": 806.7,
     "gained": [
      9.9,
-     73.1
+     12.3
     ],
     "gainedByEvidence": {
      "strong": 1.2,
@@ -1148,7 +1152,7 @@
     },
     "lost": [
      4.4,
-     16.4
+     5.5
     ],
     "lostByEvidence": {
      "strong": 1.3,
@@ -1157,8 +1161,8 @@
     },
     "net": 56.7,
     "netRange": [
-     5.5,
-     56.7
+     4.4,
+     7.9
     ]
    }
   },
@@ -1170,7 +1174,7 @@
     "after": 106.7,
     "gained": [
      13.6,
-     30.9
+     16.4
     ],
     "gainedByEvidence": {
      "strong": 10.8,
@@ -1179,7 +1183,7 @@
     },
     "lost": [
      6.1,
-     12.2
+     7.3
     ],
     "lostByEvidence": {
      "strong": 5.6,
@@ -1188,8 +1192,8 @@
     },
     "net": 18.7,
     "netRange": [
-     7.5,
-     18.7
+     6.3,
+     10.3
     ]
    },
    "map": {
@@ -1199,7 +1203,7 @@
     "after": 1064.7,
     "gained": [
      116.6,
-     231.1
+     147.5
     ],
     "gainedByEvidence": {
      "strong": 87.5,
@@ -1208,7 +1212,7 @@
     },
     "lost": [
      25.7,
-     56.4
+     31.8
     ],
     "lostByEvidence": {
      "strong": 11.9,
@@ -1217,8 +1221,8 @@
     },
     "net": 174.6,
     "netRange": [
-     90.9,
-     174.6
+     84.8,
+     121.8
     ]
    }
   },
@@ -1230,7 +1234,7 @@
     "after": 114.7,
     "gained": [
      22.0,
-     41.4
+     27.1
     ],
     "gainedByEvidence": {
      "strong": 17.4,
@@ -1239,7 +1243,7 @@
     },
     "lost": [
      7.9,
-     14.8
+     9.3
     ],
     "lostByEvidence": {
      "strong": 5.9,
@@ -1248,8 +1252,8 @@
     },
     "net": 26.7,
     "netRange": [
-     14.1,
-     26.7
+     12.7,
+     19.2
     ]
    },
    "map": {
@@ -1259,7 +1263,7 @@
     "after": 1107.2,
     "gained": [
      164.8,
-     294.5
+     210.2
     ],
     "gainedByEvidence": {
      "strong": 128.7,
@@ -1268,7 +1272,7 @@
     },
     "lost": [
      43.7,
-     77.3
+     53.9
     ],
     "lostByEvidence": {
      "strong": 25.9,
@@ -1277,8 +1281,8 @@
     },
     "net": 217.1,
     "netRange": [
-     121.1,
-     217.1
+     110.9,
+     166.5
     ]
    }
   },
@@ -1290,7 +1294,7 @@
     "after": 110.1,
     "gained": [
      21.4,
-     38.6
+     25.9
     ],
     "gainedByEvidence": {
      "strong": 17.2,
@@ -1299,7 +1303,7 @@
     },
     "lost": [
      8.7,
-     16.5
+     10.2
     ],
     "lostByEvidence": {
      "strong": 6.1,
@@ -1308,8 +1312,8 @@
     },
     "net": 22.1,
     "netRange": [
-     12.7,
-     22.1
+     11.2,
+     17.2
     ]
    },
    "map": {
@@ -1319,7 +1323,7 @@
     "after": 1110.3,
     "gained": [
      176.5,
-     301.8
+     225.2
     ],
     "gainedByEvidence": {
      "strong": 144.0,
@@ -1328,7 +1332,7 @@
     },
     "lost": [
      46.2,
-     81.6
+     56.4
     ],
     "lostByEvidence": {
      "strong": 25.5,
@@ -1337,8 +1341,8 @@
     },
     "net": 220.2,
     "netRange": [
-     130.3,
-     220.2
+     120.1,
+     179.0
     ]
    }
   },
@@ -1350,7 +1354,7 @@
     "after": 108.8,
     "gained": [
      22.4,
-     39.0
+     27.5
     ],
     "gainedByEvidence": {
      "strong": 17.0,
@@ -1359,7 +1363,7 @@
     },
     "lost": [
      9.7,
-     18.2
+     11.1
     ],
     "lostByEvidence": {
      "strong": 6.2,
@@ -1368,8 +1372,8 @@
     },
     "net": 20.8,
     "netRange": [
-     12.7,
-     20.8
+     11.3,
+     17.8
     ]
    },
    "map": {
@@ -1379,7 +1383,7 @@
     "after": 1117.0,
     "gained": [
      193.1,
-     314.7
+     248.1
     ],
     "gainedByEvidence": {
      "strong": 141.4,
@@ -1388,7 +1392,7 @@
     },
     "lost": [
      45.1,
-     87.8
+     55.5
     ],
     "lostByEvidence": {
      "strong": 25.5,
@@ -1397,8 +1401,8 @@
     },
     "net": 226.9,
     "netRange": [
-     148.0,
-     226.9
+     137.6,
+     203.0
     ]
    }
   },
@@ -1410,7 +1414,7 @@
     "after": 157.1,
     "gained": [
      11.6,
-     23.5
+     13.5
     ],
     "gainedByEvidence": {
      "strong": 9.5,
@@ -1419,7 +1423,7 @@
     },
     "lost": [
      5.7,
-     11.4
+     6.5
     ],
     "lostByEvidence": {
      "strong": 4.6,
@@ -1428,8 +1432,8 @@
     },
     "net": 12.1,
     "netRange": [
-     5.9,
-     12.1
+     5.1,
+     7.8
     ]
    },
    "map": {
@@ -1439,7 +1443,7 @@
     "after": 1143.2,
     "gained": [
      105.5,
-     183.6
+     125.2
     ],
     "gainedByEvidence": {
      "strong": 87.8,
@@ -1448,7 +1452,7 @@
     },
     "lost": [
      22.6,
-     55.7
+     26.6
     ],
     "lostByEvidence": {
      "strong": 8.7,
@@ -1457,8 +1461,8 @@
     },
     "net": 127.9,
     "netRange": [
-     82.9,
-     127.9
+     78.9,
+     102.6
     ]
    }
   },
@@ -1470,7 +1474,7 @@
     "after": 163.8,
     "gained": [
      20.2,
-     35.5
+     24.0
     ],
     "gainedByEvidence": {
      "strong": 15.9,
@@ -1479,7 +1483,7 @@
     },
     "lost": [
      9.8,
-     16.7
+     12.2
     ],
     "lostByEvidence": {
      "strong": 6.8,
@@ -1488,8 +1492,8 @@
     },
     "net": 18.8,
     "netRange": [
-     10.4,
-     18.8
+     8.0,
+     14.2
     ]
    },
    "map": {
@@ -1499,7 +1503,7 @@
     "after": 1193.7,
     "gained": [
      162.4,
-     261.2
+     194.4
     ],
     "gainedByEvidence": {
      "strong": 132.3,
@@ -1508,7 +1512,7 @@
     },
     "lost": [
      51.3,
-     82.8
+     60.4
     ],
     "lostByEvidence": {
      "strong": 30.0,
@@ -1517,8 +1521,8 @@
     },
     "net": 178.4,
     "netRange": [
-     111.1,
-     178.4
+     102.0,
+     143.1
     ]
    }
   },
@@ -1530,7 +1534,7 @@
     "after": 158.7,
     "gained": [
      20.4,
-     34.2
+     23.9
     ],
     "gainedByEvidence": {
      "strong": 16.9,
@@ -1539,7 +1543,7 @@
     },
     "lost": [
      12.7,
-     20.6
+     15.5
     ],
     "lostByEvidence": {
      "strong": 7.2,
@@ -1548,8 +1552,8 @@
     },
     "net": 13.7,
     "netRange": [
-     7.7,
-     13.7
+     4.9,
+     11.2
     ]
    },
    "map": {
@@ -1559,7 +1563,7 @@
     "after": 1205.7,
     "gained": [
      185.5,
-     282.4
+     220.2
     ],
     "gainedByEvidence": {
      "strong": 157.4,
@@ -1568,7 +1572,7 @@
     },
     "lost": [
      56.2,
-     92.1
+     65.7
     ],
     "lostByEvidence": {
      "strong": 30.1,
@@ -1577,8 +1581,8 @@
     },
     "net": 190.4,
     "netRange": [
-     129.3,
-     190.4
+     119.8,
+     164.0
     ]
    }
   },
@@ -1590,7 +1594,7 @@
     "after": 158.8,
     "gained": [
      23.5,
-     36.5
+     28.5
     ],
     "gainedByEvidence": {
      "strong": 16.4,
@@ -1599,7 +1603,7 @@
     },
     "lost": [
      12.2,
-     22.7
+     14.6
     ],
     "lostByEvidence": {
      "strong": 6.2,
@@ -1608,8 +1612,8 @@
     },
     "net": 13.8,
     "netRange": [
-     11.3,
-     13.8
+     8.9,
+     16.3
     ]
    },
    "map": {
@@ -1619,7 +1623,7 @@
     "after": 1217.2,
     "gained": [
      208.6,
-     302.8
+     250.1
     ],
     "gainedByEvidence": {
      "strong": 159.4,
@@ -1628,7 +1632,7 @@
     },
     "lost": [
      56.0,
-     100.9
+     65.5
     ],
     "lostByEvidence": {
      "strong": 27.1,
@@ -1637,8 +1641,8 @@
     },
     "net": 201.9,
     "netRange": [
-     152.6,
-     201.9
+     143.1,
+     194.1
     ]
    }
   },
@@ -1650,7 +1654,7 @@
     "after": 194.2,
     "gained": [
      4.7,
-     15.7
+     5.8
     ],
     "gainedByEvidence": {
      "strong": 1.4,
@@ -1659,7 +1663,7 @@
     },
     "lost": [
      2.2,
-     8.3
+     3.0
     ],
     "lostByEvidence": {
      "strong": 0.0,
@@ -1668,8 +1672,8 @@
     },
     "net": 7.5,
     "netRange": [
-     2.5,
-     7.5
+     1.7,
+     3.6
     ]
    },
    "map": {
@@ -1679,7 +1683,7 @@
     "after": 1459.3,
     "gained": [
      33.6,
-     97.0
+     41.4
     ],
     "gainedByEvidence": {
      "strong": 17.5,
@@ -1688,7 +1692,7 @@
     },
     "lost": [
      19.4,
-     41.6
+     22.1
     ],
     "lostByEvidence": {
      "strong": 11.6,
@@ -1697,8 +1701,8 @@
     },
     "net": 55.4,
     "netRange": [
-     14.2,
-     55.4
+     11.5,
+     22.0
     ]
    }
   },
@@ -1710,7 +1714,7 @@
     "after": 188.9,
     "gained": [
      6.4,
-     18.1
+     7.7
     ],
     "gainedByEvidence": {
      "strong": 2.5,
@@ -1719,7 +1723,7 @@
     },
     "lost": [
      6.5,
-     16.0
+     8.1
     ],
     "lostByEvidence": {
      "strong": 2.1,
@@ -1728,8 +1732,8 @@
     },
     "net": 2.2,
     "netRange": [
-     -0.1,
-     2.2
+     -1.7,
+     1.2
     ]
    },
    "map": {
@@ -1739,7 +1743,7 @@
     "after": 1466.6,
     "gained": [
      61.0,
-     133.1
+     74.9
     ],
     "gainedByEvidence": {
      "strong": 43.8,
@@ -1748,7 +1752,7 @@
     },
     "lost": [
      35.4,
-     70.3
+     39.7
     ],
     "lostByEvidence": {
      "strong": 19.6,
@@ -1757,8 +1761,8 @@
     },
     "net": 62.7,
     "netRange": [
-     25.6,
-     62.7
+     21.3,
+     39.5
     ]
    }
   },
@@ -1770,7 +1774,7 @@
     "after": 187.9,
     "gained": [
      10.6,
-     26.8
+     13.7
     ],
     "gainedByEvidence": {
      "strong": 2.8,
@@ -1779,7 +1783,7 @@
     },
     "lost": [
      8.0,
-     25.6
+     9.6
     ],
     "lostByEvidence": {
      "strong": 2.3,
@@ -1788,8 +1792,8 @@
     },
     "net": 1.2,
     "netRange": [
-     1.2,
-     2.6
+     1.0,
+     5.7
     ]
    },
    "map": {
@@ -1799,7 +1803,7 @@
     "after": 1473.3,
     "gained": [
      90.0,
-     191.1
+     112.5
     ],
     "gainedByEvidence": {
      "strong": 45.7,
@@ -1808,7 +1812,7 @@
     },
     "lost": [
      46.4,
-     121.7
+     55.2
     ],
     "lostByEvidence": {
      "strong": 20.3,
@@ -1817,8 +1821,8 @@
     },
     "net": 69.4,
     "netRange": [
-     43.6,
-     69.4
+     34.8,
+     66.1
     ]
    }
   },
@@ -1830,7 +1834,7 @@
     "after": 188.9,
     "gained": [
      0.8,
-     3.3
+     0.8
     ],
     "gainedByEvidence": {
      "strong": 0.4,
@@ -1839,7 +1843,7 @@
     },
     "lost": [
      3.2,
-     8.6
+     3.6
     ],
     "lostByEvidence": {
      "strong": 1.8,
@@ -1848,7 +1852,7 @@
     },
     "net": -5.3,
     "netRange": [
-     -5.3,
+     -2.8,
      -2.4
     ]
    },
@@ -1859,7 +1863,7 @@
     "after": 1466.6,
     "gained": [
      14.7,
-     41.3
+     19.6
     ],
     "gainedByEvidence": {
      "strong": 9.7,
@@ -1868,7 +1872,7 @@
     },
     "lost": [
      13.0,
-     33.9
+     13.6
     ],
     "lostByEvidence": {
      "strong": 6.9,
@@ -1877,8 +1881,8 @@
     },
     "net": 7.3,
     "netRange": [
-     1.7,
-     7.3
+     1.1,
+     6.6
     ]
    }
   },
@@ -1890,7 +1894,7 @@
     "after": 187.9,
     "gained": [
      6.5,
-     19.9
+     9.2
     ],
     "gainedByEvidence": {
      "strong": 0.7,
@@ -1899,7 +1903,7 @@
     },
     "lost": [
      6.4,
-     26.2
+     7.4
     ],
     "lostByEvidence": {
      "strong": 1.8,
@@ -1908,8 +1912,8 @@
     },
     "net": -6.3,
     "netRange": [
-     -6.3,
-     0.1
+     -0.9,
+     2.8
     ]
    },
    "map": {
@@ -1919,7 +1923,7 @@
     "after": 1473.3,
     "gained": [
      39.3,
-     127.8
+     52.7
     ],
     "gainedByEvidence": {
      "strong": 12.0,
@@ -1928,7 +1932,7 @@
     },
     "lost": [
      24.8,
-     113.8
+     29.9
     ],
     "lostByEvidence": {
      "strong": 6.9,
@@ -1937,8 +1941,8 @@
     },
     "net": 14.0,
     "netRange": [
-     14.0,
-     14.5
+     9.4,
+     27.9
     ]
    }
   },
@@ -1950,7 +1954,7 @@
     "after": 187.9,
     "gained": [
      4.4,
-     16.9
+     6.4
     ],
     "gainedByEvidence": {
      "strong": 0.0,
@@ -1959,7 +1963,7 @@
     },
     "lost": [
      1.8,
-     17.9
+     1.9
     ],
     "lostByEvidence": {
      "strong": 0.0,
@@ -1968,8 +1972,8 @@
     },
     "net": -1.0,
     "netRange": [
-     -1.0,
-     2.6
+     2.5,
+     4.6
     ]
    },
    "map": {
@@ -1979,7 +1983,7 @@
     "after": 1473.3,
     "gained": [
      14.3,
-     87.7
+     18.8
     ],
     "gainedByEvidence": {
      "strong": 0.0,
@@ -1988,7 +1992,7 @@
     },
     "lost": [
      7.3,
-     81.0
+     10.3
     ],
     "lostByEvidence": {
      "strong": 0.0,
@@ -1997,8 +2001,8 @@
     },
     "net": 6.7,
     "netRange": [
-     6.7,
-     7.0
+     4.0,
+     11.5
     ]
    }
   }

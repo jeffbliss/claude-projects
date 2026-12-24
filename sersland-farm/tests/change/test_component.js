@@ -1,4 +1,4 @@
-/* Drives the "See what changed" panel in a headless browser, with no map and no server.   node tests/change/test_component.js
+/* Drives the "Where woods changed" panel in a headless browser, with no map and no server.   node tests/change/test_component.js
    Needs Playwright (NODE_PATH=$(npm root -g) if it is installed globally). */
 const { chromium } = require('playwright'), path = require('path'), fs = require('fs'), assert = require('assert');
 const root = path.join(__dirname, '..', '..'), dir = path.join(root, 'data', 'change');
@@ -42,10 +42,10 @@ const data = JSON.parse(fs.readFileSync(path.join(dir, 'change.json'), 'utf8'));
     await press('Try again');
     await after(0);
     const first = await page.evaluate(() => change.position());
-    assert.deepEqual([first.showing, first.before, first.after, first.photo], ['change', 'photo_1930s', 'naip_2025_nc', 'naip_2025_nc']);
+    assert.deepEqual([first.showing, first.before, first.after, first.photo], ['change', 'photo_1950s', 'naip_2025_nc', 'naip_2025_nc']);
     assert.deepEqual(first.bounds, data.grid.bounds);
-    assert.match(await page.locator('.fc-answer').innerText(), /^Since the 1930s, woods have spread onto about \d+ to \d+ acres of the farm and been cleared from about \d+ to \d+ acres\.$/);
-    assert.match(await page.locator('.fc-period').innerText(), /^1930s to 2025/);
+    assert.match(await page.locator('.fc-answer').innerText(), /^Since the 1950s, woods have spread onto about \d+ to \d+ acres of the farm and been cleared from about \d+ to \d+ acres\.$/);
+    assert.match(await page.locator('.fc-period').innerText(), /^1950s to 2025/);
     const bad = await page.evaluate(() => {
       const f = document.querySelector('.fc'), r = f.getBoundingClientRect(), out = [];
       for (const n of f.querySelectorAll('button, select, summary, label')) if (n.offsetParent && (n.offsetHeight < 44 || n.offsetWidth < 44)) out.push('small target: ' + n.textContent);
@@ -73,8 +73,8 @@ const data = JSON.parse(fs.readFileSync(path.join(dir, 'change.json'), 'utf8'));
     await after(n);
 
     /* Before and after. */
-    await press('1930s photo');
-    assert.deepEqual(await page.evaluate(() => [change.position().showing, change.position().photo, change.position().url]), ['before', 'photo_1930s', null]);
+    await press('1950s photo');
+    assert.deepEqual(await page.evaluate(() => [change.position().showing, change.position().photo, change.position().url]), ['before', 'photo_1950s', null]);
     await press('2025 photo');
     assert.deepEqual(await page.evaluate(() => [change.position().showing, change.position().photo, change.position().url]), ['after', 'naip_2025_nc', null]);
     n = await seen();
@@ -83,8 +83,7 @@ const data = JSON.parse(fs.readFileSync(path.join(dir, 'change.json'), 'utf8'));
 
     /* Reading spots. */
     const a = await spot(...lost);              // the 1960s and 1970s photos are out of place here
-    assert.match(a.text, /^There were woods here in the 1930s and the 1950s\. By 2006 they were gone, and it has been open ground since\.$/);
-    assert(a.notes.some((t) => /between the 1950s and 2006/.test(t)));
+    assert.equal(a.text, 'This spot was last clearly wooded in the 1950s, and first reliably open in 2006.');
     assert.equal(a.dates.length, data.dates.length);
     assert.equal(await page.locator('.fc-history').innerText(), a.text);
     const kinds = await page.evaluate((g) => {

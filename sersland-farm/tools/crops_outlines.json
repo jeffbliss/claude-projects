@@ -1,5 +1,5 @@
 {
- "note": "Rough outlines for tools/crops_fields.py, drawn by eye over the 2023 photo (30 cm). Coordinates are UTM 15N meters less 600000 east and 4780000 north. In order from north to south, which is also the field number. use: crop (one crop at a time, or halves), strips (contour strips of several crops), grass (pasture or meadow).",
+ "note": "Rough outlines for tools/crops_fields.py, drawn by eye over the 2023 photo (30 cm). Coordinates are UTM 15N meters less 600000 east and 4780000 north. field: the FROZEN field number, printed on record cards. Never change or reuse one; a new field takes the next free number. Given from north to south, west to east for ties. use: crop (one crop at a time, or halves), strips (contour strips of several crops), grass (pasture or meadow).",
  "fields": [
   {"field": 1, "use": "crop", "ring": [[8390, 12045], [8620, 12045], [8660, 11800], [8650, 11612], [8450, 11608], [8390, 11600]]},
   {"field": 2, "use": "crop", "ring": [[8390, 11590], [8455, 11590], [8530, 11450], [8540, 11262], [8390, 11262]]},

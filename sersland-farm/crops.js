@@ -79,10 +79,10 @@
       group, ids, share,
       letters: (p, i) => p.reading[i].map((id) => group[id].letter).join('+') || '?',
       colors: (p, i) => p.reading[i].map((id) => group[id].color),
-      // "mostly corn", "corn and hay", "no good reading"
+      // "mostly corn", "corn and hay", "crop unclear"
       words(p, i) {
         const r = p.reading[i];
-        if (!r.length) return 'no good reading';
+        if (!r.length) return 'crop unclear';
         if (r.length > 1) return 'more than one crop: ' + list(r.map((id) => WORDS[id]));
         return (share(p, i, r[0]) < 80 ? 'mostly ' : '') + WORDS[r[0]];
       },
@@ -135,12 +135,14 @@
     const body = el('div', 'fc-body'), caveat = el('p', 'fc-caveat', data.caveat);
     const top = el('div', 'fc-top');
     top.append(row, which);
-    root.append(head, top, body, caveat);
+    const method = el('details', 'fc-method');
+    method.append(el('summary', null, 'How this was made'), el('p', null, data.method));
+    root.append(head, el('p', 'fc-label', data.label), top, body, caveat, el('p', 'fc-seen', data.outlineNote), method);
     container.append(root);
 
     // ---- The whole farm: acres of each crop that year -----------------
     const ORDER = ['corn', 'soybeans', 'grain', 'hay', 'grass', 'woods', 'other', 'none'];
-    const NONE = { id: 'none', name: 'No good reading', letter: '?', color: 'none' };
+    const NONE = { id: 'none', name: 'Crop unclear', letter: '?', color: 'none' };
     const kind = (k) => (k === 'none' ? NONE : tell.group[k]);
     const swatch = (k) => {
       const s = el('i', 'fc-swatch' + (k === 'none' ? ' fc-none' : ''), kind(k).letter);
@@ -237,8 +239,8 @@
       const h = keys.filter((k) => k.text[0] === 'H');
       if (h.length > 1) { keys.splice(keys.indexOf(h[1]), 1); h[0].text = 'H: Hay and alfalfa, or hay and grass that could not be told apart'; }
       if (fields.some((f) => f.properties.reading[i].length > 1)) keys.push({ fill: '#ffffff', pattern: 'lines', text: 'Striped, with two or three letters: more than one crop, the largest first' });
-      if (fields.some((f) => !f.properties.reading[i].length)) keys.push({ fill: '#c9cfca', pattern: 'lines', text: '?: no good reading that year' });
-      return [{ title: 'Crops in ' + years[i], open: true, how: data.caveat, keys }];
+      if (fields.some((f) => !f.properties.reading[i].length)) keys.push({ fill: '#c9cfca', pattern: 'lines', text: '?: Crop unclear that year (gray slashes)' });
+      return [{ title: 'Crops in ' + years[i], open: true, how: data.label + '. ' + data.caveat, keys }];
     }
 
     async function draw() {
@@ -287,7 +289,7 @@
         b.title = years[i] + ': ' + tell.words(p, i);
       });
       sum.textContent = p.summary;
-      seen.textContent = 'In the air photos, 2004 to 2025: ' + p.photos.charAt(0).toLowerCase() + p.photos.slice(1) + (p.use === 'strips' ? ' ' + data.stripNote : '');
+      seen.textContent = 'In the air photos, 2004 to 2025: ' + p.photos.charAt(0).toLowerCase() + p.photos.slice(1) + ' ' + data.checkNote + (p.use === 'strips' ? ' ' + data.stripNote : '');
       print.href = 'fields.html' + o.version + (o.version ? '&' : '?') + 'field=' + p.field;
     }
     function render() { words(); draw(); }

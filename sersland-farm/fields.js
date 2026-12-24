@@ -64,12 +64,12 @@
       if (used.has('green')) add(tell.group.hay.color, 'H hay, or hay and grass together');
       else if (used.has('hay')) add(tell.group.hay.color, 'H hay and alfalfa');
       if (used.has('grass')) add(tell.group.grass.color, 'G pasture and grass');
-      if (p.reading.some((r) => !r.length)) add('repeating-linear-gradient(135deg, #eef0ee 0 4px, #b9c1bb 4px 6px)', '? no good reading');
+      if (p.reading.some((r) => !r.length)) add('repeating-linear-gradient(135deg, #eef0ee 0 4px, #b9c1bb 4px 6px)', '? crop unclear');
       return list;
     }
     function card(f) {
       const p = f.properties, soils = el('ul', 'soils', ...p.soils.slice(0, 5).map((s) => el('li', '', el('b', '', s.percent + '%'), s.name + (s.csr2 == null ? '' : ' (' + s.csr2 + ')'))));
-      const table = el('table', '', el('thead', '', el('tr', '', ...['Year', 'Crop', 'Yield', 'Notes'].map((t) => el('th', '', t)))), el('tbody', '', ...Array.from({ length: 5 }, () => el('tr', '', el('td'), el('td'), el('td'), el('td')))));
+      const table = el('table', '', el('thead', '', el('tr', '', ...['Year', 'Crop', 'Yield', 'Notes'].map((t) => el('th', '', t)))), el('tbody', '', ...Array.from({ length: 4 }, () => el('tr', '', el('td'), el('td'), el('td'), el('td')))));
       ['11%', '20%', '16%', '53%'].forEach((w, i) => { table.tHead.rows[0].cells[i].style.width = w; });
       const out = el('article', 'card',
         el('header', '', el('h1', '', 'Sersland Farm'), el('h2', '', 'Field ' + p.field), el('span', '', p.acres + ' acres as mapped')),
@@ -78,10 +78,10 @@
           el('div', 'facts',
             el('div', '', el('h3', '', 'Soils, with corn rating'), soils),
             el('p', '', el('b', '', 'Corn rating (CSR2): '), 'about ' + p.csr2 + ' for the field. The scale runs from 5 to 100.'))),
-        el('section', '', el('h3', '', `What the satellites saw, ${first} to ${last}`), el('div', 'strip', ...data.years.map((y, i) => box(p, i)))),
+        el('section', '', el('h3', '', `${data.label}, ${first} to ${last}`), el('div', 'strip', ...data.years.map((y, i) => box(p, i)))),
         key(p),
         el('p', '', p.summary + ' ' + p.photos.replace('every photo.', 'every air photo since 2004.')),
-        el('p', 'small', data.caveat + (p.use === 'strips' ? ' ' + data.stripNote : '')),
+        el('p', 'small', data.caveat + ' ' + data.outlineNote + ' ' + data.method + ' ' + data.checkNote),
         el('section', '', el('h3', '', 'Your records'), table),
         el('section', 'notes', el('h3', '', 'Notes'), el('div', 'lines')));
       out.id = 'field-' + p.field;

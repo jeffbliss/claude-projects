@@ -7,16 +7,19 @@ import change_woods as cw
 from change_woods import W, H, FEET, ACRE
 
 WORDS = {
-    "title": "See what changed",
+    "title": "Where woods changed",
     "caveat": "Worked out from photographs. Edges and small patches can be wrong, and old photos sit up to about {feet} feet out of place, more in a few spots.",
     "acresNote": "Mapped acres, not deeded acres.",
+    "rangeNote": "The low end counts only patches that pass every test. The high end adds the doubtful strip along the edges of those patches, about as wide as the photos can be out of place. Doubtful patches standing alone are in neither.",
+    "checksNote": "The same process that drew this map also checked it, so these are development checks, not an independent test.",
+    "laserNote": "The new photos were sorted by a computer that learned from the 2020 laser survey. Their close match to that survey is not independent proof.",
     "woodsMeans": "“Woods” here means trees standing close together over at least a quarter acre and about 50 feet wide. Single trees and fence rows are not counted. Trees around farm buildings are, where they stand close enough.",
 }
 CLASSES = [
     {"id": "gained", "value": 3, "label": "Woods gained", "color": "#1fd1a5", "pattern": "slanted lines", "means": "Open ground or scattered trees before, woods after"},
     {"id": "lost", "value": 4, "label": "Woods lost", "color": "#ff9d2e", "pattern": "dots", "means": "Trees before, open ground or only scattered trees after"},
     {"id": "kept", "value": 2, "label": "Woods both times", "color": "#b99cff", "pattern": "outline", "means": "Trees in both pictures"},
-    {"id": "edge", "value": 5, "label": "Too close to call", "color": "#ffffff", "pattern": "fine dots", "means": "Edges of woods and small patches, where a difference may only be a photo sitting out of place"},
+    {"id": "edge", "value": 5, "label": "Too close to call", "color": "#ffffff", "pattern": "fine dots", "means": "Dotted white. Edges of woods and small patches, where a difference may only be a photo sitting out of place"},
     {"id": "out", "value": 0, "label": "Not compared", "color": "#e4e0d4", "pattern": "crossed lines", "means": "An old photo is out of place here, or was not checked"},
 ]
 CONFIDENCE = [
@@ -35,6 +38,9 @@ LEFT_OUT = [
     {"what": "Ponds, quarries and buildings", "why": "Too small or too few for the computer to judge reliably. The larger ones were studied by hand in Traces of the Past."},
     {"what": "The 1975 photo", "why": "It is a coarse print in which woods and dark fields run together."},
 ]
+
+# From trustRule in data/registration.json.
+LESS_CERTAIN = {"1930s": "The 1930s photo is less certain: it missed the first limit set for how well a photo must line up, and passed only after that limit was loosened."}
 
 
 def land_cover(work):
@@ -56,16 +62,19 @@ def acres(m):
     return round(float(m.sum()) * ACRE, 1)
 
 
-def pair_numbers(change, level, area):
-    """Acres inside an area. gained and lost are [counted for certain, that plus the uncertain cells that point the same way]."""
+def pair_numbers(change, level, area, reach):
+    """Acres inside an area. gained and lost are [patches that pass every test, those plus the doubtful cells within `reach` cells of them that point
+    the same way]. netRange sets the low end of one against the high end of the other. net is after less before, every doubtful cell included."""
     c = change["map"]
     n = lambda m: acres(m & area)
     out = {"compared": n(c > 0), "leftOut": n(c == 0), "before": n(change["a"] & (c > 0)), "after": n(change["b"] & (c > 0))}
     for key, value, extra in (("gained", 3, change["b"] & ~change["a"]), ("lost", 4, change["a"] & ~change["b"])):
-        out[key] = [n(c == value), n(extra & (c > 0))]
+        sure = c == value
+        strip = extra & (c == 5) & (ni.distance_transform_edt(~sure) <= reach) if sure.any() else sure
+        out[key] = [n(sure), n(sure | strip)]
         out[key + "ByEvidence"] = {name: n((c == value) & (level == k)) for name, k in (("strong", 3), ("likely", 2), ("possible", 1))}
     out["net"] = round(out["after"] - out["before"], 1)
-    out["netRange"] = sorted([round(out["gained"][0] - out["lost"][0], 1), out["net"]])
+    out["netRange"] = [round(out["gained"][0] - out["lost"][1], 1), round(out["gained"][1] - out["lost"][0], 1)]
     return out
 
 
@@ -84,15 +93,18 @@ def write(out_dir, dates, old, feet, woods, known, farm, votes, single, touched,
             low, high = acres((votes[i] > .7) & seen), acres((votes[i] > .3) & seen)
             mid = acres(woods[i] & seen)
             d["acres"][name] = {"seen": acres(seen), "woods": mid, "low": min(low, mid), "high": max(high, mid)}
+        if key in LESS_CERTAIN:
+            d["lessCertain"] = LESS_CERTAIN[key]
         listed.append(d)
     pairs = {}
     for i in range(len(dates)):
         for j in range(i + 1, len(dates)):
             ok = known[i] & known[j]
+            reach = max(feet[i], feet[j]) / FEET
             c = compare(woods[i], woods[j], ok, max(feet[i], feet[j]))
             level = confidence(c, woods, known, i, j)
             both = {"map": c, "a": woods[i], "b": woods[j]}
-            pairs[dates[i][0] + "|" + dates[j][0]] = {"farm": pair_numbers(both, level, farm), "map": pair_numbers(both, level, everywhere)}
+            pairs[dates[i][0] + "|" + dates[j][0]] = {"farm": pair_numbers(both, level, farm, reach), "map": pair_numbers(both, level, everywhere, reach)}
     checks = check(dates, single, woods, cover, nlcd, farm, touched)
     height = (lat[0, 0] - lat[-1, 0]) / (H - 1) / 2
     width = (lon[0, -1] - lon[0, 0]) / (W - 1) / 2
@@ -100,7 +112,7 @@ def write(out_dir, dates, old, feet, woods, known, farm, votes, single, touched,
     words = dict(WORDS, caveat=WORDS["caveat"].format(feet=int(math.ceil(worst / 5) * 5)))
     info = {**words, "cells": "cells.png", "grid": {"width": W, "height": H, "feetPerCell": round(FEET, 4), "acresPerCell": round(ACRE, 8),
             "bounds": [[float(lat[-1, 0] - height), float(lon[0, 0] - width)], [float(lat[0, 0] + height), float(lon[0, -1] + width)]]},
-            "smallestAcres": .25, "farmAcres": acres(farm), "mapAcres": acres(everywhere), "default": [dates[0][0], dates[-1][0]],
+            "smallestAcres": .25, "farmAcres": acres(farm), "mapAcres": acres(everywhere), "default": [dates[1][0], dates[-1][0]],
             "dates": listed, "classes": CLASSES, "confidence": CONFIDENCE, "method": METHOD, "leftOut": LEFT_OUT, "pairs": pairs, "checks": checks}
     text = json.dumps(info, indent=1, ensure_ascii=False)
     open(os.path.join(out_dir, "change.json"), "w").write(text)

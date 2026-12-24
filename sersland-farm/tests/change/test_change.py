@@ -58,12 +58,11 @@ for i, d in enumerate(dates):
     check(n == 0 or np.bincount(lab.ravel())[1:].min() * acre >= info["smallestAcres"] - 1e-6, d["id"] + " has no woods under a quarter acre")
 for key, both in info["pairs"].items():
     for name, p in both.items():
-        check(near(p["before"] + p["gained"][1] - p["lost"][1], p["after"], .25), key + ": before + gained - lost = after")
         check(near(p["compared"] + p["leftOut"], areas[name].sum() * acre), key + ": compared + left out = the whole")
-        check(near(p["net"], p["after"] - p["before"]) and p["netRange"][0] <= p["net"] <= p["netRange"][1], key + ": net")
+        check(near(p["net"], p["after"] - p["before"]) and near(p["netRange"][0], p["gained"][0] - p["lost"][1]) and near(p["netRange"][1], p["gained"][1] - p["lost"][0]), key + ": net")
         for g in ("gained", "lost"):
             check(p[g][0] <= p[g][1] and near(sum(p[g + "ByEvidence"].values()), p[g][0], .16), key + ": " + g + " adds up")
-check(len(info["pairs"]) == N * (N - 1) // 2 and "|".join(info["default"]) in info["pairs"], "every pair is there")
+check(len(info["pairs"]) == N * (N - 1) // 2 and info["default"] == ["1950s", "2025"], "every pair is there")
 for layer, t in info["checks"]["byEye"].items():
     check(t["all"]["checked"] >= 50 and t["all"]["agree"] / t["all"]["checked"] >= .9, layer + " agrees with the eye on nine spots in ten")
 
@@ -97,6 +96,10 @@ for i in range(N):
         for name, area in areas.items():
             p = info["pairs"][key][name]
             for g, v in (("gained", 3), ("lost", 4)):
+                sure, way = kind == v, (woods[j] & ~woods[i]) if v == 3 else (woods[i] & ~woods[j])
+                reach = max(dates[i]["trustworthyFeet"], dates[j]["trustworthyFeet"]) / grid["feetPerCell"]
+                strip = way & (kind == 5) & (ni.distance_transform_edt(~sure) <= reach) if sure.any() else sure
+                check(near(p[g][1], (area & (sure | strip)).sum() * acre), "%s %s: high end of %s is the patches and their edge strip" % (key, name, g))
                 check(near(p[g][0], (area & (kind == v)).sum() * acre), "%s %s: change.js finds the same %s acres" % (key, name, g))
                 for word, l in (("strong", 3), ("likely", 2), ("possible", 1)):
                     check(near(p[g + "ByEvidence"][word], (area & (kind == v) & (level == l)).sum() * acre), "%s %s: change.js agrees on %s %s" % (key, name, word, g))

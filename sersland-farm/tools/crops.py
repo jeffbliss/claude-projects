@@ -7,14 +7,15 @@ Usage:  python3 tools/crops.py CACHE_DIR [--laser DIR]
 Needs numpy, scipy, shapely, pyproj, rasterio, affine. Checks: python3 tests/crops/run.py
 
 HOW IT WORKS
-  Fields     crops_fields.py. Numbered from north to south.
+  Fields     crops_fields.py. The numbers are FROZEN: they are written in crops_outlines.json ("field") and a rebuild only copies them, never
+             renumbers. They were given from north to south, west to east for ties. A new field takes the next free number.
   Shares     points every 5 m inside a field are looked up in each year's map, so a square that is half in the field counts half.
              Classes are grouped into seven plain ones (GROUPS). Shares are whole percents that add up to 100.
   Reading    woods and "other" are set aside first (squares on a field's edge catch trees and roads). One crop with 60% or more of the
              rest is the reading. Otherwise every crop with 20% or more is named, up to three, largest first. On ground that is cropped,
              hay and grass are added together, because the USDA's own check finds that its maps miss about half of Iowa's
              alfalfa, most of it shown as grass. They are called "hay" only when hay alone has the 60%.
-  Left out   a year is left out of a field's record ("no good reading") when
+  Left out   a year is left out of a field's record ("Crop unclear" on the page) when
                the photo of that summer contradicts it (crops_checked.json, judged by eye, one entry per field and photo year), or
                there is no photo that year and a third or more of the field, which is open ground, is called woods, or
                there is no photo that year, a cropped field is called 60% or more hay or grass, and the photo before or after it
@@ -23,7 +24,7 @@ HOW IT WORKS
              The shares are still written, so nothing is hidden.
 
 crops.json
-  made, caveat, stripNote, smallest     words and the smallest field, in acres
+  made, label, caveat, outlineNote, method, checkNote, stripNote, smallest     words and the smallest field, in acres
   groups      [{ id, name, letter, color }] in the order used by every list of shares
   years       [{ year, meters, photo, source, sha256, fetched, check }]  meters: size of one square. photo: flown date of the photo used in the
               check, or null. check: the USDA's own accuracy figures, percent of that crop's ground that the map got right (found) and
@@ -67,6 +68,10 @@ CHECK = {2000: (EARLY, [93.7, 95.1], [77.0, 95.2], [24.8, 39.8]), 2001: (EARLY, 
          2019: (STATE, 95.2, 94.5, 45.8), 2020: (STATE, 95.3, 94.5, 48.0), 2021: (STATE, 95.0, 94.6, 50.3), 2022: (STATE, 94.2, 93.9, 49.9),
          2023: (STATE, 94.3, 94.3, 50.1), 2024: (NATION, 92.6, 91.2, 79.6), 2025: (NATION, 92.2, 91.0, 67.3)}
 CAVEAT = "This is a satellite's best guess, not the farm's records, and it makes mistakes. If you remember it differently, trust your memory and correct it."
+LABEL = "Estimated from satellite pictures"
+OUTLINE_NOTE = "Today's field outlines are used for every year, so in older years an outline may take in parts of fields that were laid out differently."
+METHOD = "Squares on the satellite maps are 30 meters (about 100 feet) across, but 56 meters (about 180 feet) in 2006 and 2007 and 10 meters (about 33 feet) in 2024 and 2025."
+CHECK_NOTE = "The photos were read by the same process that made these estimates, not by someone independent."
 STRIPS = "Until 2023 one square of the satellite map was about as wide as many of the contour strips, so strips blur together or go missing. From 2024 the squares are finer and the strips show."
 WORDS = {"corn": "corn", "soybeans": "soybeans", "hay": "hay", "grain": "small grains", "grass": "grass", "green": "hay or grass"}
 MONTHS = "January February March April May June July August September October November December".split()
@@ -103,8 +108,8 @@ def read(share, use):
     return [k for k in order if s[k] >= .2][:3]
 
 
-WHY = {"woods": "The satellite called much of this field woods, but it is open ground.",
-       "grass": "The satellite called nearly all of this field grass, but the air photos show crops here."}
+WHY = {"woods": "The satellite reading did not fit this open ground, so no crop is given.",
+       "grass": "The satellite reading could not be trusted here this year, so no crop is given."}
 
 
 def left_out(number, use, shares, checked):
@@ -240,7 +245,7 @@ def main():
             shares=shares, reading=reading, left={str(k): v for k, v in left.items()}, summary=summarize(use, reading, shares), photos=checked[str(number)]["photos"],
             soils=[dict(name=re.sub(r"\s+", " ", name), percent=round(p), csr2=c) for p, name, c in parts if p >= 4.5],
             csr2=round(sum(p * c for p, c in rated) / sum(p for p, _ in rated)))))
-    out = dict(made="tools/crops.py", caveat=CAVEAT, stripNote=STRIPS, smallest=SMALLEST, why=WHY,
+    out = dict(made="tools/crops.py", caveat=CAVEAT, label=LABEL, outlineNote=OUTLINE_NOTE, method=METHOD, checkNote=CHECK_NOTE, stripNote=STRIPS, smallest=SMALLEST, why=WHY,
                groups=[dict(id=i, name=n, letter=l, color=c) for i, n, l, c in GROUPS],
                credit="Crops: USDA National Agricultural Statistics Service, Cropland Data Layer",
                outlines=dict(source=crops_fields.LAYER, note="Outlines drawn over the 2023 USDA photo and cut back by the property lines, the USDA-ARS public field layer and laser tree heights."),

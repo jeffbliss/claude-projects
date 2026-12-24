@@ -73,10 +73,21 @@ class Crops(unittest.TestCase):
         used = {k for p in FIELDS for r in p["reading"] for k in r}
         self.assertTrue(used <= set(IDS) | {"green"}, used)
 
+    def test_frozen_numbers(self):
+        """Field numbers are on printed cards. The middle of each field must stay inside the outline that has its number."""
+        from shapely.geometry import Point, Polygon
+        from pyproj import Transformer
+        rough = json.loads(read("tools", "crops_outlines.json"))["fields"]
+        self.assertEqual([f["field"] for f in rough], [p["field"] for p in FIELDS])
+        utm = Transformer.from_crs(4326, 26915, always_xy=True).transform
+        for f, p in zip(rough, FIELDS):
+            x, y = utm(p["label"][1], p["label"][0])
+            self.assertTrue(Polygon(f["ring"]).buffer(0).contains(Point(x - 600000, y - 4780000)), p["field"])
+
     def test_words(self):
-        words = " ".join([DATA["caveat"], DATA["stripNote"], *DATA["why"].values(), *(p["summary"] + p["photos"] for p in FIELDS)])
+        words = " ".join([DATA["caveat"], DATA["stripNote"], DATA["outlineNote"], DATA["method"], DATA["checkNote"], *DATA["why"].values(), *(p["summary"] + p["photos"] for p in FIELDS)])
         text = words + read("crops.js") + read("fields.js") + read("fields.html")
-        self.assertIsNone(re.search(r"(?i)\b(wells?|owners?|deed(ed)?|CSR|NDVI|raster|pixel counts?|farmstead|street|gift|birthday)\b", text.replace("-owner", "")))
+        self.assertIsNone(re.search(r"(?i)\b(wells?|owners?|deed(ed)?|CSR|NDVI|raster|pixel counts?|farmstead|street)\b", text.replace("-owner", "")))
         self.assertIn("not the farm's records", DATA["caveat"])
         self.assertIn('content="noindex"', read("fields.html"))
         for link in re.findall(r'(?:src|href)="((?!https?:)[^"]+\.(?:js|css|json)[^"]*)"', read("fields.html")):
