@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Field records · Sersland Farm</title>
+<script>
+/* If a script or a data file is missing or out of step, say so instead of loading forever. The page's own script calls farmReady() once it is up, or has said what went wrong. */
+(function () {
+  var box = null, done = false;
+  function stuck(anyway) {
+    if ((done && !anyway) || box || !document.body) return;
+    box = document.createElement('div');
+    box.setAttribute('role', 'alert');
+    box.style.cssText = 'position:fixed;z-index:2000;left:12px;right:12px;top:40%;margin:auto;max-width:24rem;padding:18px;border-radius:14px;background:#fff;color:#17211d;font:17px/1.4 system-ui,sans-serif;text-align:center;box-shadow:0 4px 24px rgba(0,0,0,.6)';
+    box.innerHTML = 'The page did not finish loading.<br><button type="button" style="margin-top:12px;min-height:48px;padding:0 22px;border:0;border-radius:24px;background:#0b6349;color:#fff;font:inherit;font-weight:700;cursor:pointer">Reload the page</button>';
+    box.querySelector('button').onclick = function () { location.reload(); };
+    document.body.appendChild(box);
+  }
+  window.farmReady = function () { done = true; if (box) box.remove(); };
+  addEventListener('error', function (e) { if (e.target === window || /^(SCRIPT|LINK)$/.test(e.target.tagName)) setTimeout(stuck, 300, e.target.rel === 'stylesheet' && document.readyState !== 'complete'); }, true);
+  addEventListener('unhandledrejection', function () { setTimeout(stuck, 300, false); });
+  setTimeout(stuck, 25000, false);
+})();
+</script>
+<link rel="preload" href="data/crops/crops.json?v=20261224e" as="fetch" crossorigin>
+<style>
+  :root { --ink: #17211d; --muted: #45524c; --line: #7d8a83; }
+  * { box-sizing: border-box; }
+  html { background: #d9d6cf; }
+  body { margin: 0; font: 17px/1.4 system-ui, sans-serif; color: var(--ink); }
+  .bar { position: sticky; top: 0; z-index: 5; background: #17211d; color: #fff; padding: 6px max(16px, env(safe-area-inset-left)); display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; }
+  .bar a { color: #fff; display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: .2em; }
+  .bar button, .bar select { font: inherit; min-height: 44px; }
+  .bar button { font-weight: 700; color: #17211d; background: #ffd23f; border: 0; border-radius: 999px; padding: 0 20px; cursor: pointer; }
+  .bar button:disabled { opacity: .6; cursor: default; }
+  .bar label { display: flex; align-items: center; gap: 8px; }
+  .bar select { border-radius: 10px; border: 1px solid #fff; background: #fff; color: #17211d; padding: 0 8px; }
+  :focus-visible { outline: 3px solid #0b6349; outline-offset: 2px; }
+  .bar :focus-visible { outline-color: #ffd23f; }
+  h1, h2, h3, p, ul { margin: 0; padding: 0; }
+
+  /* One sheet of Letter paper: 8.5 by 11 inches, half-inch margins. The same boxes on the screen and on paper. */
+  .card { width: 7.5in; min-height: 10in; margin: 24px auto; padding: 0; background: #fff; outline: .5in solid #fff; outline-offset: 0; margin-block: calc(.5in + 20px); display: flex; flex-direction: column; gap: .1in; font-size: 11.5pt; line-height: 1.32; }
+  .card header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid var(--ink); padding-bottom: .04in; }
+  .card h1 { font: italic 15pt/1.2 Georgia, "Times New Roman", serif; }
+  .card h2 { font: 700 19pt/1.15 system-ui, sans-serif; }
+  .card h3 { font-size: 12pt; line-height: 1.25; margin-bottom: .03in; }
+  .upper { display: grid; grid-template-columns: 3.55in 1fr; gap: .22in; }
+  .photo svg { display: block; width: 3.55in; height: 3.1in; }
+  .photo p, .small { font-size: 10pt; line-height: 1.3; color: var(--muted); }
+  .facts { display: grid; gap: .09in; align-content: start; }
+  .soils { list-style: none; }
+  .soils li { display: grid; grid-template-columns: 2.9em 1fr; gap: .06in; line-height: 1.25; }
+  .soils b { text-align: right; }
+  .strip { display: grid; grid-template-columns: repeat(13, 1fr); gap: .05in .04in; }
+  .strip div { text-align: center; line-height: 1.15; }
+  .strip svg { display: block; width: 100%; height: .27in; }
+  .strip text { font: 700 12.5px system-ui, sans-serif; fill: #fff; stroke: #101010; stroke-width: 3px; paint-order: stroke; stroke-linejoin: round; text-anchor: middle; }
+  .strip .none text { fill: #17211d; stroke: none; }
+  .key { list-style: none; display: flex; flex-wrap: wrap; gap: .02in .16in; font-size: 10.5pt; }
+  .key li { display: flex; align-items: center; gap: .05in; }
+  .key i { width: .17in; height: .17in; border: 1px solid #555; }
+  table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+  th { text-align: left; font-size: 11pt; padding: 0 .06in .02in; }
+  td { border: 1px solid var(--line); height: .275in; }
+  .notes { flex: 1; display: flex; flex-direction: column; min-height: .9in; }
+  .lines { flex: 1; min-height: .6in; background: repeating-linear-gradient(to bottom, transparent 0 calc(.29in - 1px), var(--line) calc(.29in - 1px) .29in); }
+
+  /* A narrow screen: the card opens out to the width of the screen. */
+  @media screen and (max-width: 860px) {
+    .card { width: auto; min-height: 0; margin: 12px; padding: 14px; outline: 0; font-size: 17px; }
+    .card header { flex-wrap: wrap; }
+    .upper { grid-template-columns: minmax(0, 1fr); }
+    .photo svg { width: 100%; height: auto; }
+    .photo p, .small, .key { font-size: 16px; }
+    .strip { grid-template-columns: repeat(5, 1fr); }
+    .strip svg { height: auto; aspect-ratio: 54 / 26; }
+    .strip span { font-size: 16px; }
+    .notes { min-height: 180px; }
+  }
+  @page { size: letter; margin: .5in; }
+  @media print {
+    html { background: #fff; }
+    .bar { display: none; }
+    .card { margin: 0; outline: 0; width: 7.5in; height: 9.98in; min-height: 0; overflow: hidden; break-after: page; break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .card:last-child { break-after: auto; }
+  }
+</style>
+</head>
+<body>
+<nav class="bar" aria-label="Field records">
+  <a href="index.html">Back to the map</a>
+  <label>Show <select id="pick"><option value="">All fields</option></select></label>
+  <button type="button" id="print" disabled>Print</button>
+  <span id="state" role="status">Loading the photos…</span>
+</nav>
+<main id="cards"></main>
+<script src="crops.js?v=20261224e"></script>
+<script src="fields.js?v=20261224e"></script>
+</body>
+</html>

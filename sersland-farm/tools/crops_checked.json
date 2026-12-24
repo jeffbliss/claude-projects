@@ -1,0 +1,89 @@
+{
+ "note": "Every field and photo year judged by eye against the USDA air photos: yes = the photo fits the satellite reading; partly = the main crop or pattern fits but part of the field does not; grass = the map calls nearly all of it grass but the photo shows crops on a good part of it; woods = the map calls a third or more of it woods but the photo shows open ground. Corn and soybeans cannot always be told apart in a photo, so 'yes' for one even crop means the field was cropped as one piece. photos: what they show, in one sentence.",
+ "fields": {
+  "1": {
+   "photos": "One even crop across the whole field in every photo.",
+   "years": { "2004": "yes", "2005": "yes", "2006": "yes", "2007": "yes", "2008": "yes", "2009": "yes", "2010": "yes", "2011": "yes", "2013": "yes", "2014": "yes", "2015": "yes", "2017": "yes", "2019": "yes", "2021": "yes", "2023": "yes", "2025": "yes" }
+  },
+  "2": {
+   "photos": "One even crop across the whole field in every photo.",
+   "years": { "2004": "yes", "2005": "yes", "2006": "partly", "2007": "partly", "2008": "partly", "2009": "yes", "2010": "yes", "2011": "yes", "2013": "yes", "2014": "yes", "2015": "yes", "2017": "yes", "2019": "yes", "2021": "yes", "2023": "yes", "2025": "yes" }
+  },
+  "3": {
+   "photos": "An open crop or hay field in every photo, though the satellite maps called it woods until 2019.",
+   "years": { "2004": "woods", "2005": "woods", "2006": "woods", "2007": "woods", "2008": "woods", "2009": "woods", "2010": "woods", "2011": "woods", "2013": "woods", "2014": "woods", "2015": "woods", "2017": "woods", "2019": "woods", "2021": "partly", "2023": "partly", "2025": "yes" }
+  },
+  "4": {
+   "photos": "Contour strips of different crops in every photo.",
+   "years": { "2004": "partly", "2005": "partly", "2006": "grass", "2007": "grass", "2008": "grass", "2009": "grass", "2010": "grass", "2011": "partly", "2013": "grass", "2014": "grass", "2015": "grass", "2017": "grass", "2019": "grass", "2021": "grass", "2023": "grass", "2025": "yes" }
+  },
+  "5": {
+   "photos": "Wide contour strips with terraces in every photo.",
+   "years": { "2004": "yes", "2005": "yes", "2006": "yes", "2007": "partly", "2008": "partly", "2009": "partly", "2010": "yes", "2011": "yes", "2013": "yes", "2014": "yes", "2015": "yes", "2017": "yes", "2019": "yes", "2021": "yes", "2023": "yes", "2025": "yes" }
+  },
+  "6": {
+   "photos": "Often two crops side by side along the contour; one crop across it since 2019.",
+   "years": { "2004": "partly", "2005": "yes", "2006": "yes", "2007": "grass", "2008": "grass", "2009": "grass", "2010": "yes", "2011": "yes", "2013": "partly", "2014": "yes", "2015": "yes", "2017": "yes", "2019": "partly", "2021": "yes", "2023": "yes", "2025": "yes" }
+  },
+  "7": {
+   "photos": "Open pasture with trees around it in every photo.",
+   "years": { "2004": "partly", "2005": "woods", "2006": "partly", "2007": "yes", "2008": "yes", "2009": "yes", "2010": "yes", "2011": "yes", "2013": "yes", "2014": "yes", "2015": "yes", "2017": "yes", "2019": "yes", "2021": "yes", "2023": "yes", "2025": "yes" }
+  },
+  "8": {
+   "photos": "A narrow open meadow between woods in every photo. It is only about two satellite squares wide, so most years came out as woods.",
+   "years": { "2004": "woods", "2005": "woods", "2006": "woods", "2007": "woods", "2008": "woods", "2009": "woods", "2010": "woods", "2011": "woods", "2013": "woods", "2014": "woods", "2015": "woods", "2017": "woods", "2019": "woods", "2021": "woods", "2023": "woods", "2025": "yes" }
+  },
+  "9": {
+   "photos": "Contour strips of different crops in every photo.",
+   "years": { "2004": "yes", "2005": "yes", "2006": "grass", "2007": "grass", "2008": "grass", "2009": "grass", "2010": "grass", "2011": "partly", "2013": "grass", "2014": "grass", "2015": "grass", "2017": "grass", "2019": "grass", "2021": "grass", "2023": "grass", "2025": "yes" }
+  },
+  "10": {
+   "photos": "One crop at a time in most photos, and an even green stand since 2019.",
+   "years": { "2004": "yes", "2005": "yes", "2006": "yes", "2007": "partly", "2008": "yes", "2009": "yes", "2010": "yes", "2011": "yes", "2013": "yes", "2014": "yes", "2015": "partly", "2017": "yes", "2019": "yes", "2021": "yes", "2023": "yes", "2025": "yes" }
+  },
+  "11": {
+   "photos": "Open pasture with scattered trees in every photo.",
+   "years": { "2004": "yes", "2005": "woods", "2006": "yes", "2007": "yes", "2008": "yes", "2009": "yes", "2010": "yes", "2011": "yes", "2013": "yes", "2014": "yes", "2015": "yes", "2017": "yes", "2019": "yes", "2021": "yes", "2023": "yes", "2025": "yes" }
+  },
+  "12": {
+   "photos": "Crops in every photo, with the east side sometimes planted to something different.",
+   "years": { "2004": "yes", "2005": "yes", "2006": "yes", "2007": "partly", "2008": "yes", "2009": "yes", "2010": "yes", "2011": "yes", "2013": "yes", "2014": "yes", "2015": "partly", "2017": "partly", "2019": "yes", "2021": "yes", "2023": "yes", "2025": "yes" }
+  },
+  "13": {
+   "photos": "One even crop across the whole field in every photo.",
+   "years": { "2004": "yes", "2005": "yes", "2006": "yes", "2007": "yes", "2008": "yes", "2009": "yes", "2010": "yes", "2011": "yes", "2013": "yes", "2014": "yes", "2015": "yes", "2017": "yes", "2019": "yes", "2021": "yes", "2023": "yes", "2025": "yes" }
+  },
+  "14": {
+   "photos": "Open pasture with a few trees in every photo.",
+   "years": { "2004": "yes", "2005": "woods", "2006": "yes", "2007": "yes", "2008": "yes", "2009": "yes", "2010": "yes", "2011": "yes", "2013": "yes", "2014": "yes", "2015": "yes", "2017": "yes", "2019": "yes", "2021": "yes", "2023": "yes", "2025": "yes" }
+  },
+  "15": {
+   "photos": "Two or more crops at a time until 2019, and one crop across it in 2021, 2023 and 2025.",
+   "years": { "2004": "partly", "2005": "yes", "2006": "yes", "2007": "partly", "2008": "partly", "2009": "partly", "2010": "yes", "2011": "yes", "2013": "yes", "2014": "yes", "2015": "yes", "2017": "yes", "2019": "yes", "2021": "yes", "2023": "yes", "2025": "yes" }
+  },
+  "16": {
+   "photos": "Contour strips and blocks of different crops in every photo.",
+   "years": { "2004": "yes", "2005": "yes", "2006": "yes", "2007": "grass", "2008": "yes", "2009": "grass", "2010": "yes", "2011": "yes", "2013": "yes", "2014": "yes", "2015": "yes", "2017": "yes", "2019": "yes", "2021": "yes", "2023": "yes", "2025": "yes" }
+  },
+  "17": {
+   "photos": "Open grass in every photo, cut for hay in 2011.",
+   "years": { "2004": "yes", "2005": "woods", "2006": "yes", "2007": "yes", "2008": "yes", "2009": "yes", "2010": "yes", "2011": "yes", "2013": "yes", "2014": "yes", "2015": "yes", "2017": "yes", "2019": "yes", "2021": "yes", "2023": "yes", "2025": "yes" }
+  },
+  "18": {
+   "photos": "Open grass in every photo, with bare ground in the middle until about 2011.",
+   "years": { "2004": "yes", "2005": "woods", "2006": "yes", "2007": "yes", "2008": "yes", "2009": "yes", "2010": "yes", "2011": "yes", "2013": "yes", "2014": "yes", "2015": "yes", "2017": "yes", "2019": "yes", "2021": "yes", "2023": "yes", "2025": "yes" }
+  },
+  "19": {
+   "photos": "Wide contour strips in every photo.",
+   "years": { "2004": "yes", "2005": "yes", "2006": "yes", "2007": "yes", "2008": "partly", "2009": "partly", "2010": "yes", "2011": "yes", "2013": "yes", "2014": "yes", "2015": "yes", "2017": "yes", "2019": "yes", "2021": "yes", "2023": "yes", "2025": "yes" }
+  },
+  "20": {
+   "photos": "Winding contour strips in every photo.",
+   "years": { "2004": "yes", "2005": "yes", "2006": "yes", "2007": "yes", "2008": "yes", "2009": "partly", "2010": "yes", "2011": "yes", "2013": "yes", "2014": "yes", "2015": "yes", "2017": "yes", "2019": "yes", "2021": "yes", "2023": "yes", "2025": "yes" }
+  },
+  "21": {
+   "photos": "A round center and an outer ring, often in different crops.",
+   "years": { "2004": "partly", "2005": "partly", "2006": "partly", "2007": "grass", "2008": "yes", "2009": "partly", "2010": "partly", "2011": "partly", "2013": "partly", "2014": "partly", "2015": "partly", "2017": "grass", "2019": "yes", "2021": "yes", "2023": "partly", "2025": "yes" }
+  }
+ }
+}

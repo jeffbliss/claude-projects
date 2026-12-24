@@ -1,0 +1,94 @@
+/* The "See what changed" panel (change.js). Every rule is under .fc, so it cannot reach the page around it. Colors come from style.css when it is there. */
+.fc {
+  --fc-surface: var(--panel, #fafbf9); --fc-ink: var(--text, #17211d); --fc-muted: var(--muted, #45524c);
+  --fc-line: var(--line, #8b9891); --fc-accent: var(--accent, #0b6349); --fc-on: var(--on-accent, #fff);
+  box-sizing: border-box; display: grid; gap: 10px; padding: 10px 16px 14px;
+  color: var(--fc-ink); background: var(--fc-surface); font: 17px/1.4 system-ui, sans-serif;
+  border: 1px solid var(--fc-line); border-radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  .fc {
+    --fc-surface: var(--panel, #181e1b); --fc-ink: var(--text, #eef3f0); --fc-muted: var(--muted, #b9c5bf);
+    --fc-line: var(--line, #6d7b74); --fc-accent: var(--accent, #5fd0a8); --fc-on: var(--on-accent, #06281d);
+  }
+}
+.fc *, .fc *::before { box-sizing: border-box; }
+.fc[hidden], .fc [hidden] { display: none; }
+.fc > * { min-width: 0; }
+.fc-docked {
+  position: fixed; z-index: 1100; right: max(12px, env(safe-area-inset-right)); bottom: 30px;
+  width: min(34rem, calc(100vw - 24px)); max-height: calc(100vh - 60px); max-height: calc(100dvh - 60px); overflow: auto; overscroll-behavior: contain;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, .35);
+}
+.fc :focus-visible { outline: 3px solid var(--fc-accent); outline-offset: 2px; }
+.fc .fc-title:focus { outline: none; }
+.fc p { margin: 0; font-size: 1rem; color: var(--fc-ink); }
+.fc h3 { margin: 6px 0 0; font-size: 1.05rem; line-height: 1.3; }
+.fc .fc-small { color: var(--fc-muted); }
+
+.fc-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.fc .fc-title { margin: 0; font-size: 1.15rem; line-height: 1.2; letter-spacing: -.01em; }
+.fc .fc-answer { font-size: 1.3rem; line-height: 1.3; font-weight: 650; letter-spacing: -.01em; text-wrap: pretty; }
+.fc-pill {
+  font: inherit; font-size: 1rem; font-weight: 600; color: var(--fc-accent); background: transparent; cursor: pointer;
+  border: 1px solid var(--fc-line); border-radius: 999px; min-height: 44px; padding: 4px 16px; white-space: nowrap;
+}
+.fc-back { background: var(--fc-accent); border-color: var(--fc-accent); color: var(--fc-on); }
+
+.fc-views { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--fc-line); border-radius: 12px; overflow: hidden; }
+.fc-view { font: inherit; font-weight: 650; line-height: 1.2; min-height: 48px; padding: 4px 6px; border: 0; background: transparent; color: var(--fc-ink); cursor: pointer; }
+.fc-view + .fc-view { border-left: 1px solid var(--fc-line); }
+.fc-view[aria-pressed="true"] { background: var(--fc-accent); color: var(--fc-on); }
+.fc-view[aria-pressed="true"]::before { content: "✓ "; }
+.fc-view:focus-visible { outline-offset: -4px; }
+.fc-view[aria-pressed="true"]:focus-visible { outline-color: var(--fc-on); }
+
+.fc .fc-period { margin: 0; font-size: 1.1rem; }
+.fc-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; margin: 2px 0 4px; }
+.fc-row { display: flex; align-items: center; gap: 9px; min-height: 48px; padding: 2px 0; cursor: pointer; }
+.fc-row input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--fc-accent); }
+.fc-swatch { flex: none; width: 40px; height: 26px; border-radius: 3px; image-rendering: pixelated; }
+.fc-words { min-width: 0; line-height: 1.2; }
+.fc-name { display: block; font-weight: 600; }
+.fc-amount { display: block; font-size: 1rem; color: var(--fc-muted); }
+
+.fc-part { border-top: 1px solid var(--fc-line); }
+.fc-part + .fc-part { margin-top: -10px; }
+.fc-part > summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; font-weight: 600; cursor: pointer; list-style: none; }
+.fc-part > summary::-webkit-details-marker { display: none; }
+.fc-part > summary::after { content: ""; flex: none; width: 9px; height: 9px; margin: 0 6px 4px 12px; border: solid var(--fc-accent); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.fc-part[open] > summary::after { transform: rotate(225deg); margin-bottom: -4px; }
+.fc-part > div { display: grid; gap: 8px; padding-bottom: 12px; }
+.fc .fc-picks { grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+.fc-picks > p { grid-column: 1 / -1; }
+.fc-pick span { display: block; }
+.fc-pick select { font: inherit; width: 100%; min-height: 44px; padding: 0 8px; border-radius: 10px; border: 1px solid var(--fc-line); background: transparent; color: var(--fc-ink); }
+.fc-pick option { color: #17211d; background: #fff; }
+
+.fc .fc-history { font-size: 1.15rem; font-weight: 600; line-height: 1.35; }
+.fc-dates { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.fc-dates li { display: grid; padding: 4px 8px; border: 1px solid var(--fc-line); border-radius: 8px; font-size: 1rem; line-height: 1.25; }
+.fc-dates .fc-woods { border: 2px solid var(--fc-accent); padding: 3px 7px; }
+.fc-dates .fc-unused { border-style: dashed; color: var(--fc-muted); }
+.fc-about ul { margin: 0; padding-left: 1.2em; font-size: 1rem; }
+.fc-about li + li { margin-top: 4px; }
+.fc-about a { color: var(--fc-accent); }
+.fc-levels { display: grid; gap: 0; margin: 0; font-size: 1rem; }
+.fc-levels dt { font-weight: 650; }
+.fc-levels dd { margin: 0 0 6px; }
+
+/* A phone: a sheet along the bottom edge. */
+@media (max-width: 699px) {
+  .fc { gap: 7px; padding: 6px 12px 10px; }
+  .fc-docked { left: 0; right: 0; bottom: 0; width: auto; max-height: 62vh; max-height: 62dvh; border-width: 1px 0 0; border-radius: 16px 16px 0 0; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+  .fc .fc-answer { font-size: 1.12rem; line-height: 1.25; }
+  .fc-back { padding: 4px 12px; }
+  .fc-rows { gap: 0 8px; }
+  .fc-row { gap: 7px; min-height: 46px; }
+  .fc-swatch { width: 32px; height: 22px; }
+  .fc-words { line-height: 1.12; }
+  .fc-part + .fc-part { margin-top: -7px; }
+}
+@media (max-width: 400px) { .fc .fc-title { font-size: 1.05rem; } .fc-dates { grid-template-columns: repeat(3, 1fr); } }
+/* A phone on its side. */
+@media (max-height: 480px) { .fc-docked { bottom: 6px; max-height: calc(100vh - 12px); max-height: calc(100dvh - 12px); } }
