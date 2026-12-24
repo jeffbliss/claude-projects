@@ -257,28 +257,6 @@
    "bytes": 3949586
   },
   {
-   "id": "topo_1981",
-   "label": "1981 map",
-   "kind": "map",
-   "year": 1981,
-   "maxZoom": 16,
-   "minZoom": 13,
-   "via": "usgs",
-   "tiles": 170,
-   "bytes": 2842376
-  },
-  {
-   "id": "topo_1906",
-   "label": "1906 map",
-   "kind": "map",
-   "year": 1906,
-   "maxZoom": 16,
-   "minZoom": 13,
-   "via": "usgs",
-   "tiles": 170,
-   "bytes": 1848170
-  },
-  {
    "id": "lidar_trails_50cm",
    "label": "Trail relief 50 cm",
    "kind": "trails50",
@@ -333,6 +311,62 @@
    "via": "geotree",
    "tiles": 638,
    "bytes": 12397472
+  },
+  {
+   "id": "topo_1981",
+   "label": "1981 map",
+   "kind": "map",
+   "year": 1981,
+   "maxZoom": 16,
+   "minZoom": 13,
+   "via": "usgs",
+   "tiles": 170,
+   "bytes": 2842376
+  },
+  {
+   "id": "topo_1906",
+   "label": "1906 map",
+   "kind": "map",
+   "year": 1906,
+   "maxZoom": 16,
+   "minZoom": 13,
+   "via": "usgs",
+   "tiles": 170,
+   "bytes": 1848170
+  },
+  {
+   "id": "topo_1975",
+   "label": "1975",
+   "kind": "bw",
+   "flown": "1975-09-26",
+   "year": 1975,
+   "maxZoom": 16,
+   "minZoom": 13,
+   "via": "usgs",
+   "tiles": 170,
+   "bytes": 5672826
+  },
+  {
+   "id": "glo_survey",
+   "label": "Before the farm",
+   "kind": "survey",
+   "year": 1850,
+   "maxZoom": 15,
+   "minZoom": 13,
+   "via": "glo",
+   "tiles": 53,
+   "bytes": 1285888
+  },
+  {
+   "id": "soil_colour",
+   "label": "Soil colours",
+   "kind": "soil",
+   "year": 2020,
+   "maxZoom": 16,
+   "minZoom": 13,
+   "via": "nrcs",
+   "tiles": 170,
+   "bytes": 1287736
   }
  ]
 }

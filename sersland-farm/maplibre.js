@@ -219,7 +219,7 @@
   // Each choice under "What to show": a label, the layer it resolves to, and a plain description.
   const VIEWS = [
     { id: 'photo', label: 'Photo', layer: () => photos[index],
-      note: (d) => (d.kind === 'bw' ? 'Black-and-white photo from the ' + d.label + '.' : d.flown ? 'Photo taken ' + longDate(d.flown) + '.' : 'Photo from the summer of ' + d.year + '.'
+      note: (d) => (d.id === 'topo_1975' ? 'A photo map printed by the U.S. Geological Survey from photos taken September 26, 1975. It is coarser than the other photos because it was printed in dots, but its date is exact.' : d.kind === 'bw' ? 'Black-and-white photo from the ' + d.label + '.' : d.flown ? 'Photo taken ' + longDate(d.flown) + '.' : 'Photo from the summer of ' + d.year + '.'
         ) + (d.maxZoom >= 18 ? ' This is the sharpest photo of the farm.' : '') + (d.year === 2019 ? ' The dark patches are cloud shadows.' : '') },
     { id: 'plants', label: 'Plant health', layer: () => infrared[photos[index].year],
       note: (d) => 'The same ' + d.year + ' photo in infrared. Healthy, growing plants show bright red. Roads and bare fields show pale grey or tan, and water shows dark.' },

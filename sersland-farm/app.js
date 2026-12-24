@@ -80,7 +80,7 @@
   // Each choice under "What to show": a label, the layer it resolves to, and a plain description.
   const VIEWS = [
     { id: 'photo', label: 'Photo', layer: () => photos[index],
-      note: (d) => (d.kind === 'bw' ? 'Black-and-white photo from the ' + d.label + '.' : d.flown ? 'Photo taken ' + longDate(d.flown) + '.' : 'Photo from the summer of ' + d.year + '.'
+      note: (d) => (d.id === 'topo_1975' ? 'A photo map printed by the U.S. Geological Survey from photos taken September 26, 1975. It is coarser than the other photos because it was printed in dots, but its date is exact.' : d.kind === 'bw' ? 'Black-and-white photo from the ' + d.label + '.' : d.flown ? 'Photo taken ' + longDate(d.flown) + '.' : 'Photo from the summer of ' + d.year + '.'
         ) + (d.maxZoom >= 18 ? ' This is the sharpest photo of the farm.' : '') + (d.year === 2019 ? ' The dark patches are cloud shadows.' : '') },
     { id: 'plants', label: 'Plant health', layer: () => infrared[photos[index].year],
       note: (d) => 'The same ' + d.year + ' photo in infrared. Healthy, growing plants show bright red. Roads and bare fields show pale grey or tan, and water shows dark.' },
@@ -94,6 +94,12 @@
       note: () => 'How tall the trees and buildings stand. Pale green is about 6 feet; the darker the green, the taller the trees.' },
     { id: 'surface', label: 'Treetops and roofs', layer: () => byId.lidar_surface,
       note: () => 'The top of everything: every treetop, roof and fencerow, as if the farm were carved in stone.' },
+    { id: 'water', label: 'Follow the water', layer: () => byId.lidar_ground,
+      note: () => 'Tap anywhere to let a drop of rain go and watch where it runs; the blue threads are where water gathers. This follows the shape of the ground only: real water also soaks in and runs through culverts and tile lines that the laser cannot see.' },
+    { id: 'soil', label: 'Soil colours', layer: () => byId.soil_colour,
+      note: () => 'The farm painted in the colours of its own soils, as they look about 20 inches down. Tap any spot for the soil\u2019s name and its corn rating. These are the typical colours of each kind of soil from the USDA soil survey, not samples dug here.' },
+    { id: 'survey', label: 'Before the farm', layer: () => byId.glo_survey,
+      note: () => 'The ink lines are the first government survey of this land, drawn between 1836 and 1859: section lines, creeks and the acres in each piece. The tree and grass marks show what the surveyors wrote down as they walked: timber and scattered oaks over most of it, open prairie to the southeast. The marks show the kind of cover, not single trees.' },
     { id: 'map1981', label: '1981 map', layer: () => byId.topo_1981,
       note: () => 'The government survey map printed in 1981. Green is woodland, brown lines are heights in feet, small black squares are buildings.' },
     { id: 'map1906', label: '1906 map', layer: () => byId.topo_1906,
@@ -126,7 +132,6 @@
 
   function refresh() {
     const year = photos[index].year;
-    $('year').textContent = photos[index].label;
     $('slider').value = index;
     $('prev').disabled = index === 0;
     $('next').disabled = index === photos.length - 1;
@@ -138,7 +143,14 @@
     const v = VIEWS.find((x) => x.id === view);
     const def = v.layer();
     $('note').textContent = v.note(def);
-    $('time').classList.toggle('idle', view !== 'photo' && view !== 'plants');
+    const dated = view === 'photo' || view === 'plants';
+    $('time').classList.toggle('idle', !dated);
+    // Views that are not a photo of one year show their own name where the year would be.
+    $('year').textContent = dated ? photos[index].label : v.label;
+    $('year').classList.toggle('named', !dated);
+    for (const o of $('compare').options) o.disabled = o.value === def.id;
+    if (compareDef === def) { $('compare').value = ''; $('compare').dispatchEvent(new Event('change')); return; }
+    modes();
     if (def !== baseDef) {
       const old = baseLayer;
       baseDef = def;
@@ -203,30 +215,143 @@
     $('place-list').append(b);
   }
 
+  map.createPane('marks').style.zIndex = 440;
+
   // ---- Sinkholes (Iowa's inventory) -----------------------------------
   const sinkGroup = L.layerGroup();
+  const sinkText = (q) => (q.historic
+    ? 'A sinkhole was mapped here in the past. It may have been filled in.'
+    : 'Sinkhole, about ' + q.acrossFt + ' feet across' + (q.depthFt >= 1 ? ' and ' + Math.round(q.depthFt) + ' feet deep.' : '.'));
   fetch('data/sinkholes.geojson').then((r) => (r.ok ? r.json() : null)).then((geo) => {
     if (!geo) return;
-    map.createPane('marks').style.zIndex = 440;
     let outlined = 0;
     L.geoJSON(geo, {
       pane: 'marks',
       style: { color: '#35e0ff', weight: 2, fillColor: '#35e0ff', fillOpacity: 0.12 },
       pointToLayer: (f, at) => L.circleMarker(at, { pane: 'marks', radius: 5, color: '#35e0ff', weight: 1.5, fillOpacity: 0, dashArray: '2 3' }),
       onEachFeature: (f, layer) => {
-        const q = f.properties;
-        if (!q.historic) outlined++;
-        layer.bindPopup(q.historic
-          ? 'A sinkhole was mapped here in the past. It may have been filled in.'
-          : 'Sinkhole, about ' + q.acrossFt + ' feet across' + (q.depthFt >= 1 ? ' and ' + Math.round(q.depthFt) + ' feet deep.' : '.'));
+        if (!f.properties.historic) outlined++;
+        layer.bindPopup(sinkText(f.properties));
       },
     }).addTo(sinkGroup);
+    // An unseen wide rim around each one, so a small sinkhole is still easy to tap.
+    L.geoJSON(geo, { pane: 'marks', filter: (f) => !f.properties.historic, style: { opacity: 0, weight: 26, fillOpacity: 0 },
+      onEachFeature: (f, layer) => layer.bindPopup(sinkText(f.properties)) }).addTo(sinkGroup);
     $('sink-label').textContent = 'Sinkholes (' + outlined + ' mapped by the state)';
     $('sink-row').hidden = false;
   }).catch(() => {});
   $('sinks').addEventListener('change', (e) => {
     if (e.target.checked) sinkGroup.addTo(map); else sinkGroup.remove();
   });
+
+  // ---- The 1987 tornado --------------------------------------------------
+  const tornadoGroup = L.layerGroup();
+  fetch('data/tornado.geojson').then((r) => (r.ok ? r.json() : null)).then((geo) => {
+    if (!geo) return;
+    const say = 'A tornado passed here early in the evening of July 29, 1987. It was rated F2, with a path 10 miles long and about 30 yards wide. Only its start and end were written down, each to about half a mile, so this straight line is approximate.';
+    L.geoJSON(geo, { pane: 'marks', interactive: false, style: { color: '#101010', weight: 7, opacity: 0.45 } }).addTo(tornadoGroup);
+    L.geoJSON(geo, { pane: 'marks', style: { color: '#ff5a3c', weight: 3.5, dashArray: '10 8' } }).bindPopup(say).addTo(tornadoGroup);
+    L.geoJSON(geo, { pane: 'marks', style: { opacity: 0, weight: 30 } }).bindPopup(say).addTo(tornadoGroup);
+    $('tornado-row').hidden = false;
+  }).catch(() => {});
+  $('tornado').addEventListener('change', (e) => {
+    if (e.target.checked) tornadoGroup.addTo(map); else tornadoGroup.remove();
+  });
+
+  // ---- Follow the water --------------------------------------------------
+  // data/flow.png holds, for every 3.5 m of ground, its height and which neighbour is downhill (tools/flow.py).
+  let flow = null, flowAsked = false, streams = null;
+  const drops = L.layerGroup();
+  const STEP = [[0, 0], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]];     // column, row
+  async function loadFlow() {
+    flowAsked = true;
+    try {
+      const info = await fetch('data/flow.json').then((r) => r.json());
+      const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = 'data/flow.png'; });
+      const c = document.createElement('canvas');
+      c.width = info.width; c.height = info.height;
+      const g = c.getContext('2d', { willReadFrequently: true });
+      g.drawImage(img, 0, 0);
+      const px = g.getImageData(0, 0, c.width, c.height);
+      const paint = g.createImageData(c.width, c.height);
+      for (let i = 0; i < px.data.length; i += 4) {
+        const size = (px.data[i + 2] >> 4) & 3;                    // 0 none, 1 thread, 2 run, 3 creek
+        if (size) paint.data.set([60, 170, 255, [0, 110, 190, 255][size]], i);
+      }
+      g.putImageData(paint, 0, 0);
+      streams = L.imageOverlay(c.toDataURL(), info.bounds, { pane: 'marks', interactive: false, className: 'streams' });
+      flow = { info, data: px.data };
+      modes();
+    } catch (e) { $('note').textContent = 'The water map could not be loaded.'; }
+  }
+  function drop(latlng) {
+    const { west, east, north, south, width, height, cellMetres } = flow.info;
+    const p = L.CRS.EPSG3857.project(latlng);
+    let c = Math.floor((p.x - west) / (east - west) * width), r = Math.floor((north - p.y) / (north - south) * height);
+    if (c < 1 || r < 1 || c >= width - 1 || r >= height - 1) return;
+    const place = (cc, rr) => L.CRS.EPSG3857.unproject(L.point(west + (cc + 0.5) / width * (east - west), north - (rr + 0.5) / height * (north - south)));
+    const high = (cc, rr) => { const i = (rr * width + cc) * 4; return (flow.data[i] * 256 + flow.data[i + 1]) * flow.info.unit; };
+    const path = [latlng], top = high(c, r);
+    let run = 0, edge = false;
+    for (let n = 0; n < 30000; n++) {
+      const d = flow.data[(r * width + c) * 4 + 2] & 15;
+      if (!d) { edge = c < 1 || r < 1 || c >= width - 1 || r >= height - 1; break; }
+      c += STEP[d][0]; r += STEP[d][1];
+      run += cellMetres * (STEP[d][0] && STEP[d][1] ? Math.SQRT2 : 1);
+      path.push(place(c, r));
+    }
+    const feet = (m) => Math.round(m * 3.28084).toLocaleString('en-US');
+    const fall = Math.max(0, top - high(c, r));
+    const far = run > 1609 ? (run / 1609.344).toFixed(1) + ' miles' : feet(run) + ' feet';
+    const say = path.length < 3 ? 'This spot is the bottom of a sinkhole: water here goes straight underground.'
+      : 'This drop ran ' + far + ' and fell ' + feet(fall) + ' feet. ' + (edge ? 'It left the edge of this map, still running downhill.' : 'It ended in a sinkhole, where the water goes underground.');
+    while (drops.getLayers().length > 8) drops.removeLayer(drops.getLayers()[0]);
+    const line = L.polyline([latlng], { pane: 'marks', color: '#bfe6ff', weight: 4, opacity: 0.95, interactive: false }).addTo(drops);
+    const head = L.circleMarker(latlng, { pane: 'marks', radius: 7, color: '#fff', weight: 2, fillColor: '#2a8cff', fillOpacity: 1, interactive: false }).addTo(drops);
+    const length = Math.min(7000, Math.max(1200, path.length * 9)), began = performance.now();
+    const frame = (now) => {
+      if (!drops.hasLayer(line)) return;
+      const k = Math.min(path.length, Math.max(2, Math.ceil((now - began) / length * path.length)));
+      line.setLatLngs(path.slice(0, k));
+      head.setLatLng(path[k - 1]);
+      if (k < path.length) return requestAnimationFrame(frame);
+      head.setStyle({ fillColor: edge ? '#2a8cff' : '#101010' });
+      $('note').textContent = say;
+      head.options.interactive = true;
+      L.popup({ autoPan: false }).setLatLng(path[k - 1]).setContent(say).openOn(map);
+    };
+    requestAnimationFrame(frame);
+  }
+
+  // ---- Soils ---------------------------------------------------------------
+  let soils = null, soilsAsked = false;
+  function loadSoils() {
+    soilsAsked = true;
+    fetch('data/soils.geojson').then((r) => r.json()).then((geo) => {
+      const plain = (t) => (t || '').replace(/ ?\(.*\)/, '').replace(/^stratified /, '');
+      soils = L.geoJSON(geo, { pane: 'marks', style: { stroke: false, fillOpacity: 0 },
+        onEachFeature: (f, layer) => {
+          const q = f.properties;
+          const row = (c, words) => '<div class="soil-row"><span class="swatch" style="background:' + c + '"></span>' + words + '</div>';
+          layer.bindPopup('<b>' + q.name + '</b>'
+            + (q.top ? row(q.top, 'At the surface: ' + plain(q.topName)) + row(q.deep, '20 inches down: ' + plain(q.deepName)) : '')
+            + (q.csr != null ? '<div class="soil-row">Corn suitability rating: <b>' + q.csr + '</b> out of 100</div>' : ''));
+        } });
+      modes();
+    }).catch(() => {});
+  }
+
+  // What each view adds on top of its picture.
+  function modes() {
+    const water = view === 'water', soil = view === 'soil';
+    if (water && !flowAsked) loadFlow();
+    if (soil && !soilsAsked) loadSoils();
+    if (streams) { if (water) streams.addTo(map); else streams.remove(); }
+    if (water) drops.addTo(map); else { drops.clearLayers(); drops.remove(); map.closePopup(); }
+    if (soils) { if (soil) soils.addTo(map); else soils.remove(); }
+    map.getContainer().classList.toggle('pick', water || soil);
+  }
+  map.on('click', (e) => { if (view === 'water' && flow) drop(e.latlng); });
 
   // ---- Property lines ---------------------------------------------------
   const parcelGroup = L.layerGroup();
@@ -343,9 +468,14 @@
     view = o.view && VIEWS.find((v) => v.id === o.view && v.layer()) ? o.view : 'photo';
     const want = o.compare && byId[o.compare] ? o.compare : '';
     if ($('compare').value !== want) { $('compare').value = want; $('compare').dispatchEvent(new Event('change')); }
-    if ($('sinks').checked !== !!o.sinks) { $('sinks').checked = !!o.sinks; $('sinks').dispatchEvent(new Event('change')); }
+    for (const id of ['sinks', 'tornado']) {
+      if ($(id).checked !== !!o[id]) { $(id).checked = !!o[id]; $(id).dispatchEvent(new Event('change')); }
+    }
     refresh();
-    if (o.at) map.flyTo(o.at, o.zoom, { duration: 1.8 }); else fitFarm(true);
+    if (!o.at) return fitFarm(true);
+    // The card covers the bottom of the screen, so aim a little low to keep the subject above it.
+    const lift = document.body.classList.contains('touring') ? (narrow() ? 110 : 70) : 0;
+    map.flyTo(map.unproject(map.project(o.at, o.zoom).add([0, lift]), o.zoom), o.zoom, { duration: 1.8 });
   }
   const oldest = photos[0];
   const TOUR = [
@@ -355,27 +485,42 @@
     { text: 'Back in the woods, the leaves hide everything from the air.', year: 2023, at: [43.2478, -91.6702], zoom: 17.5 },
     trails && { text: 'But a laser survey, flown before the leaves came out, reaches the ground between the branches. This is the same spot with the trees taken away. Old roads, ditches and paths show up as lines.', view: 'trails', at: [43.2478, -91.6702], zoom: 17.5 },
     byId.lidar_ground && { text: 'The blue outlines are sinkholes mapped by the state, most of them hidden under trees. Tap one to see how wide and deep it is.', view: 'ground', sinks: true, at: [43.2492, -91.6700], zoom: 17 },
-    byId.topo_1906 && { text: 'A map of this land printed in 1906. The black squares are buildings that stood then. In places the yellow trail follows a road that was already there.', view: 'map1906' },
+    byId.topo_1906 && { text: 'A map of this land printed in 1906. The black squares are buildings that stood then. In places the yellow trail follows a road that was already there.', view: 'map1906', at: [43.2437, -91.6671], zoom: 15 },
     { text: 'That is the tour. Slide the year, try the other views, or see the farm in 3D. It is all yours to explore.', year: 2023 },
   ].filter(Boolean);
+
+  // Things that are true of this land, each shown on the view that makes it plain.
+  const FACTS = [
+    byId.glo_survey && { text: 'In 1830, by a treaty signed at Prairie du Chien, this land became part of the \u201cNeutral Ground\u201d, a strip 40 miles wide across northeast Iowa. It was then set aside for the Ho-Chunk (Winnebago) people, who were moved to Minnesota in 1848.', view: 'survey' },
+    byId.glo_survey && { text: 'Government surveyors first measured this land between 1836 and 1859. They recorded timber and scattered oaks over nearly all of what is now the farm, with open prairie beginning just to the southeast.', view: 'survey' },
+    byId.lidar_ground && { text: 'Under the soil is limestone, laid down in a shallow sea about 450 million years ago. Water slowly dissolves it, and that is why this land has sinkholes: the state has mapped 51 of them on the farm, the widest 168 feet across.', view: 'ground', sinks: true, at: [43.2492, -91.6700], zoom: 16.5 },
+    byId.lidar_ground && { text: 'By the shape of the ground, rain that falls on about a quarter of the farm never reaches a creek on the surface. It runs into a sinkhole and goes underground. Tap the map to try it.', view: 'water' },
+    byId.soil_colour && { text: 'Twenty-six kinds of soil are mapped on the farm. The most common are Downs and Fayette silt loams, which formed in silt blown here by the wind. Their corn ratings run from 5 on the steep, stony slopes to 90 on the best ridgetop ground.', view: 'soil' },
+    byId.topo_1981 && { text: 'Limestone was quarried here. The 1981 map marks two quarries with crossed picks, and the trail passes through one of the old pits.', view: 'map1981', at: [43.2328, -91.6665], zoom: 16.5 },
+    { text: 'A tornado passed just north of the trails early in the evening of July 29, 1987. It was rated F2 and ran 10 miles. Only its start and end were written down, so the red line is approximate.', year: 2023, tornado: true },
+    byId.lidar_canopy && { text: 'The laser survey of April 2020 measured the woods on this map at about 50 feet tall on average, with the tallest crowns over 85 feet.', view: 'canopy', at: [43.2478, -91.6702], zoom: 16.5 },
+    byId.lidar_ground && { text: 'The lowest ground on the farm is about 890 feet above sea level and the highest about 1,178 feet: a rise of 288 feet.', view: 'ground' },
+  ].filter(Boolean);
+  let deck = TOUR;
   let step = -1;
   function tour(i) {
     step = i;
-    const on = i >= 0 && i < TOUR.length;
+    const on = i >= 0 && i < deck.length;
     $('tour').hidden = !on;
     document.body.classList.toggle('touring', on);
     if (!on) { show({ year: 2023 }); if (!narrow()) setPanel(true); return; }
     setPanel(false);
-    $('tour-text').textContent = TOUR[i].text;
-    $('tour-count').textContent = (i + 1) + ' of ' + TOUR.length;
+    $('tour-text').textContent = deck[i].text;
+    $('tour-count').textContent = (i + 1) + ' of ' + deck.length;
     $('tour-back').disabled = i === 0;
-    $('tour-next').textContent = i === TOUR.length - 1 ? 'Done' : 'Next';
-    show(TOUR[i]);
+    $('tour-next').textContent = i === deck.length - 1 ? 'Done' : 'Next';
+    show(deck[i]);
   }
   $('tour-next').addEventListener('click', () => tour(step + 1));
   $('tour-back').addEventListener('click', () => tour(step - 1));
   $('tour-close').addEventListener('click', () => tour(-1));
-  $('tour-start').addEventListener('click', () => tour(0));
+  $('tour-start').addEventListener('click', () => { deck = TOUR; tour(0); });
+  $('facts-start').addEventListener('click', () => { deck = FACTS; tour(0); });
 
   // ---- Panel and welcome ----------------------------------------------
   function setPanel(open) {
@@ -414,7 +559,7 @@
       try { sessionStorage.setItem('sersland-welcome', '1'); } catch (e) { /* private mode */ }
     };
     $('welcome-go').addEventListener('click', close);
-    $('welcome-tour').addEventListener('click', () => { close(); tour(0); });
+    $('welcome-tour').addEventListener('click', () => { close(); deck = TOUR; tour(0); });
     $('welcome').addEventListener('click', (e) => { if (e.target === $('welcome')) close(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
   }
