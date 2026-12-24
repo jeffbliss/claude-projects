@@ -20,6 +20,9 @@
 .links { align-items: center; }
 #classic { display: inline-flex; align-items: center; min-height: 44px; font-size: .95rem; }
 
+/* Follow the water, soils: a tap anywhere does something. */
+.pick .maplibregl-canvas-container.maplibregl-interactive { cursor: crosshair; }
+
 /* Popups must clear the second map; the close button must suit a fingertip. */
 .maplibregl-popup { z-index: 2; }
 .maplibregl-popup-content { font-size: 1rem; line-height: 1.4; color: #17211d; padding: 14px 48px 14px 16px; }

@@ -1,0 +1,98 @@
+{
+ "width": 576,
+ "height": 832,
+ "west": -10207095.009089297,
+ "east": -10201591.543052763,
+ "north": 5354260.957320027,
+ "south": 5346311.506378368,
+ "bounds": [
+  [
+   43.22519255491037,
+   -91.69189453125003
+  ],
+  [
+   43.27720532214431,
+   -91.6424560546875
+  ]
+ ],
+ "years": [
+  2024,
+  1985
+ ],
+ "classes": {
+  "11": {
+   "name": "Open water",
+   "colour": "#466b9f"
+  },
+  "21": {
+   "name": "Developed: lawns, roadsides, farmyards",
+   "colour": "#dec5c5"
+  },
+  "22": {
+   "name": "Developed: roads and buildings",
+   "colour": "#d99282"
+  },
+  "23": {
+   "name": "Developed: built up",
+   "colour": "#eb0000"
+  },
+  "24": {
+   "name": "Developed: built up",
+   "colour": "#ab0000"
+  },
+  "31": {
+   "name": "Bare ground or rock",
+   "colour": "#b3ac9f"
+  },
+  "41": {
+   "name": "Woods (leafy trees)",
+   "colour": "#68ab5f"
+  },
+  "42": {
+   "name": "Woods (evergreens)",
+   "colour": "#1c5f2c"
+  },
+  "43": {
+   "name": "Woods (mixed)",
+   "colour": "#b5c58f"
+  },
+  "52": {
+   "name": "Brush",
+   "colour": "#ccb879"
+  },
+  "71": {
+   "name": "Grassland",
+   "colour": "#dfdfc2"
+  },
+  "81": {
+   "name": "Hay or pasture",
+   "colour": "#dcd939"
+  },
+  "82": {
+   "name": "Row crops",
+   "colour": "#ab6c28"
+  },
+  "90": {
+   "name": "Wooded wetland",
+   "colour": "#b8d9eb"
+  },
+  "95": {
+   "name": "Marsh",
+   "colour": "#6c9fb8"
+  }
+ },
+ "farm": {
+  "2024": {
+   "crops": 55.8,
+   "hay": 18.0,
+   "woods": 21.2,
+   "other": 5.0
+  },
+  "1985": {
+   "crops": 52.1,
+   "hay": 20.1,
+   "woods": 22.7,
+   "other": 5.1
+  }
+ }
+}

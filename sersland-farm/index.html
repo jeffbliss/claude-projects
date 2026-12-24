@@ -35,6 +35,7 @@
       <div id="view-list" class="chips"></div>
     </fieldset>
     <p id="note"></p>
+    <label class="check" id="cover-row" hidden><input type="checkbox" id="cover"> <span>Show what grows there (land cover, 2024)</span></label>
 
     <fieldset id="places" hidden>
       <legend>Go to</legend>
@@ -51,6 +52,7 @@
     <label class="check" id="parcel-row" hidden><input type="checkbox" id="parcels"> <span>Property lines</span></label>
     <label class="check" id="sink-row" hidden><input type="checkbox" id="sinks"> <span id="sink-label">Sinkholes</span></label>
     <label class="check" id="tornado-row" hidden><input type="checkbox" id="tornado"> <span>Path of the 1987 tornado</span></label>
+    <label class="check" id="tree-row" hidden><input type="checkbox" id="trees"> <span>Trees standing since the 1930s</span></label>
 
     <div id="here-row" hidden>
       <button id="here" type="button" class="plain" aria-pressed="false">Show where I am</button>
@@ -72,7 +74,7 @@
       <p>The ground, treetop and trail pictures come from a laser survey flown for the U.S. Geological Survey and the State of Iowa in April 2020, before the leaves came out. A laser can reach the ground between the branches, so it shows the land under the woods.</p>
       <p>The spring photo with no leaves is shown from Esri’s World Imagery service (source: Esri, Vantor, Earthstar Geographics, and the GIS User Community). It is not stored here, so it needs an internet connection.</p>
       <p>The 1906 and 1981 maps are U.S. Geological Survey topographic maps, and the 1975 photo is a U.S. Geological Survey photo map.</p>
-      <p>“Before the farm” combines the General Land Office survey plats of 1836–1859 with the vegetation the surveyors recorded, both from the State of Iowa’s collection. Soil names, colours and corn ratings are from the USDA Natural Resources Conservation Service soil survey. “Follow the water” is worked out here from the laser survey. The tornado path is from the National Weather Service’s Storm Prediction Center records.</p>
+      <p>“Before the farm” combines the General Land Office survey plats of 1836–1859 with the vegetation the surveyors recorded, both from the State of Iowa’s collection. Soil names, colours and corn ratings are from the USDA Natural Resources Conservation Service soil survey. “Follow the water” is worked out here from the laser survey. The tornado path is from the National Weather Service’s Storm Prediction Center records. Land cover is the U.S. Geological Survey’s Annual National Land Cover Database. The old trees were picked out by eye from the 1930s photo and checked against the laser survey.</p>
       <p>Property lines are from county parcel records of December 2026. They are drawn for reference and are not a survey.</p>
       <p>Sinkholes are from the Iowa Department of Natural Resources inventory. Their depths were measured here from the laser survey and are approximate.</p>
       <p>Sources: USDA National Agriculture Imagery Program; USGS 3D Elevation Program; University of Northern Iowa GeoTREE Center; Iowa Department of Natural Resources (1930s–1970s photos, sinkholes).</p>

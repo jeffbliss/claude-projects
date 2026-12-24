@@ -32,8 +32,11 @@ PANELS = [("photo_1930s", 16), ("photo_1950s", 16), ("photo_1960s", 16), ("naip_
 OLD = ("photo_1930s", "photo_1950s", "photo_1960s")
 SHEET_M, PANEL_PX = 120, 300
 
-# Chosen by eye from the contact sheets: candidate id -> decades where a single tree can be seen there.
-KEEP = {}
+# Chosen by eye from the contact sheets: candidate id -> decades where the tree can be picked out.
+# The ids follow from the settings above, so look at the sheets again if any of them change.
+ALL = ["1930s", "1950s", "1960s", "2020s"]
+MERGED = ["1930s", "1950s", "2020s"]      # lost among its neighbours in the 1960s photo
+KEEP = {12: MERGED, 13: MERGED, 23: ALL, 25: ALL, 48: ALL, 55: ALL, 61: ALL, 64: ALL, 67: ALL, 69: ALL, 71: ALL, 72: ALL}
 
 
 def to_px(lon, lat, z):
@@ -108,16 +111,18 @@ def shift_between(a, b, cx, cy, half=230, reach=40):
 def shifts_at(pics, x, y, m_px):
     """How far to move each old photo here to sit on the laser survey, or None where that is unclear."""
     direct = shift_between(pics["photo_1930s"], pics["canopy"], x, y)
-    step = shift_between(pics["photo_1930s"], pics["photo_1950s"], x, y)
-    fifties = shift_between(pics["photo_1950s"], pics["canopy"], x, y)
-    sixties = shift_between(pics["photo_1950s"], pics["photo_1960s"], x, y)
-    if not (direct and step and fifties and sixties) or step[2] < 0.25:
+    if not direct:
         return None
+    step = shift_between(pics["photo_1930s"], pics["photo_1950s"], x, y)
+    if step[2] < 0.25:
+        return None
+    fifties = shift_between(pics["photo_1950s"], pics["canopy"], x, y)
     around = (step[0] + fifties[0], step[1] + fifties[1])
     if math.hypot(direct[0] - around[0], direct[1] - around[1]) * m_px > 9:
         return None
     s30 = ((direct[0] + around[0]) / 2, (direct[1] + around[1]) / 2)
     s50 = (s30[0] - step[0], s30[1] - step[1])
+    sixties = shift_between(pics["photo_1950s"], pics["photo_1960s"], x, y)
     return {"photo_1930s": s30, "photo_1950s": s50, "photo_1960s": (s50[0] - sixties[0], s50[1] - sixties[1])}
 
 

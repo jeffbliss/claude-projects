@@ -140,3 +140,6 @@ button.plain[aria-pressed="true"] { background: var(--accent); border-color: var
 .soil-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 15px; }
 .swatch { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .35); }
 .leaflet-popup-content { font-size: 15px; line-height: 1.4; }
+
+.cover { image-rendering: pixelated; }
+#cover-row { margin-top: 4px; }

@@ -333,17 +333,78 @@
         onEachFeature: (f, layer) => {
           const q = f.properties;
           const row = (c, words) => '<div class="soil-row"><span class="swatch" style="background:' + c + '"></span>' + words + '</div>';
-          layer.bindPopup('<b>' + q.name + '</b>'
+          const html = '<b>' + q.name + '</b>'
             + (q.top ? row(q.top, 'At the surface: ' + plain(q.topName)) + row(q.deep, '20 inches down: ' + plain(q.deepName)) : '')
-            + (q.csr != null ? '<div class="soil-row">Corn suitability rating: <b>' + q.csr + '</b> out of 100</div>' : ''));
+            + (q.csr != null ? '<div class="soil-row">Corn suitability rating: <b>' + q.csr + '</b> out of 100</div>' : '');
+          layer.on('click', (e) => L.popup().setLatLng(e.latlng).setContent(html + coverLine(e.latlng)).openOn(map));
         } });
       modes();
     }).catch(() => {});
   }
 
+  // ---- Land cover, in the soils view -----------------------------------------
+  // data/landcover.png holds the national land-cover class of each spot in 2024 and in 1985 (tools/landcover.py).
+  let cover = null, coverAsked = false, coverLayer = null;
+  async function loadCover() {
+    coverAsked = true;
+    try {
+      const info = await fetch('data/landcover.json').then((r) => r.json());
+      const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = 'data/landcover.png'; });
+      const c = document.createElement('canvas');
+      c.width = info.width; c.height = info.height;
+      const g = c.getContext('2d', { willReadFrequently: true });
+      g.drawImage(img, 0, 0);
+      const px = g.getImageData(0, 0, c.width, c.height);
+      const paint = g.createImageData(c.width, c.height);
+      const rgb = {};
+      for (const [code, k] of Object.entries(info.classes)) rgb[code] = [1, 3, 5].map((i) => parseInt(k.colour.slice(i, i + 2), 16));
+      for (let i = 0; i < px.data.length; i += 4) if (rgb[px.data[i]]) paint.data.set([...rgb[px.data[i]], 175], i);
+      g.putImageData(paint, 0, 0);
+      coverLayer = L.imageOverlay(c.toDataURL(), info.bounds, { pane: 'marks', interactive: false, className: 'cover' });
+      cover = { info, data: px.data };
+      modes();
+    } catch (e) { /* the soils view works without it */ }
+  }
+  function coverLine(latlng) {
+    if (!cover) return '';
+    const { west, east, north, south, width, height, classes, years } = cover.info;
+    const p = L.CRS.EPSG3857.project(latlng);
+    const c = Math.floor((p.x - west) / (east - west) * width), r = Math.floor((north - p.y) / (north - south) * height);
+    if (c < 0 || r < 0 || c >= width || r >= height) return '';
+    const i = (r * width + c) * 4, now = classes[cover.data[i]], then = classes[cover.data[i + 1]];
+    if (!now) return '';
+    return '<div class="soil-row">Land cover in ' + years[0] + ': ' + now.name.toLowerCase()
+      + (then && then.name !== now.name ? ' (in ' + years[1] + ': ' + then.name.toLowerCase() + ')' : '') + '</div>';
+  }
+  $('cover').addEventListener('change', () => refresh());
+
+  // ---- Trees that have stood since the 1930s ----------------------------------
+  const treeGroup = L.layerGroup();
+  fetch('data/old_trees.geojson').then((r) => (r.ok ? r.json() : null)).then((geo) => {
+    if (!geo || !geo.features.length) return;
+    L.geoJSON(geo, {
+      pointToLayer: (f, at) => L.circleMarker(at, { pane: 'marks', radius: 13, color: '#7dff8a', weight: 3, fillColor: '#7dff8a', fillOpacity: 0.12 }),
+      onEachFeature: (f, layer) => {
+        const old = f.properties.seen.filter((d) => d !== '2020s');
+        layer.bindPopup('A tree has stood in this spot since at least the 1930s: one shows here in the photos from the '
+          + old.join(', ').replace(/, ([^,]*)$/, ' and $1') + '. The tree here now is about ' + f.properties.height_ft
+          + ' feet tall. The old photos can sit several yards off, so in them the ring may be beside the tree.');
+      },
+    }).addTo(treeGroup);
+    $('tree-row').hidden = false;
+  }).catch(() => {});
+  $('trees').addEventListener('change', (e) => {
+    if (e.target.checked) treeGroup.addTo(map); else treeGroup.remove();
+  });
+
   // What each view adds on top of its picture.
   function modes() {
     const water = view === 'water', soil = view === 'soil';
+    if (soil && !coverAsked) loadCover();
+    $('cover-row').hidden = !(soil && cover);
+    const covered = soil && cover && $('cover').checked;
+    if (coverLayer) { if (covered) coverLayer.addTo(map); else coverLayer.remove(); }
+    if (covered) $('note').textContent = 'What the national land-cover map shows for ' + cover.info.years[0] + ', in squares about 100 feet across: brown is row crops, yellow is hay or pasture, green is woods, pink is roads, yards and buildings. Tap a spot to see what it was in ' + cover.info.years[1] + '. It is read from satellite pictures, so edges and small patches can be wrong.';
     if (water && !flowAsked) loadFlow();
     if (soil && !soilsAsked) loadSoils();
     if (streams) { if (water) streams.addTo(map); else streams.remove(); }
@@ -468,7 +529,7 @@
     view = o.view && VIEWS.find((v) => v.id === o.view && v.layer()) ? o.view : 'photo';
     const want = o.compare && byId[o.compare] ? o.compare : '';
     if ($('compare').value !== want) { $('compare').value = want; $('compare').dispatchEvent(new Event('change')); }
-    for (const id of ['sinks', 'tornado']) {
+    for (const id of ['sinks', 'tornado', 'trees', 'cover']) {
       if ($(id).checked !== !!o[id]) { $(id).checked = !!o[id]; $(id).dispatchEvent(new Event('change')); }
     }
     refresh();
@@ -496,9 +557,11 @@
     byId.lidar_ground && { text: 'Under the soil is limestone, laid down in a shallow sea about 450 million years ago. Water slowly dissolves it, and that is why this land has sinkholes: the state has mapped 51 of them on the farm, the widest 168 feet across.', view: 'ground', sinks: true, at: [43.2492, -91.6700], zoom: 16.5 },
     byId.lidar_ground && { text: 'By the shape of the ground, rain that falls on about a quarter of the farm never reaches a creek on the surface. It runs into a sinkhole and goes underground. Tap the map to try it.', view: 'water' },
     byId.soil_colour && { text: 'Twenty-six kinds of soil are mapped on the farm. The most common are Downs and Fayette silt loams, which formed in silt blown here by the wind. Their corn ratings run from 5 on the steep, stony slopes to 90 on the best ridgetop ground.', view: 'soil' },
+    byId.soil_colour && { text: 'The national land-cover map for 2024 puts 56 percent of the farm in row crops, 18 percent in hay or pasture and 21 percent in woods. In 1985 it was 52, 20 and 23 percent.', view: 'soil', cover: true },
     byId.topo_1981 && { text: 'Limestone was quarried here. The 1981 map marks two quarries with crossed picks, and the trail passes through one of the old pits.', view: 'map1981', at: [43.2328, -91.6665], zoom: 16.5 },
     { text: 'A tornado passed just north of the trails early in the evening of July 29, 1987. It was rated F2 and ran 10 miles. Only its start and end were written down, so the red line is approximate.', year: 2023, tornado: true },
     byId.lidar_canopy && { text: 'The laser survey of April 2020 measured the woods on this map at about 50 feet tall on average, with the tallest crowns over 85 feet.', view: 'canopy', at: [43.2478, -91.6702], zoom: 16.5 },
+    oldest.kind === 'bw' && { text: 'Twelve trees that stand alone in the ' + oldest.label + ' photo still have a tall tree in the same spot today, 59 to 77 feet high. The green rings mark five of them here. It may not be the very same tree each time, but a tree has stood there all along.', year: oldest.label, trees: true, at: [43.2355, -91.6712], zoom: 17 },
     byId.lidar_ground && { text: 'The lowest ground on the farm is about 890 feet above sea level and the highest about 1,178 feet: a rise of 288 feet.', view: 'ground' },
   ].filter(Boolean);
   let deck = TOUR;
