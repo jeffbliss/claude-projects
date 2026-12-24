@@ -46,6 +46,8 @@ const say = (ok, what, note) => { ok ? passed++ : failed++; console.log((ok ? 'P
   });
   const drawn = async (page) => { const l = await act.layers(page); return { lines: l.drawings.parcels.on, ride: l.drawings.track.on, picture: l.picture, compare: l.compare }; };
   const same = (a, b, slack = 0.002) => Math.abs(a.lat - b.lat) < 1e-4 && Math.abs(a.lon - b.lon) < 1e-4 && Math.abs(a.zoom - b.zoom) < slack + 0.02;
+  // The same field in view again: fitted afresh on return, the map may stand a few pixels from where it stood (the sheet's height is measured again).
+  const near = (a, b) => Math.abs(a.lat - b.lat) < 3e-4 && Math.abs(a.lon - b.lon) < 3e-4 && Math.abs(a.zoom - b.zoom) < 0.12;
   const part = async (name, run) => {
     if (only && !name.includes(only)) return;
     try { await run(); } catch (e) { say(false, name + ': could not be carried out', String(e.message || e).split('\n')[0].slice(0, 300)); }
@@ -222,7 +224,7 @@ const say = (ok, what, note) => { ok ? passed++ : failed++; console.log((ok ? 'P
       await page.locator('.fk').waitFor();
       await still(page);
       const s = await state(page);
-      say(s.hash === '#tour=3&pic=1' && s.pane === 'detail-pane' && (await page.locator('.fk-year').textContent()) === year && same(await act.mapState(page), field, 0.1), at + 'the browser\'s Back puts the field, its year and the map back', JSON.stringify([s.hash, s.pane, year, field, await act.mapState(page)]));
+      say(s.hash === '#tour=3&pic=1' && s.pane === 'detail-pane' && (await page.locator('.fk-year').textContent()) === year && near(await act.mapState(page), field), at + 'the browser\'s Back puts the field, its year and the map back', JSON.stringify([s.hash, s.pane, year, field, await act.mapState(page)]));
       await page.keyboard.press('Escape');
       await still(page);
       const t = await state(page);

@@ -1849,6 +1849,9 @@
         const box = Array.isArray(st.focus) && document.getElementById(String(st.focus[0]));
         let f = typeof st.focus === 'string' ? document.getElementById(st.focus) : box ? [...box.querySelectorAll('a, button, summary')].find((e) => e.textContent.trim().slice(0, 80) === st.focus[1]) : null;
         if (f && !f.getClientRects().length && f.closest('details:not([open])')) f.closest('details').open = true;
+        // A button that shows only once the ride is drawn gets the focus when it is there, unless the reader has gone elsewhere meanwhile.
+        const late = f && !f.getClientRects().length && !tour ? f : null, mine = epoch;
+        if (late) for (let i = 1; i <= 16; i++) setTimeout(() => { if (mine === epoch && (document.activeElement === document.body || !document.activeElement) && late.getClientRects().length) late.focus({ preventScroll: true }); }, i * 250);
         if (!(f && f.getClientRects().length)) f = tour && !tour.held ? $('tour-next') : null;
         if (f && f.getClientRects().length) f.focus({ preventScroll: true });
       } else if (to && to.topic === 'fields' && /^[a-z0-9-]{1,60}$/.test(from.get('near') || '')) nearby(from.get('near'));
