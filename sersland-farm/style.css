@@ -25,6 +25,7 @@ p { margin: 0; color: var(--muted); }
 fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 legend, #compare-row span { padding: 0; font-size: .8rem; color: var(--muted); margin-bottom: 6px; display: block; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips hr { flex-basis: 100%; border: 0; margin: 0; }
 .chips button {
   font: inherit; color: var(--text); background: transparent; cursor: pointer;
   border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; min-height: 34px;

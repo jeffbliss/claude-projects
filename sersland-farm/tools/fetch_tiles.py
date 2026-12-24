@@ -147,6 +147,38 @@ def server_up():
     return None
 
 
+def cut_pyramid(mosaic, layer, top_z, x0, y0):
+    """Write the mosaic (whole tiles at top_z, starting at tile x0,y0) and its overviews as tiles."""
+    out = os.path.join(ROOT, "tiles", layer)
+    count = size = 0
+    z = top_z
+    while z >= MIN_Z:
+        if z < BASE_Z:
+            # Below BASE_Z the area no longer fills whole tiles: pad to the tile grid with transparency.
+            nx0, ny0 = x0 // 2, y0 // 2
+            ox, oy = (x0 - nx0 * 2) * TILE, (y0 - ny0 * 2) * TILE
+            w2 = -(-(ox + mosaic.width) // (2 * TILE)) * 2 * TILE
+            h2 = -(-(oy + mosaic.height) // (2 * TILE)) * 2 * TILE
+            padded = Image.new("RGBA", (w2, h2), (0, 0, 0, 0))
+            padded.paste(mosaic, (ox, oy))
+            mosaic = padded.resize((w2 // 2, h2 // 2), Image.LANCZOS)
+            x0, y0 = nx0, ny0
+        elif z < top_z:
+            mosaic = mosaic.resize((mosaic.width // 2, mosaic.height // 2), Image.LANCZOS)
+            x0, y0 = x0 // 2, y0 // 2
+        for i in range(mosaic.width // TILE):
+            d = os.path.join(out, str(z), str(x0 + i))
+            os.makedirs(d, exist_ok=True)
+            for j in range(mosaic.height // TILE):
+                t = mosaic.crop((i * TILE, j * TILE, (i + 1) * TILE, (j + 1) * TILE))
+                p = os.path.join(d, "%d.webp" % (y0 + j))
+                t.save(p, "WEBP", quality=QUALITY, method=6)
+                count += 1
+                size += os.path.getsize(p)
+        z -= 1
+    return {"tiles": count, "bytes": size}
+
+
 def build_layer(layer, top_z, ext, cache):
     tx0, ty0, tx1, ty1 = ext
     f = 1 << (top_z - BASE_Z)
@@ -184,33 +216,8 @@ def build_layer(layer, top_z, ext, cache):
         print("  %s: image is blank here, skipping" % layer, flush=True)
         return None
 
-    out = os.path.join(ROOT, "tiles", layer)
-    count = size = 0
-    z, x0, y0 = top_z, X0, Y0
-    while z >= MIN_Z:
-        if z < BASE_Z:
-            # Below BASE_Z the area no longer fills whole tiles: pad to the tile grid with transparency.
-            nx0, ny0 = x0 // 2, y0 // 2
-            ox, oy = (x0 - nx0 * 2) * TILE, (y0 - ny0 * 2) * TILE
-            w2 = -(-(ox + mosaic.width) // (2 * TILE)) * 2 * TILE
-            h2 = -(-(oy + mosaic.height) // (2 * TILE)) * 2 * TILE
-            padded = Image.new("RGBA", (w2, h2), (0, 0, 0, 0))
-            padded.paste(mosaic, (ox, oy))
-            mosaic = padded.resize((w2 // 2, h2 // 2), Image.LANCZOS)
-            x0, y0 = nx0, ny0
-        elif z < top_z:
-            mosaic = mosaic.resize((mosaic.width // 2, mosaic.height // 2), Image.LANCZOS)
-            x0, y0 = x0 // 2, y0 // 2
-        for i in range(mosaic.width // TILE):
-            d = os.path.join(out, str(z), str(x0 + i))
-            os.makedirs(d, exist_ok=True)
-            for j in range(mosaic.height // TILE):
-                t = mosaic.crop((i * TILE, j * TILE, (i + 1) * TILE, (j + 1) * TILE))
-                p = os.path.join(d, "%d.webp" % (y0 + j))
-                t.save(p, "WEBP", quality=QUALITY, method=6)
-                count += 1
-                size += os.path.getsize(p)
-        z -= 1
+    info = cut_pyramid(mosaic, layer, top_z, X0, Y0)
+    count, size = info["tiles"], info["bytes"]
     print("  %s: %d tiles, %.1f MB (via %s)" % (layer, count, size / 1e6, METHOD.get(layer)), flush=True)
     return {"tiles": count, "bytes": size}
 

@@ -117,6 +117,39 @@
    "tiles": 71,
    "bytes": 1987824,
    "flown": "2010-09-10"
+  },
+  {
+   "id": "lidar_ground",
+   "label": "Lidar ground",
+   "kind": "ground",
+   "year": 2020,
+   "maxZoom": 17,
+   "minZoom": 13,
+   "via": "geotree",
+   "tiles": 267,
+   "bytes": 2481482
+  },
+  {
+   "id": "lidar_surface",
+   "label": "Lidar surface",
+   "kind": "surface",
+   "year": 2020,
+   "maxZoom": 17,
+   "minZoom": 13,
+   "via": "geotree",
+   "tiles": 267,
+   "bytes": 5340804
+  },
+  {
+   "id": "lidar_canopy",
+   "label": "Canopy height",
+   "kind": "canopy",
+   "year": 2020,
+   "maxZoom": 17,
+   "minZoom": 13,
+   "via": "geotree",
+   "tiles": 267,
+   "bytes": 3434584
   }
  ]
 }
