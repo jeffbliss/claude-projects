@@ -945,4 +945,27 @@
       return { element: crops.element, close() { stage.image('fields', null); crops.close(); crops.destroy(); } };
     },
   });
+  // See what changed (change.js): woods gained and lost between two dates, drawn over the later photo.
+  addTool({
+    id: 'change', group: 'years', label: names.change, scripts: ['change.js'], styles: ['change.css'],
+    async open(stage) {
+      const [data, tiles] = await Promise.all([json('data/change/change.json'), json('tiles/layers.json')]);
+      const layer = (id) => tiles.layers.find((l) => l.id === id);
+      let closing = false;
+      const change = FarmChange.create(stage.root, data, {
+        version: V,
+        onShow(p) {
+          const def = layer(p.photo);
+          if (def) stage.swipe(def);
+          stage.image('cells', p.url ? { url: p.url, bounds: p.bounds, opacity: p.opacity, pixelated: true } : null);
+        },
+        onMark(place) { stage.marker(place); },
+        onClose() { if (!closing) stage.done(); },
+      });
+      if (data.credit) stage.credit(data.credit);
+      stage.onTap((lat, lon) => { change.tap(lat, lon); return true; });
+      change.open();
+      return { element: stage.root.querySelector('.fc'), close() { closing = true; stage.image('cells', null); stage.marker(null); change.close(); change.destroy(); } };
+    },
+  });
 })();
