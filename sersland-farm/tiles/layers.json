@@ -98,7 +98,7 @@
    "via": "geoplatform",
    "tiles": 267,
    "bytes": 5842294,
-   "flown": null
+   "flown": "2021-08-22"
   },
   {
    "id": "naip_2019_nc",
@@ -110,7 +110,7 @@
    "via": "geoplatform",
    "tiles": 267,
    "bytes": 5339050,
-   "flown": "2019-09-24"
+   "flown": "2019-09"
   },
   {
    "id": "naip_2017_nc",
@@ -134,7 +134,7 @@
    "via": "geoplatform",
    "tiles": 71,
    "bytes": 2350590,
-   "flown": "2015-09-30"
+   "flown": "2015-09"
   },
   {
    "id": "naip_2014_nc",
@@ -144,7 +144,7 @@
    "maxZoom": 16,
    "minZoom": 13,
    "via": "geoplatform",
-   "flown": "2014-09-07",
+   "flown": "2014-09",
    "tiles": 71,
    "bytes": 2216316
   },
@@ -218,7 +218,7 @@
    "via": "iowadnr",
    "flown": null,
    "tiles": 71,
-   "bytes": 2101792
+   "bytes": 2104824
   },
   {
    "id": "photo_1960s",
@@ -230,7 +230,7 @@
    "via": "iowadnr",
    "flown": null,
    "tiles": 71,
-   "bytes": 1823396
+   "bytes": 1830668
   },
   {
    "id": "photo_1950s",
@@ -242,7 +242,7 @@
    "via": "iowadnr",
    "flown": null,
    "tiles": 71,
-   "bytes": 2315930
+   "bytes": 1796804
   },
   {
    "id": "photo_1930s",
@@ -254,51 +254,7 @@
    "via": "iowadnr",
    "flown": null,
    "tiles": 71,
-   "bytes": 2186786
-  },
-  {
-   "id": "lidar_ground",
-   "label": "Lidar ground",
-   "kind": "ground",
-   "year": 2020,
-   "maxZoom": 17,
-   "minZoom": 13,
-   "via": "geotree",
-   "tiles": 267,
-   "bytes": 2481482
-  },
-  {
-   "id": "lidar_surface",
-   "label": "Lidar surface",
-   "kind": "surface",
-   "year": 2020,
-   "maxZoom": 17,
-   "minZoom": 13,
-   "via": "geotree",
-   "tiles": 267,
-   "bytes": 5340804
-  },
-  {
-   "id": "lidar_canopy",
-   "label": "Canopy height",
-   "kind": "canopy",
-   "year": 2020,
-   "maxZoom": 17,
-   "minZoom": 13,
-   "via": "geotree",
-   "tiles": 267,
-   "bytes": 3434584
-  },
-  {
-   "id": "lidar_trails",
-   "label": "Trail relief",
-   "kind": "trails",
-   "year": 2020,
-   "maxZoom": 17,
-   "minZoom": 13,
-   "via": "geotree",
-   "tiles": 267,
-   "bytes": 4904298
+   "bytes": 1704518
   },
   {
    "id": "lidar_trails_50cm",
@@ -333,6 +289,50 @@
    "via": "usgs",
    "tiles": 71,
    "bytes": 743262
+  },
+  {
+   "id": "lidar_ground",
+   "label": "Lidar ground",
+   "kind": "ground",
+   "year": 2020,
+   "maxZoom": 17,
+   "minZoom": 13,
+   "via": "geotree",
+   "tiles": 267,
+   "bytes": 2481482
+  },
+  {
+   "id": "lidar_surface",
+   "label": "Lidar surface",
+   "kind": "surface",
+   "year": 2020,
+   "maxZoom": 17,
+   "minZoom": 13,
+   "via": "geotree",
+   "tiles": 267,
+   "bytes": 6458836
+  },
+  {
+   "id": "lidar_canopy",
+   "label": "Canopy height",
+   "kind": "canopy",
+   "year": 2020,
+   "maxZoom": 17,
+   "minZoom": 13,
+   "via": "geotree",
+   "tiles": 267,
+   "bytes": 3547288
+  },
+  {
+   "id": "lidar_trails",
+   "label": "Trail relief",
+   "kind": "trails",
+   "year": 2020,
+   "maxZoom": 17,
+   "minZoom": 13,
+   "via": "geotree",
+   "tiles": 267,
+   "bytes": 4904298
   }
  ]
 }

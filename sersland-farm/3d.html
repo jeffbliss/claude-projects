@@ -16,6 +16,14 @@
   .row input[type=range] { flex: 1; min-width: 0; height: 44px; accent-color: var(--accent); }
   #hint { position: fixed; z-index: 900; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%);
           padding: 6px 14px; border-radius: 999px; background: rgba(0, 0, 0, .6); color: #fff; font-size: .95rem; white-space: nowrap; pointer-events: none; }
+  #flight { position: fixed; z-index: 1100; left: 50%; transform: translateX(-50%); bottom: max(14px, env(safe-area-inset-bottom));
+            width: min(36rem, calc(100vw - 24px)); background: var(--panel); border: 1px solid var(--line); border-radius: 18px;
+            padding: 12px 16px; box-shadow: 0 8px 30px rgba(0, 0, 0, .45); }
+  #flight[hidden] { display: none; }
+  #flight-text { color: var(--text); font-size: 1.1rem; font-variant-numeric: tabular-nums; margin-bottom: 6px; text-align: center; }
+  #flight button { font: inherit; font-weight: 700; min-height: 46px; min-width: 5.2rem; padding: 0 16px; border-radius: 999px; border: 0;
+                   background: var(--accent); color: var(--on-accent); cursor: pointer; }
+  #flight button.second { background: transparent; color: var(--accent); border: 1px solid var(--line); }
 </style>
 <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js" } }</script>
 </head>
@@ -41,10 +49,20 @@
       <span class="label">Make the hills taller</span>
       <div class="row"><input type="range" id="exaggerate" min="1" max="4" step="0.25" value="2" aria-label="Make the hills taller"><output id="exaggerate-out">2×</output></div>
     </div>
+    <button id="fly" type="button" class="plain" hidden>▶ Fly along the trails</button>
     <p id="note"></p>
     <p class="links"><a href="./">Back to the map</a></p>
   </div>
 </section>
+
+<div id="flight" hidden>
+  <p id="flight-text"></p>
+  <div class="row">
+    <button id="flight-pause" type="button">Pause</button>
+    <input type="range" id="flight-at" min="0" max="1000" step="1" value="0" aria-label="Place along the trails">
+    <button id="flight-stop" type="button" class="second">Stop</button>
+  </div>
+</div>
 
 <script type="module" src="view3d.js"></script>
 </body>

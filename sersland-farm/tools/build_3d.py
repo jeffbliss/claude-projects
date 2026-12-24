@@ -16,7 +16,7 @@ Image.MAX_IMAGE_PIXELS = None
 GRID = 640            # height samples per side
 TEXTURE = 4096        # pixels per side of each draped picture
 DRAPES = [("naip_2023_nc", "Photo, 2023"), ("naip_2025_nc", "Photo, 2025"),
-          ("lidar_canopy", "Tree height"), ("lidar_trails", "Trail finder")]
+          ("lidar_canopy", "Tree height"), ("lidar_trails", "Hidden trails")]
 
 
 def mosaic(layer, z, tx0, ty0, tx1, ty1):

@@ -29,8 +29,9 @@ BLOCK = 4            # tiles per side in one download (2048 px)
 BASE_Z = 16          # every layer covers the same whole tiles at this zoom
 MIN_Z = 13           # smallest overview zoom written
 # Flight date of the photo over the farm, from each service's catalog (quarter quad 4309143 SE).
-FLOWN = {2025: "2025-09-08", 2023: "2023-08-30", 2019: "2019-09-24", 2017: "2017-08-12", 2015: "2015-09-30",
-         2014: "2014-09-07", 2013: "2013-07-11", 2011: "2011-07-01", 2010: "2010-09-10", 2009: "2009-09-17",
+# A month alone where the two photo sheets that meet on the farm were flown on different days.
+FLOWN = {2025: "2025-09-08", 2023: "2023-08-30", 2021: "2021-08-22", 2019: "2019-09", 2017: "2017-08-12", 2015: "2015-09",
+         2014: "2014-09", 2013: "2013-07-11", 2011: "2011-07-01", 2010: "2010-09-10", 2009: "2009-09-17",
          2008: "2008-08-15"}
 MARGIN_M = 120       # ground margin around the track
 QUALITY = 82
@@ -106,12 +107,18 @@ GEOPLATFORM = "https://imagery.geoplatform.gov/iipp/rest/services/NAIP/NAIP%s_CO
 USDA = "https://apps.geo.fpac.usda.gov/geo-imagery/rest/services/naip/conus_naip/ImageServer/exportImage?"
 # Iowa DNR: statewide black-and-white mosaics of the 1930s, 1950s, 1960s and 1970s.
 IOWADNR = "https://programs.iowadnr.gov/geospatial/rest/services/reference/imagery%sx/MapServer/export?"
+# Measured against the 2023 photo on roads and buildings: the 1960s mosaic sits about 12 m west of
+# where it should, the 1950s about 4.5 m north (ground metres; these are web-mercator metres).
+# The 1970s mosaic is off by up to 28 m on its east side in a way no single shift corrects.
+DNR_SHIFT = {"photo_1960s": (-16.5, 0.0), "photo_1950s": (0.0, 6.2)}
 SOURCE = "iastate"   # or "geoplatform" (federal copy of NAIP, 2004-2023) or "usda" (newest year only)
 
 
 def export_urls(layer, bbox, px):
     b = ",".join("%.3f" % v for v in bbox)
     if SOURCE == "iowadnr":
+        dx, dy = DNR_SHIFT.get(layer, (0, 0))
+        b = "%.3f,%.3f,%.3f,%.3f" % (bbox[0] + dx, bbox[1] + dy, bbox[2] + dx, bbox[3] + dy)
         return [("iowadnr", IOWADNR % layer.split("_")[1][:4] + urllib.parse.urlencode({
             "bbox": b, "bboxSR": 3857, "imageSR": 3857, "size": "%d,%d" % (px, px), "format": "png24", "f": "image"}))]
     if SOURCE in ("geoplatform", "usda"):
@@ -135,6 +142,31 @@ def export_urls(layer, bbox, px):
 METHOD = {}
 
 
+def despeckle(img):
+    """The old mosaics carry pure white and pure black specks (missing data in the scans).
+    Replace each with the median of its neighbourhood."""
+    import numpy as np
+    from scipy import ndimage
+    a = np.asarray(img.convert("L"))
+    bad = (a >= 252) | (a <= 4)
+    if not bad.any():
+        return img
+    good = np.where(bad, np.nan, a.astype(np.float32))
+    # Median of the good neighbours only, widening where the specks are dense.
+    out = a.astype(np.float32)
+    for size in (5, 9, 17, 33, 65, 129):
+        todo = bad & np.isnan(good)
+        if not todo.any():
+            break
+        w = ndimage.uniform_filter((~np.isnan(good)).astype(np.float32), size)
+        v = ndimage.uniform_filter(np.nan_to_num(good), size)
+        est = v / np.maximum(w, 1e-6)
+        fill = todo & (w > (0.2 if size < 33 else 0.02))
+        good[fill] = est[fill]
+    out = np.where(np.isnan(good), a, good)
+    return Image.fromarray(out.clip(0, 255).astype("uint8")).convert("RGB")
+
+
 def fetch_block(layer, bbox, px, tries=5):
     order = export_urls(layer, bbox, px)
     if layer in METHOD:
@@ -146,6 +178,8 @@ def fetch_block(layer, bbox, px, tries=5):
                 img = http_image(url)
                 if img.size != (px, px):
                     raise ValueError("size %s" % (img.size,))
+                if name == "iowadnr":
+                    img = despeckle(img)
                 METHOD.setdefault(layer, name)
                 return img
             except Exception as e:      # try the next method, then back off
@@ -333,7 +367,7 @@ def main():
         "track": [[track[0], track[1]], [track[2], track[3]]],
         "tileSize": TILE,
         "layers": [have[l[0]] for l in LAYERS if l[0] in have]
-                  + [l for l in meta["layers"] if l["id"].startswith("lidar_")],
+                  + [l for l in meta["layers"] if l["id"].startswith(("lidar_", "topo_"))],
     }
     os.makedirs(os.path.dirname(meta_path), exist_ok=True)
     json.dump(meta, open(meta_path, "w"), indent=1)
