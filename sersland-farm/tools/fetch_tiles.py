@@ -5,7 +5,7 @@ Source: Iowa Geographic Map Server (Iowa State University GIS Facility),
 https://ortho.gis.iastate.edu/ - free NAIP and other orthophotos.
 
 Usage:
-    python3 tools/fetch_tiles.py CACHE_DIR [--wait] [--only naip_2025_nc,...]
+    python3 tools/fetch_tiles.py CACHE_DIR [--wait] [--only naip_2025_nc,...] [--source geoplatform]
 
 Reads  sersland-farm.gpx
 Writes tiles/<layer>/<z>/<x>/<y>.webp and tiles/layers.json
@@ -36,6 +36,7 @@ LAYERS = [
     ("naip_2025_nc", "2025", "nc", 2025, 18),
     ("naip_2025_cir", "2025 infrared", "cir", 2025, 18),
     ("naip_2023_nc", "2023", "nc", 2023, 17),
+    ("naip_2023_cir", "2023 infrared", "cir", 2023, 17),
     ("naip_2021_nc", "2021", "nc", 2021, 17),
     ("naip_2019_nc", "2019", "nc", 2019, 17),
     ("naip_2015_nc", "2015", "nc", 2015, 16),
@@ -84,8 +85,18 @@ def http_image(url, timeout=120):
     return img.convert("RGB")
 
 
+GEOPLATFORM = "https://imagery.geoplatform.gov/iipp/rest/services/NAIP/NAIP%s_CONUS/ImageServer/exportImage?"
+SOURCE = "iastate"   # or "geoplatform": the federal copy of NAIP, 2004-2023
+
+
 def export_urls(layer, bbox, px):
     b = ",".join("%.3f" % v for v in bbox)
+    if SOURCE == "geoplatform":
+        _, year, kind = layer.split("_")
+        return [("geoplatform", GEOPLATFORM % year + urllib.parse.urlencode({
+            "bbox": b, "bboxSR": 3857, "imageSR": 3857, "size": "%d,%d" % (px, px),
+            "bandIds": "3,0,1" if kind == "cir" else "0,1,2", "format": "png",
+            "interpolation": "RSP_BilinearInterpolation", "f": "image"}))]
     rest = HOST + "/rest/services/ortho/%s/ImageServer/exportImage?" % layer + urllib.parse.urlencode({
         "bbox": b, "bboxSR": 3857, "imageSR": 3857, "size": "%d,%d" % (px, px),
         "format": "png", "interpolation": "RSP_BilinearInterpolation", "f": "image"})
@@ -202,6 +213,9 @@ def main():
     args = sys.argv[1:]
     cache = args[0]
     only = None
+    global SOURCE
+    if "--source" in args:
+        SOURCE = args[args.index("--source") + 1]
     if "--only" in args:
         only = args[args.index("--only") + 1].split(",")
     tx0, ty0, tx1, ty1, track = track_extent()
@@ -240,7 +254,8 @@ def main():
             continue
         if info:
             have[lid] = {"id": lid, "label": label, "kind": kind, "year": year,
-                         "maxZoom": top_z, "minZoom": MIN_Z, **info}
+                         "maxZoom": top_z, "minZoom": MIN_Z,
+                         "via": METHOD.get(lid), **info}
     meta = {
         "source": "Iowa Geographic Map Server, Iowa State University GIS Facility (USDA NAIP)",
         "bounds": [[south, west], [north, east]],

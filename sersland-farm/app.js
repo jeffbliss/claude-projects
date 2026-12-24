@@ -51,13 +51,15 @@
   map.setMaxZoom(deepest + 2);
   map.setMaxBounds(bounds.pad(0.5));
   map.attributionControl.setPrefix(false);
-  const credit = 'Imagery: USDA NAIP via <a href="https://ortho.gis.iastate.edu/">Iowa State University GIS Facility</a>';
+  const credit = (def) => 'Imagery: USDA NAIP via ' + (def.via === 'geoplatform'
+    ? '<a href="https://imagery.geoplatform.gov/iipp/rest/services/NAIP">GeoPlatform</a>'
+    : '<a href="https://ortho.gis.iastate.edu/">Iowa State University GIS Facility</a>');
 
   function tileLayer(def, pane) {
     return L.tileLayer('tiles/' + def.id + '/{z}/{x}/{y}.webp', {
       pane, bounds, tileSize: meta.tileSize, zoomOffset: -1,
       minNativeZoom: def.minZoom + 1, maxNativeZoom: def.maxZoom + 1, maxZoom: deepest + 2,
-      attribution: credit, keepBuffer: 3,
+      attribution: credit(def), keepBuffer: 3,
     });
   }
 
