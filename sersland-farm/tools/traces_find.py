@@ -112,13 +112,13 @@ DISCOVERIES = [
     dict(
         id="terrace-farmstead", name="The farmstead under the terraces", kind="Former building site", confidence="Strong evidence",
         text="A whole set of farm buildings stood here, with a yard, shade trees and a curving drive. "
-             "It is in every photo from the 1930s to the 1970s and on the 1981 map. By 2008 it was a crop field. "
+             "It is in every photo from the 1930s to the 1970s and on the 1981 map. By 2004 it was a crop field. "
              "Long curved terraces now cross the hill, one of them right past the old yard.",
         evidence=["Four decades of photos show roofs, trees, a drive from the farm lane and a second lane running west.",
                   "The 1906 map marks a building at the end of a lane within about 350 feet, and the 1981 map still shows buildings.",
                   "The laser survey of 2020 shows smooth farmed ground, with terrace banks 7 to 9 feet high that none of the old photos show."],
         dates=[["1906 map", "A building near here"], ["1930s to 1970s", "Buildings, yard and drive"], ["1981 map", "Buildings still marked"],
-               ["By 2008", "Gone, with terraces in place"]],
+               ["By 2004", "Gone, with terraces in place"]],
         at=(8738, 89752), half=125, outline=[(8706, 89812), (8790, 89812), (8800, 89765), (8768, 89735), (8745, 89700), (8695, 89700), (8695, 89760)],
         arrows=[(8738, 89772, 45)],
         layers=["photo_1950s", "photo_1970s", "lidar_ground", "naip_2023_nc"],
@@ -238,7 +238,7 @@ DISCOVERIES = [
         evidence=["All four sets of old photos show the clump of trees in the same place.",
                   "The state inventory outlines a sinkhole about {hollow} feet across at this spot.",
                   "The laser survey of 2020 measures no hollow there, and the 2023 photo shows an unbroken crop."],
-        dates=[["1930s to 1970s", "A lone clump of trees"], ["By 2008", "Trees gone"], ["2020", "Smooth ground"]],
+        dates=[["1930s to 1970s", "A lone clump of trees"], ["By 2004", "Trees gone"], ["2020", "Smooth ground"]],
         at=(8378, 87905), half=110, arrows=[(8364, 87892, 45)],
         layers=["photo_1930s", "photo_1970s", "lidar_trails_50cm", "naip_2023_nc"],
         chips=[["old", "photo_1930s", "1930s: a lone clump of trees"], ["today", "naip_2023_nc", "2023: crop"],

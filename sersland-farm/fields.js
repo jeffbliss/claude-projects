@@ -77,7 +77,7 @@
           el('div', 'photo', map(f), el('p', '', PHOTO.name + ' North is up. The outline was drawn from the photo. It is not a survey.')),
           el('div', 'facts',
             el('div', '', el('h3', '', 'Soils, with corn rating'), soils),
-            el('p', '', el('b', '', 'Corn rating (CSR2): '), 'about ' + p.csr2 + ' for the field. The scale runs from 5 to 100.'))),
+            el('p', '', el('b', '', 'Corn rating (CSR2): '), 'about ' + p.csr2 + ' for the ground that has a rating. The scale runs from 5 to 100.'))),
         el('section', '', el('h3', '', `${data.label}, ${first} to ${last}`), el('div', 'strip', ...data.years.map((y, i) => box(p, i)))),
         key(p),
         el('p', '', p.summary + ' ' + p.photos.replace('every photo.', 'every air photo since 2004.')),

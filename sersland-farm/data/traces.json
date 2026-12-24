@@ -682,7 +682,7 @@
    "name": "The farmstead under the terraces",
    "kind": "Former building site",
    "confidence": "Strong evidence",
-   "text": "A whole set of farm buildings stood here, with a yard, shade trees and a curving drive. It is in every photo from the 1930s to the 1970s and on the 1981 map. By 2008 it was a crop field. Long curved terraces now cross the hill, one of them right past the old yard.",
+   "text": "A whole set of farm buildings stood here, with a yard, shade trees and a curving drive. It is in every photo from the 1930s to the 1970s and on the 1981 map. By 2004 it was a crop field. Long curved terraces now cross the hill, one of them right past the old yard.",
    "evidence": [
     "Four decades of photos show roofs, trees, a drive from the farm lane and a second lane running west.",
     "The 1906 map marks a building at the end of a lane within about 350 feet, and the 1981 map still shows buildings.",
@@ -702,7 +702,7 @@
      "what": "Buildings still marked"
     },
     {
-     "when": "By 2008",
+     "when": "By 2004",
      "what": "Gone, with terraces in place"
     }
    ],
@@ -1698,7 +1698,7 @@
      "what": "A lone clump of trees"
     },
     {
-     "when": "By 2008",
+     "when": "By 2004",
      "what": "Trees gone"
     },
     {

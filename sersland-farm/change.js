@@ -167,7 +167,7 @@
       return (from ? 'last clearly ' + was(from) + ' in ' + inDate(from.date) : was(a[0]) + ' in ' + inDate(a[a.length - 1].date) + ', but not clearly') + (to ? ', and first reliably ' + was(to) + ' in ' + inDate(to.date) : ', and ' + was(b[0]) + ' by ' + inDate(b[0].date) + ', but not clearly');
     };
     let text;
-    if (runs.length === 1) text = used[0].state === 'woods' ? 'There have been woods here in every photo since ' + start + '.' : 'This has been open ground in every photo since ' + start + '.';
+    if (runs.length === 1) text = used[0].state === 'woods' ? 'There have been woods here in every photo used here since ' + start + '.' : 'This has been open ground in every photo used here since ' + start + '.';
     else if (runs.length === 2) {
       text = 'This spot was ' + turn(runs[0], runs[1]) + '.';
     } else text = runs.map((r, k) => (r[0].state === 'woods' ? (k ? 'woods' : 'Woods stood here') : (k ? open : 'This was open ground')) + ' in ' + (k === runs.length - 1 && r.length > 1 ? inDate(r[0].date) + ' and since' : names(r))).join(', then ') + '.';
@@ -341,7 +341,7 @@
       const list = el('dl', 'fc-levels');
       for (const c of data.confidence) list.append(el('dt', '', c.name), el('dd', '', c.means));
       const flown = el('ul', '');
-      for (const d of data.dates) flown.append(el('li', '', d.label + ': taken ' + d.flown + (d.outOfPlaceFeet ? '. Most things sit within about ' + d.outOfPlaceFeet + ' feet of their true place. Differences under ' + d.trustworthyFeet + ' feet are not counted.' : '.')));
+      for (const d of data.dates) flown.append(el('li', '', d.label + ': taken ' + d.flown + ((d.photos || []).length > 1 ? ', checked with the ' + d.photos.slice(1).map((p) => (p.match(/\d{4}/) || [p])[0]).join(' and ') + ' photo' + (d.photos.length > 2 ? 's' : '') : '') + (d.outOfPlaceFeet ? '. Most things sit within about ' + d.outOfPlaceFeet + ' feet of their true place. Differences under ' + d.trustworthyFeet + ' feet are not counted.' : '.')));
       const link = el('a', '', 'Traces of the Past');
       link.href = 'traces.html';
       const kinds = el('dl', 'fc-levels');
