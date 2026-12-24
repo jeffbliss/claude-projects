@@ -1,0 +1,1670 @@
+{
+ "title": "Traces of the Past",
+ "caution": "Some of these places are on steep ground, near sinkholes or beside old quarry walls. A mark on this map does not mean a place is safe to reach or open to visit.",
+ "photoNote": "The old photos do not line up perfectly with the ground. Near a few of these spots they can sit up to about 90 feet out of place, so look for the shape, not the exact point.",
+ "levels": [
+  {
+   "name": "Strong evidence",
+   "means": "Two or more sources agree, and there is no other good explanation."
+  },
+  {
+   "name": "Likely",
+   "means": "The evidence fits well, but one part of the story is not proven."
+  },
+  {
+   "name": "Possible",
+   "means": "A fair guess. Another explanation could turn out to be right."
+  }
+ ],
+ "overview": {
+  "image": "traces/overview.jpg",
+  "scaleFeet": 1000,
+  "scaleFraction": 0.1036,
+  "spots": [
+   {
+    "n": 1,
+    "x": 0.2341,
+    "y": 0.5914
+   },
+   {
+    "n": 2,
+    "x": 0.139,
+    "y": 0.5813
+   },
+   {
+    "n": 3,
+    "x": 0.3411,
+    "y": 0.5105
+   },
+   {
+    "n": 4,
+    "x": 0.178,
+    "y": 0.5692
+   },
+   {
+    "n": 5,
+    "x": 0.1889,
+    "y": 0.6316
+   },
+   {
+    "n": 6,
+    "x": 0.7312,
+    "y": 0.1715
+   },
+   {
+    "n": 7,
+    "x": 0.861,
+    "y": 0.2479
+   },
+   {
+    "n": 8,
+    "x": 0.5671,
+    "y": 0.7914
+   },
+   {
+    "n": 9,
+    "x": 0.5542,
+    "y": 0.84
+   },
+   {
+    "n": 10,
+    "x": 0.5076,
+    "y": 0.1412
+   },
+   {
+    "n": 11,
+    "x": 0.5365,
+    "y": 0.1285
+   },
+   {
+    "n": 12,
+    "x": 0.1695,
+    "y": 0.8883
+   },
+   {
+    "n": 13,
+    "x": 0.352,
+    "y": 0.5976
+   },
+   {
+    "n": 14,
+    "x": 0.6089,
+    "y": 0.6903
+   }
+  ]
+ },
+ "discoveries": [
+  {
+   "n": 1,
+   "id": "curved-road",
+   "name": "The highway that went around",
+   "kind": "Old road",
+   "confidence": "Strong evidence",
+   "text": "Before today’s straight highway was built, the main road swung in a long curve across the creek here. The built-up roadbed is still in place, about 40 feet wide on top. The gravel lane that the recorded route follows runs right along it.",
+   "evidence": [
+    "The 1930s, 1950s and 1960s photos show the curve as a wide white road with no straight highway beside it.",
+    "The photo of September 26, 1975 shows the straight highway finished.",
+    "The laser survey shows the old bank standing about 22 feet above the low ground on its south side."
+   ],
+   "dates": [
+    {
+     "when": "1930s to 1960s",
+     "what": "Main road in every photo"
+    },
+    {
+     "when": "By September 1975",
+     "what": "Replaced by the straight highway"
+    },
+    {
+     "when": "Today",
+     "what": "A gravel lane"
+    }
+   ],
+   "lat": 43.239483,
+   "lon": -91.678742,
+   "zoom": 16.5,
+   "line": [
+    [
+     [
+      43.239772,
+      -91.683477
+     ],
+     [
+      43.239552,
+      -91.682324
+     ],
+     [
+      43.239408,
+      -91.681527
+     ],
+     [
+      43.239282,
+      -91.68079
+     ],
+     [
+      43.239247,
+      -91.680065
+     ],
+     [
+      43.239301,
+      -91.679337
+     ],
+     [
+      43.239483,
+      -91.678742
+     ],
+     [
+      43.239667,
+      -91.678294
+     ],
+     [
+      43.239842,
+      -91.677859
+     ],
+     [
+      43.240063,
+      -91.677497
+     ],
+     [
+      43.240406,
+      -91.676788
+     ],
+     [
+      43.240658,
+      -91.675994
+     ],
+     [
+      43.240793,
+      -91.675203
+     ]
+    ]
+   ],
+   "routeFeet": 0,
+   "layers": [
+    "photo_1950s",
+    "lidar_ground",
+    "naip_2023_nc"
+   ],
+   "images": [
+    {
+     "role": "old",
+     "src": "traces/curved-road_old.jpg",
+     "layer": "photo_1950s",
+     "caption": "1950s: the curve is the main road",
+     "acrossFeet": 1440.0,
+     "barFeet": 500
+    },
+    {
+     "role": "today",
+     "src": "traces/curved-road_today.jpg",
+     "layer": "naip_2023_nc",
+     "caption": "2023: a lane in the trees",
+     "acrossFeet": 1440.0,
+     "barFeet": 500
+    },
+    {
+     "role": "ground",
+     "src": "traces/curved-road_ground.jpg",
+     "layer": "ground",
+     "caption": "The bare ground: the bank still carries the curve",
+     "acrossFeet": 1440.0,
+     "barFeet": 500
+    },
+    {
+     "role": "old2",
+     "src": "traces/curved-road_old2.jpg",
+     "layer": "photo_1930s",
+     "caption": "1930s",
+     "acrossFeet": 1440.0,
+     "barFeet": 500
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "id": "ditched-road",
+   "name": "The road before that road",
+   "kind": "Old road",
+   "confidence": "Strong evidence",
+   "text": "In the woods just north of the old curve lies a short piece of an even older road. Its flat bed and the ditch on each side are still sharp for about 260 feet, then stop at the edge of what used to be a field. The 1906 map draws the main road slanting down the hill at about this spot.",
+   "evidence": [
+    "The laser survey shows a level bed about 40 feet wide between two straight ditches. Nature does not make that shape.",
+    "The 1906 map shows the main road bending southeast here, down into the creek valley.",
+    "In the 1930s photo a dark band crosses the field in line with it, and the main road had already moved to the curve."
+   ],
+   "dates": [
+    {
+     "when": "1906 map",
+     "what": "A road is drawn at about this place"
+    },
+    {
+     "when": "1930s",
+     "what": "Already out of use; its line shows in the field"
+    },
+    {
+     "when": "1970s",
+     "what": "Under trees"
+    }
+   ],
+   "lat": 43.239847,
+   "lon": -91.682182,
+   "zoom": 18.5,
+   "line": [
+    [
+     [
+      43.240085,
+      -91.68251
+     ],
+     [
+      43.239847,
+      -91.682182
+     ],
+     [
+      43.239591,
+      -91.681831
+     ]
+    ]
+   ],
+   "routeFeet": 410,
+   "layers": [
+    "lidar_trails_50cm",
+    "photo_1930s",
+    "topo_1906",
+    "naip_2023_nc"
+   ],
+   "images": [
+    {
+     "role": "old",
+     "src": "traces/ditched-road_old.jpg",
+     "layer": "photo_1930s",
+     "caption": "1930s: a dark band runs up through the field",
+     "acrossFeet": 690.0,
+     "barFeet": 200
+    },
+    {
+     "role": "today",
+     "src": "traces/ditched-road_today.jpg",
+     "layer": "naip_2023_nc",
+     "caption": "2023: nothing to see from above",
+     "acrossFeet": 690.0,
+     "barFeet": 200
+    },
+    {
+     "role": "ground",
+     "src": "traces/ditched-road_ground.jpg",
+     "layer": "ground",
+     "caption": "The bare ground: a roadbed between two ditches",
+     "acrossFeet": 690.0,
+     "barFeet": 200
+    },
+    {
+     "role": "old2",
+     "src": "traces/ditched-road_old2.jpg",
+     "layer": "topo_1906",
+     "caption": "The 1906 map (wider view)",
+     "acrossFeet": 2170.0,
+     "barFeet": 500
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "id": "hill-cut",
+   "name": "The old road up the hill",
+   "kind": "Old road",
+   "confidence": "Strong evidence",
+   "text": "North of the highway, the recorded route climbs through the woods in a broad cut. In the 1930s photo that cut is a bright, bare road, nearly as wide as the main road. It ran on east across what is now a field. It may be an earlier line of the main road, or the way to a neighboring farm.",
+   "evidence": [
+    "The 1930s photo shows a wide, pale road here. By the 1950s it had narrowed to a lane between two rows of trees.",
+    "The laser survey shows a level bed about 50 feet wide, cut as much as 15 feet into the hill on the upper side.",
+    "It lies too far north to be the road drawn on the 1906 map, so its age is not known."
+   ],
+   "dates": [
+    {
+     "when": "1930s",
+     "what": "Wide and bare"
+    },
+    {
+     "when": "1950s",
+     "what": "A lane with trees on both sides"
+    },
+    {
+     "when": "1970s to today",
+     "what": "Under trees"
+    }
+   ],
+   "lat": 43.242031,
+   "lon": -91.674807,
+   "zoom": 17.5,
+   "line": [
+    [
+     [
+      43.241296,
+      -91.67587
+     ],
+     [
+      43.241696,
+      -91.675368
+     ],
+     [
+      43.242031,
+      -91.674807
+     ],
+     [
+      43.242269,
+      -91.674309
+     ],
+     [
+      43.242426,
+      -91.673874
+     ],
+     [
+      43.242528,
+      -91.673379
+     ]
+    ]
+   ],
+   "routeFeet": 10,
+   "layers": [
+    "photo_1930s",
+    "lidar_trails_50cm",
+    "naip_2023_nc"
+   ],
+   "images": [
+    {
+     "role": "old",
+     "src": "traces/hill-cut_old.jpg",
+     "layer": "photo_1930s",
+     "caption": "1930s: a wide, bare road",
+     "acrossFeet": 980.0,
+     "barFeet": 200
+    },
+    {
+     "role": "today",
+     "src": "traces/hill-cut_today.jpg",
+     "layer": "naip_2023_nc",
+     "caption": "2023: closed over by trees",
+     "acrossFeet": 980.0,
+     "barFeet": 200
+    },
+    {
+     "role": "ground",
+     "src": "traces/hill-cut_ground.jpg",
+     "layer": "ground",
+     "caption": "The bare ground: a broad cut in the hillside",
+     "acrossFeet": 980.0,
+     "barFeet": 200
+    },
+    {
+     "role": "old2",
+     "src": "traces/hill-cut_old2.jpg",
+     "layer": "photo_1950s",
+     "caption": "1950s: down to a lane",
+     "acrossFeet": 980.0,
+     "barFeet": 200
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "id": "moved-creek",
+   "name": "The creek that was moved",
+   "kind": "Old creek channel",
+   "confidence": "Strong evidence",
+   "text": "The creek used to wander through the middle of this horseshoe bend in tight loops. By 1975 it ran in one smooth channel close under the hill, where it is today. The highway fill now covers the ground where the loops were, so it was most likely moved to make room for the road.",
+   "evidence": [
+    "The 1930s, 1950s and 1960s photos all show the looping creek in the open bottom.",
+    "The photo of September 26, 1975 shows the new channel and the finished highway together.",
+    "The laser survey shows today’s channel as an even curve, with no sign of the loops beside the highway bank."
+   ],
+   "dates": [
+    {
+     "when": "1930s to 1960s",
+     "what": "Looping through the bottom"
+    },
+    {
+     "when": "By September 1975",
+     "what": "In its present channel"
+    }
+   ],
+   "lat": 43.240218,
+   "lon": -91.680758,
+   "zoom": 17.5,
+   "note": "The dashed line is the old course, traced from the 1930s photo. It is close, not exact. The number sits just south of it, on farm ground.",
+   "line": [
+    [
+     [
+      43.241664,
+      -91.681232
+     ],
+     [
+      43.241421,
+      -91.681237
+     ],
+     [
+      43.241264,
+      -91.681647
+     ],
+     [
+      43.241028,
+      -91.681504
+     ],
+     [
+      43.241023,
+      -91.681098
+     ],
+     [
+      43.24078,
+      -91.681066
+     ],
+     [
+      43.240565,
+      -91.681145
+     ],
+     [
+      43.240506,
+      -91.680776
+     ],
+     [
+      43.240774,
+      -91.680586
+     ],
+     [
+      43.240817,
+      -91.680376
+     ],
+     [
+      43.240734,
+      -91.679417
+     ],
+     [
+      43.240565,
+      -91.678841
+     ],
+     [
+      43.240078,
+      -91.677977
+     ]
+    ]
+   ],
+   "routeFeet": 0,
+   "layers": [
+    "photo_1950s",
+    "lidar_ground",
+    "naip_2023_nc",
+    "topo_1975"
+   ],
+   "images": [
+    {
+     "role": "old",
+     "src": "traces/moved-creek_old.jpg",
+     "layer": "photo_1950s",
+     "caption": "1950s: the creek loops through the bottom",
+     "acrossFeet": 1210.0,
+     "barFeet": 500
+    },
+    {
+     "role": "today",
+     "src": "traces/moved-creek_today.jpg",
+     "layer": "naip_2023_nc",
+     "caption": "2023: highway in the middle, creek under the trees",
+     "acrossFeet": 1210.0,
+     "barFeet": 500
+    },
+    {
+     "role": "ground",
+     "src": "traces/moved-creek_ground.jpg",
+     "layer": "ground",
+     "caption": "The bare ground: one smooth channel around the outside",
+     "acrossFeet": 1210.0,
+     "barFeet": 500
+    },
+    {
+     "role": "old2",
+     "src": "traces/moved-creek_old2.jpg",
+     "layer": "topo_1975",
+     "caption": "September 26, 1975 (a coarse print)",
+     "acrossFeet": 1210.0,
+     "barFeet": 500
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "id": "map-building",
+   "name": "The building on the 1906 map",
+   "kind": "Former building site",
+   "confidence": "Likely",
+   "text": "The 1906 map puts a building on the slope just south of the old curve. The 1930s photo still shows a small light-colored building here among a few trees, at the end of its own lane. In the 1950s photo no roof or lane can be made out. A short ramp where the lane left the road is still there.",
+   "evidence": [
+    "A black square, the sign for a building, stands within about 150 feet of here on the 1906 map. That is as close as that map can be trusted.",
+    "The 1930s photo shows a pale roof, its shadow, trees around it, and a lane curving in from the road.",
+    "The laser survey shows the lane’s ramp across the ditch, and a round hollow about 16 feet wide beside the building’s spot. The state lists that hollow as a sinkhole."
+   ],
+   "dates": [
+    {
+     "when": "1906 map",
+     "what": "Building marked"
+    },
+    {
+     "when": "1930s",
+     "what": "Building and lane visible"
+    },
+    {
+     "when": "1950s",
+     "what": "No roof or lane to be seen"
+    }
+   ],
+   "lat": 43.238215,
+   "lon": -91.680407,
+   "zoom": 18.5,
+   "line": [
+    [
+     [
+      43.239125,
+      -91.680437
+     ],
+     [
+      43.238972,
+      -91.68044
+     ],
+     [
+      43.238827,
+      -91.680345
+     ],
+     [
+      43.238627,
+      -91.680201
+     ],
+     [
+      43.238401,
+      -91.680144
+     ],
+     [
+      43.238158,
+      -91.680174
+     ],
+     [
+      43.238015,
+      -91.680239
+     ]
+    ]
+   ],
+   "routeFeet": 0,
+   "layers": [
+    "photo_1930s",
+    "topo_1906",
+    "lidar_trails_50cm",
+    "naip_2023_nc"
+   ],
+   "images": [
+    {
+     "role": "old",
+     "src": "traces/map-building_old.jpg",
+     "layer": "photo_1930s",
+     "caption": "1930s: a small building and its lane",
+     "acrossFeet": 620.0,
+     "barFeet": 200
+    },
+    {
+     "role": "today",
+     "src": "traces/map-building_today.jpg",
+     "layer": "naip_2023_nc",
+     "caption": "2023: trees and pasture",
+     "acrossFeet": 620.0,
+     "barFeet": 200
+    },
+    {
+     "role": "ground",
+     "src": "traces/map-building_ground.jpg",
+     "layer": "ground",
+     "caption": "The bare ground: the ramp and the hollow",
+     "acrossFeet": 620.0,
+     "barFeet": 200
+    },
+    {
+     "role": "old2",
+     "src": "traces/map-building_old2.jpg",
+     "layer": "topo_1906",
+     "caption": "The 1906 map (wider view)",
+     "acrossFeet": 2170.0,
+     "barFeet": 500
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "id": "terrace-farmstead",
+   "name": "The farmstead under the terraces",
+   "kind": "Former building site",
+   "confidence": "Strong evidence",
+   "text": "A whole set of farm buildings stood here, with a yard, shade trees and a curving drive. It is in every photo from the 1930s to the 1970s and on the 1981 map. By 2008 it was a crop field. Long curved terraces now cross the hill, one of them right past the old yard.",
+   "evidence": [
+    "Four decades of photos show roofs, trees, a drive from the farm lane and a second lane running west.",
+    "The 1906 map marks a building at the end of a lane within about 350 feet, and the 1981 map still shows buildings.",
+    "The laser survey of 2020 shows smooth farmed ground, with terrace banks 7 to 9 feet high that none of the old photos show."
+   ],
+   "dates": [
+    {
+     "when": "1906 map",
+     "what": "A building near here"
+    },
+    {
+     "when": "1930s to 1970s",
+     "what": "Buildings, yard and drive"
+    },
+    {
+     "when": "1981 map",
+     "what": "Buildings still marked"
+    },
+    {
+     "when": "By 2008",
+     "what": "Gone, with terraces in place"
+    }
+   ],
+   "lat": 43.252732,
+   "lon": -91.660432,
+   "zoom": 17.5,
+   "outline": [
+    [
+     [
+      43.253277,
+      -91.660815
+     ],
+     [
+      43.253265,
+      -91.65978
+     ],
+     [
+      43.25284,
+      -91.659666
+     ],
+     [
+      43.252575,
+      -91.660066
+     ],
+     [
+      43.252263,
+      -91.660356
+     ],
+     [
+      43.25227,
+      -91.660972
+     ],
+     [
+      43.252811,
+      -91.66096
+     ],
+     [
+      43.253277,
+      -91.660815
+     ]
+    ]
+   ],
+   "routeFeet": 30,
+   "layers": [
+    "photo_1950s",
+    "photo_1970s",
+    "lidar_ground",
+    "naip_2023_nc"
+   ],
+   "images": [
+    {
+     "role": "old",
+     "src": "traces/terrace-farmstead_old.jpg",
+     "layer": "photo_1950s",
+     "caption": "1950s: buildings, trees and lanes",
+     "acrossFeet": 820.0,
+     "barFeet": 200
+    },
+    {
+     "role": "today",
+     "src": "traces/terrace-farmstead_today.jpg",
+     "layer": "naip_2023_nc",
+     "caption": "2023: crops and terraces",
+     "acrossFeet": 820.0,
+     "barFeet": 200
+    },
+    {
+     "role": "ground",
+     "src": "traces/terrace-farmstead_ground.jpg",
+     "layer": "ground",
+     "caption": "The bare ground: terrace banks, no foundations",
+     "acrossFeet": 820.0,
+     "barFeet": 200
+    },
+    {
+     "role": "old2",
+     "src": "traces/terrace-farmstead_old2.jpg",
+     "layer": "photo_1930s",
+     "caption": "1930s",
+     "acrossFeet": 820.0,
+     "barFeet": 200
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "id": "two-woods",
+   "name": "The two woods that vanished",
+   "kind": "Cleared woodland",
+   "confidence": "Strong evidence",
+   "text": "Two thick patches of timber once stood in this field, with a track winding between them. Both are there in the 1950s photo. The 1960s photo seems to catch the clearing just done: pale bare ground, with a ribbon of brush left along each wet draw. A little brush along those draws is all that is left.",
+   "evidence": [
+    "The 1930s and 1950s photos show both patches, about 7 and 4 acres.",
+    "The 1960s photo shows bare ground in almost exactly the same two shapes.",
+    "The 1970s photo and every later one shows field here."
+   ],
+   "dates": [
+    {
+     "when": "1930s and 1950s",
+     "what": "Two stands of trees"
+    },
+    {
+     "when": "1960s",
+     "what": "Freshly cleared"
+    },
+    {
+     "when": "1970s to today",
+     "what": "Field"
+    }
+   ],
+   "lat": 43.250229,
+   "lon": -91.655782,
+   "zoom": 17.5,
+   "outline": [
+    [
+     [
+      43.251939,
+      -91.657284
+     ],
+     [
+      43.251282,
+      -91.657298
+     ],
+     [
+      43.25083,
+      -91.657148
+     ],
+     [
+      43.250617,
+      -91.656672
+     ],
+     [
+      43.250558,
+      -91.656218
+     ],
+     [
+      43.250631,
+      -91.655526
+     ],
+     [
+      43.250815,
+      -91.655128
+     ],
+     [
+      43.251145,
+      -91.654825
+     ],
+     [
+      43.25143,
+      -91.65456
+     ],
+     [
+      43.251906,
+      -91.654513
+     ],
+     [
+      43.251939,
+      -91.657284
+     ]
+    ],
+    [
+     [
+      43.249791,
+      -91.656062
+     ],
+     [
+      43.24992,
+      -91.655604
+     ],
+     [
+      43.249889,
+      -91.655222
+     ],
+     [
+      43.249636,
+      -91.655191
+     ],
+     [
+      43.249549,
+      -91.654663
+     ],
+     [
+      43.249062,
+      -91.654637
+     ],
+     [
+      43.248641,
+      -91.654794
+     ],
+     [
+      43.248638,
+      -91.656063
+     ],
+     [
+      43.248591,
+      -91.656643
+     ],
+     [
+      43.249084,
+      -91.656509
+     ],
+     [
+      43.249305,
+      -91.656085
+     ],
+     [
+      43.249791,
+      -91.656062
+     ]
+    ]
+   ],
+   "routeFeet": 0,
+   "layers": [
+    "photo_1950s",
+    "photo_1960s",
+    "naip_2023_nc",
+    "lidar_ground"
+   ],
+   "images": [
+    {
+     "role": "old",
+     "src": "traces/two-woods_old.jpg",
+     "layer": "photo_1950s",
+     "caption": "1950s: two stands of timber",
+     "acrossFeet": 1280.0,
+     "barFeet": 500
+    },
+    {
+     "role": "today",
+     "src": "traces/two-woods_today.jpg",
+     "layer": "naip_2023_nc",
+     "caption": "2023: field strips",
+     "acrossFeet": 1280.0,
+     "barFeet": 500
+    },
+    {
+     "role": "ground",
+     "src": "traces/two-woods_ground.jpg",
+     "layer": "ground",
+     "caption": "The bare ground: only the draws remain",
+     "acrossFeet": 1280.0,
+     "barFeet": 500
+    },
+    {
+     "role": "old2",
+     "src": "traces/two-woods_old2.jpg",
+     "layer": "photo_1960s",
+     "caption": "1960s: just cleared",
+     "acrossFeet": 1280.0,
+     "barFeet": 500
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "id": "growing-quarry",
+   "name": "The quarry that began as a scratch",
+   "kind": "Quarry",
+   "confidence": "Strong evidence",
+   "text": "In the 1930s this was a small white pit above the creek, about 100 feet across. It grew through the 1950s and 1970s photos into the long double trench you see now. The rock faces drop about 40 feet on the west side and 60 feet or more on the east.",
+   "evidence": [
+    "Each photo from the 1930s on shows the white, freshly dug rock covering different ground, working north.",
+    "The 1981 map marks a quarry here with crossed picks.",
+    "The laser survey shows two flat floors side by side, the eastern one about 17 feet lower."
+   ],
+   "dates": [
+    {
+     "when": "1930s",
+     "what": "A small pit"
+    },
+    {
+     "when": "1950s",
+     "what": "Several times larger, with a stone yard to the south"
+    },
+    {
+     "when": "1970s",
+     "what": "Dug north to the fence line"
+    },
+    {
+     "when": "1981 map",
+     "what": "Marked as a quarry"
+    }
+   ],
+   "lat": 43.232934,
+   "lon": -91.666814,
+   "zoom": 17.5,
+   "outline": [
+    [
+     [
+      43.233776,
+      -91.667202
+     ],
+     [
+      43.233782,
+      -91.666217
+     ],
+     [
+      43.233061,
+      -91.66611
+     ],
+     [
+      43.23234,
+      -91.666051
+     ],
+     [
+      43.232117,
+      -91.666253
+     ],
+     [
+      43.232121,
+      -91.666623
+     ],
+     [
+      43.232529,
+      -91.666811
+     ],
+     [
+      43.233072,
+      -91.667095
+     ],
+     [
+      43.233776,
+      -91.667202
+     ]
+    ]
+   ],
+   "routeFeet": 20,
+   "layers": [
+    "photo_1930s",
+    "photo_1950s",
+    "photo_1970s",
+    "lidar_ground",
+    "naip_2023_nc"
+   ],
+   "images": [
+    {
+     "role": "old",
+     "src": "traces/growing-quarry_old.jpg",
+     "layer": "photo_1930s",
+     "caption": "1930s: one small white pit",
+     "acrossFeet": 1080.0,
+     "barFeet": 200
+    },
+    {
+     "role": "today",
+     "src": "traces/growing-quarry_today.jpg",
+     "layer": "naip_2023_nc",
+     "caption": "2023: trees in the old workings",
+     "acrossFeet": 1080.0,
+     "barFeet": 200
+    },
+    {
+     "role": "ground",
+     "src": "traces/growing-quarry_ground.jpg",
+     "layer": "ground",
+     "caption": "The bare ground: two deep trenches",
+     "acrossFeet": 1080.0,
+     "barFeet": 200
+    },
+    {
+     "role": "old2",
+     "src": "traces/growing-quarry_old2.jpg",
+     "layer": "photo_1950s",
+     "caption": "1950s: much larger",
+     "acrossFeet": 1080.0,
+     "barFeet": 200
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "id": "old-creek-bend",
+   "name": "Where the creek once swung wide",
+   "kind": "Old creek channel",
+   "confidence": "Likely",
+   "text": "A curved bank about 12 feet high runs through the pasture, well back from the creek. It looks like the outside of an old creek bend. The creek must have left it long ago, because every photo since the 1930s shows the water where it is now.",
+   "evidence": [
+    "The laser survey shows a smooth, steep curve with a flat floor at its foot, about 3 feet above today’s creek bed.",
+    "The bank meets the creek at both ends, as an abandoned bend would.",
+    "No photo or map shows water along it, so its age is not known."
+   ],
+   "dates": [
+    {
+     "when": "Before the 1930s",
+     "what": "Already dry in the oldest photo"
+    }
+   ],
+   "lat": 43.231382,
+   "lon": -91.667316,
+   "zoom": 18.5,
+   "line": [
+    [
+     [
+      43.231918,
+      -91.666984
+     ],
+     [
+      43.231768,
+      -91.667209
+     ],
+     [
+      43.231589,
+      -91.667349
+     ],
+     [
+      43.231383,
+      -91.667378
+     ],
+     [
+      43.231138,
+      -91.667284
+     ],
+     [
+      43.230893,
+      -91.667068
+     ],
+     [
+      43.230656,
+      -91.666827
+     ],
+     [
+      43.230456,
+      -91.666659
+     ]
+    ]
+   ],
+   "routeFeet": 30,
+   "layers": [
+    "lidar_ground",
+    "lidar_trails_50cm",
+    "photo_1930s",
+    "naip_2023_nc"
+   ],
+   "images": [
+    {
+     "role": "old",
+     "src": "traces/old-creek-bend_old.jpg",
+     "layer": "photo_1930s",
+     "caption": "1930s: the creek already runs to the west",
+     "acrossFeet": 620.0,
+     "barFeet": 200
+    },
+    {
+     "role": "today",
+     "src": "traces/old-creek-bend_today.jpg",
+     "layer": "naip_2023_nc",
+     "caption": "2023: open pasture",
+     "acrossFeet": 620.0,
+     "barFeet": 200
+    },
+    {
+     "role": "ground",
+     "src": "traces/old-creek-bend_ground.jpg",
+     "layer": "ground",
+     "caption": "The bare ground: a curved bank with a flat floor",
+     "acrossFeet": 620.0,
+     "barFeet": 200
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "id": "valley-field",
+   "name": "The field on the valley floor",
+   "kind": "Old field",
+   "confidence": "Strong evidence",
+   "text": "In the 1930s someone was farming the bottom of this narrow valley. Two long, pale strips curve between the wooded hillsides, with a narrow waterway between them. By the 1950s they were grass, and they have been open pasture ever since.",
+   "evidence": [
+    "The 1930s photo shows two strips with crisp edges, lighter than the pasture around them.",
+    "The 1950s photo shows an even pasture in the same place.",
+    "The laser survey shows no plow marks, so the photo is the only record of it."
+   ],
+   "dates": [
+    {
+     "when": "1930s",
+     "what": "Two strips, worked or freshly cut"
+    },
+    {
+     "when": "1950s to today",
+     "what": "Pasture"
+    }
+   ],
+   "lat": 43.253799,
+   "lon": -91.668515,
+   "zoom": 17.5,
+   "outline": [
+    [
+     [
+      43.25507,
+      -91.669387
+     ],
+     [
+      43.255066,
+      -91.66903
+     ],
+     [
+      43.25443,
+      -91.6686
+     ],
+     [
+      43.253887,
+      -91.668291
+     ],
+     [
+      43.253252,
+      -91.667936
+     ],
+     [
+      43.252709,
+      -91.667726
+     ],
+     [
+      43.252261,
+      -91.667908
+     ],
+     [
+      43.25276,
+      -91.668193
+     ],
+     [
+      43.253256,
+      -91.668256
+     ],
+     [
+      43.253818,
+      -91.668564
+     ],
+     [
+      43.25439,
+      -91.66902
+     ],
+     [
+      43.25507,
+      -91.669387
+     ]
+    ],
+    [
+     [
+      43.254984,
+      -91.669721
+     ],
+     [
+      43.254936,
+      -91.669525
+     ],
+     [
+      43.254303,
+      -91.669243
+     ],
+     [
+      43.253712,
+      -91.668763
+     ],
+     [
+      43.253168,
+      -91.66843
+     ],
+     [
+      43.252628,
+      -91.668491
+     ],
+     [
+      43.253081,
+      -91.668679
+     ],
+     [
+      43.253714,
+      -91.668948
+     ],
+     [
+      43.254349,
+      -91.669365
+     ],
+     [
+      43.254984,
+      -91.669721
+     ]
+    ]
+   ],
+   "routeFeet": 0,
+   "layers": [
+    "photo_1930s",
+    "photo_1950s",
+    "naip_2023_nc",
+    "lidar_ground"
+   ],
+   "images": [
+    {
+     "role": "old",
+     "src": "traces/valley-field_old.jpg",
+     "layer": "photo_1930s",
+     "caption": "1930s: two pale strips on the valley floor",
+     "acrossFeet": 1080.0,
+     "barFeet": 200
+    },
+    {
+     "role": "today",
+     "src": "traces/valley-field_today.jpg",
+     "layer": "naip_2023_nc",
+     "caption": "2023: pasture between the woods",
+     "acrossFeet": 1080.0,
+     "barFeet": 200
+    },
+    {
+     "role": "ground",
+     "src": "traces/valley-field_ground.jpg",
+     "layer": "ground",
+     "caption": "The bare ground: a smooth valley floor",
+     "acrossFeet": 1080.0,
+     "barFeet": 200
+    },
+    {
+     "role": "old2",
+     "src": "traces/valley-field_old2.jpg",
+     "layer": "photo_1950s",
+     "caption": "1950s: back to grass",
+     "acrossFeet": 1080.0,
+     "barFeet": 200
+    }
+   ]
+  },
+  {
+   "n": 11,
+   "id": "hill-road",
+   "name": "The hill road in the trees",
+   "kind": "Old lane",
+   "confidence": "Likely",
+   "text": "A narrow shelf slants up the east side of the valley, climbing about 125 feet to the upper field. The recorded route uses it today. A pale line in the 1930s photo, in just the right place, says the lower part was a lane even then. It probably led from the upper field down to the strips on the valley floor.",
+   "evidence": [
+    "The laser survey shows a level shelf about 15 to 20 feet wide, close to 1,000 feet long, with a steady slope.",
+    "The 1930s photo shows a bright lane along its lower end, on a hillside that was still mostly open.",
+    "By the 1970s trees had covered it from above."
+   ],
+   "dates": [
+    {
+     "when": "1930s",
+     "what": "Lower part visible as a lane"
+    },
+    {
+     "when": "1970s",
+     "what": "Under trees"
+    },
+    {
+     "when": "2021",
+     "what": "Part of the recorded route"
+    }
+   ],
+   "lat": 43.254192,
+   "lon": -91.667459,
+   "zoom": 17.5,
+   "line": [
+    [
+     [
+      43.255222,
+      -91.668533
+     ],
+     [
+      43.255086,
+      -91.668413
+     ],
+     [
+      43.254833,
+      -91.668345
+     ],
+     [
+      43.254678,
+      -91.668237
+     ],
+     [
+      43.254495,
+      -91.667995
+     ],
+     [
+      43.25433,
+      -91.667703
+     ],
+     [
+      43.254174,
+      -91.66741
+     ],
+     [
+      43.253826,
+      -91.666962
+     ],
+     [
+      43.253461,
+      -91.666551
+     ],
+     [
+      43.253097,
+      -91.666251
+     ],
+     [
+      43.252781,
+      -91.666172
+     ]
+    ]
+   ],
+   "routeFeet": 0,
+   "layers": [
+    "lidar_trails_50cm",
+    "photo_1930s",
+    "naip_2023_nc"
+   ],
+   "images": [
+    {
+     "role": "old",
+     "src": "traces/hill-road_old.jpg",
+     "layer": "photo_1930s",
+     "caption": "1930s: a bright lane on an open hillside",
+     "acrossFeet": 1080.0,
+     "barFeet": 200
+    },
+    {
+     "role": "today",
+     "src": "traces/hill-road_today.jpg",
+     "layer": "naip_2023_nc",
+     "caption": "2023: hidden by the trees",
+     "acrossFeet": 1080.0,
+     "barFeet": 200
+    },
+    {
+     "role": "ground",
+     "src": "traces/hill-road_ground.jpg",
+     "layer": "ground",
+     "caption": "The bare ground: a shelf climbing the hill",
+     "acrossFeet": 1080.0,
+     "barFeet": 200
+    },
+    {
+     "role": "old2",
+     "src": "traces/hill-road_old2.jpg",
+     "layer": "photo_1970s",
+     "caption": "1970s: closing over",
+     "acrossFeet": 1080.0,
+     "barFeet": 200
+    }
+   ]
+  },
+  {
+   "n": 12,
+   "id": "curved-fields",
+   "name": "The fields that learned to curve",
+   "kind": "Old field lines",
+   "confidence": "Strong evidence",
+   "text": "In the 1930s this big field was cut into straight-sided squares by fences. By the 1950s the squares were gone, and ribbons of different crops curved around the hills instead. That is contour strip farming, which slows rain so it does not carry the soil away. The field is still farmed in curves.",
+   "evidence": [
+    "The 1930s photo shows a straight north-south fence line, corners and a square field.",
+    "The 1950s photo shows long curved strips from edge to edge. Two trees still mark the old fence line.",
+    "The plow marks in the laser survey of 2020 follow the curves."
+   ],
+   "dates": [
+    {
+     "when": "1930s",
+     "what": "Straight fences and square fields"
+    },
+    {
+     "when": "1950s",
+     "what": "Curved strips"
+    },
+    {
+     "when": "Today",
+     "what": "Curved strips"
+    }
+   ],
+   "lat": 43.229995,
+   "lon": -91.681286,
+   "zoom": 16.5,
+   "line": [
+    [
+     [
+      43.232966,
+      -91.681247
+     ],
+     [
+      43.230895,
+      -91.681267
+     ],
+     [
+      43.229544,
+      -91.68121
+     ],
+     [
+      43.227967,
+      -91.681145
+     ],
+     [
+      43.226932,
+      -91.681118
+     ]
+    ]
+   ],
+   "routeFeet": 1480,
+   "layers": [
+    "photo_1930s",
+    "photo_1950s",
+    "naip_2023_nc",
+    "lidar_ground"
+   ],
+   "images": [
+    {
+     "role": "old",
+     "src": "traces/curved-fields_old.jpg",
+     "layer": "photo_1930s",
+     "caption": "1930s: straight fences",
+     "acrossFeet": 1970.0,
+     "barFeet": 500
+    },
+    {
+     "role": "today",
+     "src": "traces/curved-fields_today.jpg",
+     "layer": "naip_2023_nc",
+     "caption": "2023: still farmed in curves",
+     "acrossFeet": 1970.0,
+     "barFeet": 500
+    },
+    {
+     "role": "ground",
+     "src": "traces/curved-fields_ground.jpg",
+     "layer": "ground",
+     "caption": "The bare ground: curved plow marks",
+     "acrossFeet": 1970.0,
+     "barFeet": 500
+    },
+    {
+     "role": "old2",
+     "src": "traces/curved-fields_old2.jpg",
+     "layer": "photo_1950s",
+     "caption": "1950s: strips on the contour",
+     "acrossFeet": 1970.0,
+     "barFeet": 500
+    }
+   ]
+  },
+  {
+   "n": 13,
+   "id": "hill-field",
+   "name": "A small field on the hill",
+   "kind": "Old field",
+   "confidence": "Likely",
+   "text": "This narrow hilltop is grass in every photo, yet the ground says it was once plowed. The laser survey shows straight plow marks running north and south, and a low lip of soil along the edge where the plow stopped. It was worked either before the 1930s or in years between the photos.",
+   "evidence": [
+    "The laser survey shows even, straight marks that end at a clear edge above the woods.",
+    "A lip like that builds up where a plow turns along the same edge year after year.",
+    "Photos from the 1930s through 2023 show grass, so no picture of the crop has been found."
+   ],
+   "dates": [
+    {
+     "when": "Not known",
+     "what": "Plowed, for some years at least"
+    },
+    {
+     "when": "1930s to today",
+     "what": "Grass in the photos"
+    }
+   ],
+   "lat": 43.239236,
+   "lon": -91.674473,
+   "zoom": 17.5,
+   "outline": [
+    [
+     [
+      43.24068,
+      -91.674762
+     ],
+     [
+      43.240654,
+      -91.674073
+     ],
+     [
+      43.238349,
+      -91.674061
+     ],
+     [
+      43.238357,
+      -91.674763
+     ],
+     [
+      43.238477,
+      -91.675032
+     ],
+     [
+      43.238676,
+      -91.675077
+     ],
+     [
+      43.239061,
+      -91.674871
+     ],
+     [
+      43.239328,
+      -91.674668
+     ],
+     [
+      43.239824,
+      -91.674731
+     ],
+     [
+      43.24068,
+      -91.674762
+     ]
+    ]
+   ],
+   "routeFeet": 0,
+   "layers": [
+    "lidar_trails_50cm",
+    "photo_1930s",
+    "naip_2023_nc"
+   ],
+   "images": [
+    {
+     "role": "old",
+     "src": "traces/hill-field_old.jpg",
+     "layer": "photo_1930s",
+     "caption": "1930s: grass (the black line is a seam between photos)",
+     "acrossFeet": 980.0,
+     "barFeet": 200
+    },
+    {
+     "role": "today",
+     "src": "traces/hill-field_today.jpg",
+     "layer": "naip_2023_nc",
+     "caption": "2023: grass and scattered trees",
+     "acrossFeet": 980.0,
+     "barFeet": 200
+    },
+    {
+     "role": "ground",
+     "src": "traces/hill-field_ground.jpg",
+     "layer": "ground",
+     "caption": "The bare ground: plow marks and a field edge",
+     "acrossFeet": 980.0,
+     "barFeet": 200
+    }
+   ]
+  },
+  {
+   "n": 14,
+   "id": "lost-hollow",
+   "name": "The hollow that is no longer there",
+   "kind": "Possibly filled hollow",
+   "confidence": "Possible",
+   "text": "From the 1930s to the 1970s a clump of trees stood alone in the middle of this field, the way trees do where a sinkhole keeps the plow away. The state’s sinkhole list has one here. Today there are no trees and the ground is smooth. It may have been filled, or it may have been shallow to begin with.",
+   "evidence": [
+    "All four sets of old photos show the clump of trees in the same place.",
+    "The state inventory outlines a sinkhole about 80 feet across at this spot.",
+    "The laser survey of 2020 measures no hollow there, and the 2023 photo shows an unbroken crop."
+   ],
+   "dates": [
+    {
+     "when": "1930s to 1970s",
+     "what": "A lone clump of trees"
+    },
+    {
+     "when": "By 2008",
+     "what": "Trees gone"
+    },
+    {
+     "when": "2020",
+     "what": "Smooth ground"
+    }
+   ],
+   "lat": 43.236157,
+   "lon": -91.665229,
+   "zoom": 18.5,
+   "routeFeet": 650,
+   "layers": [
+    "photo_1930s",
+    "photo_1970s",
+    "lidar_trails_50cm",
+    "naip_2023_nc"
+   ],
+   "images": [
+    {
+     "role": "old",
+     "src": "traces/lost-hollow_old.jpg",
+     "layer": "photo_1930s",
+     "caption": "1930s: a lone clump of trees",
+     "acrossFeet": 720.0,
+     "barFeet": 200
+    },
+    {
+     "role": "today",
+     "src": "traces/lost-hollow_today.jpg",
+     "layer": "naip_2023_nc",
+     "caption": "2023: crop",
+     "acrossFeet": 720.0,
+     "barFeet": 200
+    },
+    {
+     "role": "ground",
+     "src": "traces/lost-hollow_ground.jpg",
+     "layer": "ground",
+     "caption": "The bare ground: no hollow left",
+     "acrossFeet": 720.0,
+     "barFeet": 200
+    },
+    {
+     "role": "old2",
+     "src": "traces/lost-hollow_old2.jpg",
+     "layer": "photo_1970s",
+     "caption": "1970s: still there",
+     "acrossFeet": 720.0,
+     "barFeet": 200
+    }
+   ]
+  }
+ ]
+}

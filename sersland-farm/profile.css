@@ -1,0 +1,134 @@
+/* The hill profile and trip playback panel (profile.js). Every rule is under .fp, so it cannot reach the page around it.
+   Panel colors come from style.css when it is there; the chart's own colors are here. */
+.fp {
+  --fp-surface: var(--panel, rgba(250, 251, 249, .95)); --fp-ink: var(--text, #17211d); --fp-muted: var(--muted, #4c5a54);
+  --fp-line: var(--line, #c3cec9); --fp-accent: var(--accent, #0b6349); --fp-on: var(--on-accent, #fff);
+  --fp-tree: #a3c492; --fp-ground: #cdb995; --fp-woods: #3f7a3c; --fp-open: #ece3c8; --fp-grid: rgba(23, 33, 29, .16);
+  --fp-steep: #c4321f; --fp-sink: #0b6b8a; --fp-again: #17211d;
+  box-sizing: border-box; padding: 10px 16px 12px; color: var(--fp-ink); background: var(--fp-surface); font: 17px/1.4 system-ui, sans-serif;
+  border: 1px solid var(--fp-line); border-radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  .fp {
+    --fp-surface: var(--panel, rgba(24, 30, 27, .94)); --fp-ink: var(--text, #eef3f0); --fp-muted: var(--muted, #b4c0ba);
+    --fp-line: var(--line, #46544e); --fp-accent: var(--accent, #5fd0a8); --fp-on: var(--on-accent, #06281d);
+    --fp-tree: #466b3f; --fp-ground: #75654a; --fp-woods: #6fae66; --fp-open: #4d4a3a; --fp-grid: rgba(238, 243, 240, .18);
+    --fp-steep: #ff8a70; --fp-sink: #35e0ff; --fp-again: #eef3f0;
+  }
+}
+.fp *, .fp *::before { box-sizing: border-box; }
+.fp [hidden] { display: none; }
+.fp-docked {
+  position: fixed; z-index: 1100; right: max(12px, env(safe-area-inset-right)); bottom: 30px;
+  width: min(54rem, calc(100vw - 24px)); display: flex; flex-direction: column;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 4px 18px rgba(0, 0, 0, .35);
+}
+.fp-docked .fp-body { overflow: auto; overscroll-behavior: contain; min-height: 0; }
+.fp-docked.fp-closed { width: auto; }
+
+.fp-head { display: flex; align-items: center; gap: 14px; flex: none; }
+.fp .fp-title { margin: 0; font-size: 1.15rem; line-height: 1.2; letter-spacing: -.01em; white-space: nowrap; }
+.fp p { margin: 0; color: var(--fp-muted); }
+.fp-head .fp-totals { flex: 1; font-size: 1rem; }
+.fp-closed .fp-totals, .fp-closed .fp-check, .fp-closed .fp-note { display: none; }
+.fp-pill {
+  font: inherit; font-size: 1rem; font-weight: 600; color: var(--fp-accent); background: transparent; cursor: pointer; white-space: nowrap;
+  border: 1px solid var(--fp-line); border-radius: 999px; min-height: 44px; padding: 0 16px;
+}
+.fp-pill.fp-main { min-width: 7.2em; background: var(--fp-accent); border-color: var(--fp-accent); color: var(--fp-on); font-weight: 700; }
+.fp :focus-visible { outline: 3px solid var(--fp-accent); outline-offset: 2px; }
+
+.fp-read { display: grid; grid-template-columns: 1.1fr 1fr 1fr 1fr 1.45fr 1.9fr; gap: 4px 14px; margin: 4px 0; }
+.fp-cell { min-width: 0; }
+.fp-label { display: block; font-size: .9rem; line-height: 1.25; color: var(--fp-muted); }
+.fp-value { display: block; font-size: 1.1rem; line-height: 1.3; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.fp-plot { position: relative; }
+.fp-chart { position: relative; height: 156px; cursor: crosshair; touch-action: pan-y; user-select: none; -webkit-user-select: none; border-radius: 6px; }
+.fp-chart canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fp-cursor { position: absolute; left: 0; width: 0; pointer-events: none; }
+.fp-cursor::before { content: ""; position: absolute; top: 0; bottom: 0; left: -1px; width: 2px; background: var(--fp-ink); box-shadow: 0 0 0 1px var(--fp-surface); }
+.fp-dot { position: absolute; left: -8px; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%; background: #ffd23f; border: 2.5px solid #17211d; box-shadow: 0 0 0 1.5px #fff; }
+/* What is happening here: floats just above a docked panel, sits under the heading otherwise. */
+.fp-note {
+  width: max-content; max-width: 100%; padding: 3px 14px; border-radius: 999px; pointer-events: none;
+  background: rgba(0, 0, 0, .78); color: #fff; font-size: 1rem; white-space: nowrap;
+}
+.fp-docked .fp-note { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); }
+.fp-note:empty { visibility: hidden; }
+
+.fp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 8px; }
+.fp-bar select { font: inherit; font-size: 1rem; min-height: 44px; padding: 0 8px; width: auto; border-radius: 10px; border: 1px solid var(--fp-line); background: transparent; color: var(--fp-ink); }
+.fp-bar select option { color: #17211d; background: #fff; }
+.fp-check { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; font-size: 1rem; }
+.fp-check input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: #ffd23f; }
+.fp-more { margin-left: auto; }
+.fp-speed { display: flex; align-items: center; gap: 8px; font-size: 1rem; }
+.fp-restart i { font-style: normal; margin-right: 6px; }
+.fp-short { display: none; }
+
+.fp .fp-key { list-style: none; display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 6px 0 0; padding: 0; font-size: .9rem; color: var(--fp-muted); }
+.fp-key li { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.fp-swatch { flex: none; width: 16px; height: 12px; border-radius: 3px; }
+.fp-s-trees { background: var(--fp-tree); }
+.fp-s-ground { background: var(--fp-ground); border-top: 2px solid var(--fp-ink); border-radius: 0; }
+.fp-s-woods { background: var(--fp-woods); height: 7px; border-radius: 0; }
+.fp-s-again { background: var(--fp-again); height: 3px; border-radius: 0; }
+.fp-s-sink { background: var(--fp-sink); width: 3px; border-radius: 0; }
+.fp-steeps { font-style: normal; font-size: .8rem; color: var(--fp-steep); }
+
+.fp-facts h3 { margin: 16px 0 6px; font-size: 1.05rem; }
+.fp-facts p { margin: 8px 0; font-size: 1rem; max-width: 44rem; }
+.fp-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.fp-facts table { border-collapse: collapse; width: 100%; font-size: 1rem; }
+.fp-facts th, .fp-facts td { text-align: left; vertical-align: top; padding: 6px 12px 6px 0; border-top: 1px solid var(--fp-line); }
+.fp-facts th { font-weight: 500; width: 11em; }
+.fp-facts td { color: var(--fp-muted); }
+.fp-facts td b { color: var(--fp-ink); }
+.fp-facts small { display: block; font-size: .95rem; }
+.fp-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.fp-docked.fp-tall { max-height: min(40rem, calc(100vh - 60px)); max-height: min(40rem, calc(100dvh - 60px)); }
+
+/* Room for the map's own panel beside the sheet. */
+@media (min-width: 1000px) { .fp-docked { max-width: calc(100vw - 22rem - 48px); } }
+
+/* A phone: a sheet along the bottom edge, about a third of the screen. */
+@media (max-width: 699px) {
+  .fp { padding: 4px 12px 8px; }
+  .fp-docked:not(.fp-closed) { left: 0; right: 0; bottom: 0; width: auto; border-width: 1px 0 0; border-radius: 16px 16px 0 0; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  .fp-docked.fp-tall { max-height: 72vh; max-height: 72dvh; }
+  .fp-head .fp-totals { display: none; }
+  .fp-head { justify-content: space-between; }
+  .fp-toggle { border-color: transparent; padding: 0 8px; }
+  .fp-read { grid-template-columns: 1.2fr 1.1fr 1.1fr auto; gap: 0 8px; margin: 0; }
+  .fp-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .fp-value { font-size: 1.02rem; }
+  .fp-time .fp-value { text-align: right; }
+  .fp-grade, .fp-cover { grid-column: span 2; }
+  .fp-cover .fp-value { text-align: right; }
+  .fp-grade .fp-value, .fp-cover .fp-value { font-weight: 400; font-size: 1rem; }
+  .fp-chart { height: 104px; }
+  .fp-head { gap: 8px; }
+  .fp-docked .fp-note { bottom: calc(100% + 28px); }
+  .fp-bar { flex-wrap: nowrap; gap: 6px; margin-top: 4px; }
+  .fp-bar .fp-pill { padding: 0 11px; }
+  .fp-pill.fp-main { min-width: 5.6em; }
+  .fp-restart { min-width: 44px; }
+  .fp-restart i { margin: 0; font-size: 1.3rem; line-height: 1; }
+  .fp-restart span, .fp-speed span, .fp-long, .fp:not(.fp-tall) .fp-key { display: none; }
+  .fp-bar select { padding: 0 4px; }
+  .fp-short { display: inline; }
+}
+/* A phone on its side. */
+@media (max-height: 480px) {
+  .fp-docked { max-height: calc(100vh - 12px); max-height: calc(100dvh - 12px); bottom: 6px; padding-top: 4px; padding-bottom: 6px; }
+  .fp-chart { height: 88px; }
+  .fp-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .fp-head .fp-totals, .fp:not(.fp-tall) .fp-key { display: none; }
+  .fp-head { justify-content: space-between; }
+  .fp-long { display: none; }
+  .fp-short { display: inline; }
+  .fp-bar { margin-top: 2px; }
+}
+@media (max-width: 429px) { .fp-wide { display: none; } }
+@media (max-width: 385px) { .fp-bar { gap: 5px; } .fp-bar .fp-pill { padding: 0 9px; font-size: .95rem; } .fp-pill.fp-main { min-width: 5.2em; } }

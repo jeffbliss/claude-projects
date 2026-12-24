@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Paint the farm in the colours of its own soils.
 
-Soil map units are USDA NRCS's SSURGO survey (polygons, names, Iowa corn suitability rating).
+Soil map units are USDA NRCS's SSURGO survey (polygons, names, and iacornsr, Iowa's corn suitability
+rating; its values here match published CSR2 ratings, not the older CSR, so the pages call it CSR2).
 Colours are the Munsell colours in USDA's Official Series Description for each soil, as moist
 soil, at the surface and about 20 inches (50 cm) down. They are the typical colours of each
 named soil, not samples taken on this farm.

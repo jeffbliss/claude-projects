@@ -54,7 +54,6 @@
     <label class="check" id="parcel-row" hidden><input type="checkbox" id="parcels"> <span>Property lines</span></label>
     <label class="check" id="sink-row" hidden><input type="checkbox" id="sinks"> <span id="sink-label">Sinkholes</span></label>
     <label class="check" id="tornado-row" hidden><input type="checkbox" id="tornado"> <span>Path of the 1987 tornado</span></label>
-    <label class="check" id="tree-row" hidden><input type="checkbox" id="trees"> <span>Trees standing since the 1930s</span></label>
 
     <div id="hills" hidden>
       <label class="check"><input type="checkbox" id="hills-on"> <span>3D: show the hills and valleys</span></label>
@@ -80,15 +79,7 @@
 
     <details>
       <summary>About these pictures</summary>
-      <p>The color photos were taken from aircraft for the U.S. Department of Agriculture, between July and September. The 2023 photo is the sharpest. The black-and-white photos are county mosaics kept by the Iowa Department of Natural Resources; the exact year of each is not recorded here.</p>
-      <p>The ground, treetop and trail pictures come from a laser survey flown for the U.S. Geological Survey and the State of Iowa in April 2020, before the leaves came out. A laser can reach the ground between the branches, so it shows the land under the woods.</p>
-      <p>The spring photo with no leaves is shown from Esri’s World Imagery service (source: Esri, Vantor, Earthstar Geographics, and the GIS User Community). It is not stored here, so it needs an internet connection.</p>
-      <p>The 1906 and 1981 maps are U.S. Geological Survey topographic maps, and the 1975 photo is a U.S. Geological Survey photo map.</p>
-      <p>“Before the farm” combines the General Land Office survey plats of 1836–1859 with the vegetation the surveyors recorded, both from the State of Iowa’s collection. Soil names, colors and corn ratings are from the USDA Natural Resources Conservation Service soil survey. “Follow the water” is worked out here from the laser survey. The tornado path is from the National Weather Service’s Storm Prediction Center records. Land cover is the U.S. Geological Survey’s Annual National Land Cover Database. The old trees were picked out by eye from the 1930s photo and checked against the laser survey.</p>
-      <p>Property lines are from county parcel records of December 2026. They are drawn for reference and are not a survey.</p>
-      <p>Sinkholes are from the Iowa Department of Natural Resources inventory. Their depths were measured here from the laser survey and are approximate.</p>
-      <p>Sources: USDA National Agriculture Imagery Program (photos since 2008); USDA Natural Resources Conservation Service (SSURGO soil survey, with soil descriptions from the ncss-tech Soil Knowledge Base); U.S. Geological Survey (3D Elevation Program laser survey, 1906 and 1981 maps, 1975 photo map, National Land Cover Database); University of Northern Iowa GeoTREE Center (height models); Iowa Department of Natural Resources (1930s–1970s photos, sinkholes); Iowa State University and Iowa Department of Natural Resources (General Land Office plats and vegetation); NOAA Storm Prediction Center (tornado); Esri World Imagery (spring photo); Winneshiek County (parcel outlines).</p>
-      <p><a href="sersland-farm.gpx" download>Download the trail as a GPX file</a></p>
+      <div id="about"></div>
     </details>
   </div>
 </section>
@@ -121,6 +112,8 @@
 </div>
 
 <script src="vendor/maplibre/maplibre-gl.js"></script>
+<script src="content.js"></script>
+<script src="water.js"></script>
 <script src="maplibre.js"></script>
 </body>
 </html>
