@@ -27,22 +27,22 @@
    "label": "2023",
    "kind": "nc",
    "year": 2023,
-   "maxZoom": 17,
+   "maxZoom": 18,
    "minZoom": 13,
    "via": "geoplatform",
-   "tiles": 267,
-   "bytes": 6990380
+   "tiles": 1051,
+   "bytes": 34658380
   },
   {
    "id": "naip_2023_cir",
    "label": "2023 infrared",
    "kind": "cir",
    "year": 2023,
-   "maxZoom": 17,
+   "maxZoom": 18,
    "minZoom": 13,
    "via": "geoplatform",
-   "tiles": 267,
-   "bytes": 6694336
+   "tiles": 1051,
+   "bytes": 28667414
   },
   {
    "id": "naip_2021_nc",
