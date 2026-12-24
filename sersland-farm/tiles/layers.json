@@ -1,0 +1,92 @@
+{
+ "source": "Iowa Geographic Map Server, Iowa State University GIS Facility (USDA NAIP)",
+ "bounds": [
+  [
+   43.229195113965005,
+   -91.68640136718751
+  ],
+  [
+   43.257205668363184,
+   -91.64794921875001
+  ]
+ ],
+ "track": [
+  [
+   43.231435,
+   -91.680434
+  ],
+  [
+   43.255989,
+   -91.653742
+  ]
+ ],
+ "tileSize": 512,
+ "layers": [
+  {
+   "id": "naip_2023_nc",
+   "label": "2023",
+   "kind": "nc",
+   "year": 2023,
+   "maxZoom": 17,
+   "minZoom": 13,
+   "via": "geoplatform",
+   "tiles": 267,
+   "bytes": 6990380
+  },
+  {
+   "id": "naip_2023_cir",
+   "label": "2023 infrared",
+   "kind": "cir",
+   "year": 2023,
+   "maxZoom": 17,
+   "minZoom": 13,
+   "via": "geoplatform",
+   "tiles": 267,
+   "bytes": 6694336
+  },
+  {
+   "id": "naip_2021_nc",
+   "label": "2021",
+   "kind": "nc",
+   "year": 2021,
+   "maxZoom": 17,
+   "minZoom": 13,
+   "via": "geoplatform",
+   "tiles": 267,
+   "bytes": 5842294
+  },
+  {
+   "id": "naip_2019_nc",
+   "label": "2019",
+   "kind": "nc",
+   "year": 2019,
+   "maxZoom": 17,
+   "minZoom": 13,
+   "via": "geoplatform",
+   "tiles": 267,
+   "bytes": 5339050
+  },
+  {
+   "id": "naip_2015_nc",
+   "label": "2015",
+   "kind": "nc",
+   "year": 2015,
+   "maxZoom": 16,
+   "minZoom": 13,
+   "via": "geoplatform",
+   "tiles": 71,
+   "bytes": 2350590
+  },
+  {
+   "id": "naip_2010_nc",
+   "label": "2010",
+   "kind": "nc",
+   "year": 2010,
+   "maxZoom": 16,
+   "minZoom": 13,
+   "via": "geoplatform",
+   "tiles": 71,
+   "bytes": 1987824
+  }
+ ]
+}
