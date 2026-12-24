@@ -6,7 +6,7 @@ Usage:  python3 tools/traces.py LAZ_DIR [--grid CACHE.npz] [--only ID] [--profil
         LAZ_DIR holds the raw point-cloud tiles used by pointcloud_tiles.py. Only the ones under a chip matter.
         --grid keeps the 0.5 m ground grid between runs. --profiles only prints the ground cross-sections the text quotes.
 Needs numpy, scipy, Pillow, pyproj, shapely and laspy[lazrs].
-Reads   tools/traces_find.py (the words and places), tiles/, data/sinkholes.geojson, sersland-farm.gpx
+Reads   tools/traces_find.py (the words and places), tiles/, data/sinkholes.geojson, data/registration.json, sersland-farm.gpx
 Writes  data/traces.json, traces/<id>_<role>.jpg, traces/overview.jpg, traces/cover.jpg
 
 Every picture comes from public-domain or State of Iowa sources (USDA, USGS, Iowa DNR). The Esri spring photo is never used.
@@ -22,7 +22,7 @@ data/traces.json
     text        2 to 4 plain sentences
     evidence    [string]
     dates       [{when, what}], only what a photo or a map supports
-    note        optional extra sentence
+    note        optional extra sentence for the page; photoNote: the part of it about the old photo, for the guide
     lat, lon, zoom    marker and Leaflet zoom
     line        optional [[[lat, lon], ...], ...]   paths
     outline     optional [[[lat, lon], ...], ...]   rings
@@ -41,7 +41,6 @@ import fetch_tiles as ft
 import lidar_tiles as lt
 from traces_find import DISCOVERIES, PROFILES
 
-USE_SHIFT = True      # see `shift` in traces_find.py
 OUT = os.path.join(ft.ROOT, "traces")
 RES = 0.5
 PX = 760              # chip size
@@ -196,18 +195,20 @@ def main():
     route = LineString([TO_UTM.transform(float(b), float(a)) for a, b in re.findall(r'lat="([-\d.]+)" lon="([-\d.]+)"', text)])
     sinks = [shape(f["geometry"]) for f in json.load(open(os.path.join(ft.ROOT, "data", "sinkholes.geojson")))["features"]]
 
+    lined_up = json.load(open(os.path.join(ft.ROOT, "data", "registration.json")))["layers"]
+    fits = [lined_up[k] for k in ("photo_1930s", "photo_1950s", "photo_1960s", "photo_1970s")]
+
     out = []
     for i, d in enumerate(DISCOVERIES, 1):
         e, n = utm(d.get("view", d["at"]))
         images = []
         for role, layer, caption in d["chips"]:
             half = d.get("wide", {}).get(layer, d["half"])
-            dx, dy = d["shift"].get(layer, (0, 0)) if USE_SHIFT else (0, 0)
             arrows = [(utm(a)[0] - e, utm(a)[1] - n, a[2]) for a in d["arrows"]]
             if layer == "ground":
                 img = relief(dem, e, n, half)
             else:
-                img = from_tiles(layer, e + dx, n + dy, half)
+                img = from_tiles(layer, e, n, half)
             if layer == "topo_1906":
                 spot = utm(d["at"])
                 arrows = [(spot[0] - e - 25, spot[1] - n - 45, 30)]      # the map is only good to 100 feet or so: point near, not at
@@ -228,8 +229,14 @@ def main():
         item = {"n": i, "id": d["id"], "name": d["name"], "kind": d["kind"], "confidence": d["confidence"], "text": d["text"],
                 "evidence": [s.format(**fill) for s in d["evidence"]], "dates": [{"when": a, "what": b} for a, b in d["dates"]],
                 "lat": lat, "lon": lon, "zoom": 18.5 if d["half"] < 120 else 17.5 if d["half"] < 200 else 16.5}
-        if d.get("note"):
-            item["note"] = d["note"]
+        # Say so where the old photo on show is known to sit well out of place (data/registration.json).
+        off = [(LAYERS[c[1]]["label"], a["errorFeet"]) for c in d["chips"][:1] for a in lined_up.get(c[1], {}).get("unreliableAreas", [])
+               if a["errorFeet"] and Polygon(a["polygon"]).contains(Point(lon, lat))]
+        placed = ["Around here the %s photo sits up to about %d feet out of place." % (name, round(feet, -1)) for name, feet in off]
+        if placed:
+            item["photoNote"] = " ".join(placed)
+        if placed or d.get("note"):
+            item["note"] = " ".join(([d["note"]] if d.get("note") else []) + placed)
         if lines:
             item["line"] = [[latlon(p) for p in r] for r in lines]
         if outlines:
@@ -263,7 +270,8 @@ def main():
     data = {
         "title": "Traces of the Past",
         "caution": "Some of these places are on steep ground, near sinkholes or beside old quarry walls. A mark on this map does not mean a place is safe to reach or open to visit.",
-        "photoNote": "The old photos do not line up perfectly with the ground. Near a few of these spots they can sit up to about 90 feet out of place, so look for the shape, not the exact point.",
+        "photoNote": "The old photos have been lined up with today’s. Most things in them sit within about %d to %d feet of where they are now, but a few spots are off by %d feet or more. Look for the shape, not the exact point."
+                     % (min(f["accuracyFeet"] for f in fits), max(f["accuracyFeet"] for f in fits), round(max(f["after"]["p95Feet"] for f in fits), -1)),
         "levels": [
             {"name": "Strong evidence", "means": "Two or more sources agree, and there is no other good explanation."},
             {"name": "Likely", "means": "The evidence fits well, but one part of the story is not proven."},

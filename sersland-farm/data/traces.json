@@ -1,7 +1,7 @@
 {
  "title": "Traces of the Past",
  "caution": "Some of these places are on steep ground, near sinkholes or beside old quarry walls. A mark on this map does not mean a place is safe to reach or open to visit.",
- "photoNote": "The old photos do not line up perfectly with the ground. Near a few of these spots they can sit up to about 90 feet out of place, so look for the shape, not the exact point.",
+ "photoNote": "The old photos have been lined up with today’s. Most things in them sit within about 10 to 20 feet of where they are now, but a few spots are off by 40 feet or more. Look for the shape, not the exact point.",
  "levels": [
   {
    "name": "Strong evidence",
@@ -23,8 +23,8 @@
   "spots": [
    {
     "n": 1,
-    "x": 0.2341,
-    "y": 0.5914
+    "x": 0.2324,
+    "y": 0.5954
    },
    {
     "n": 2,
@@ -33,8 +33,8 @@
    },
    {
     "n": 3,
-    "x": 0.3411,
-    "y": 0.5105
+    "x": 0.3391,
+    "y": 0.5153
    },
    {
     "n": 4,
@@ -43,8 +43,8 @@
    },
    {
     "n": 5,
-    "x": 0.1889,
-    "y": 0.6316
+    "x": 0.2032,
+    "y": 0.6265
    },
    {
     "n": 6,
@@ -68,8 +68,8 @@
    },
    {
     "n": 10,
-    "x": 0.5076,
-    "y": 0.1412
+    "x": 0.5165,
+    "y": 0.1485
    },
    {
     "n": 11,
@@ -120,62 +120,62 @@
      "what": "A gravel lane"
     }
    ],
-   "lat": 43.239483,
-   "lon": -91.678742,
+   "lat": 43.239358,
+   "lon": -91.678806,
    "zoom": 16.5,
    "line": [
     [
      [
-      43.239772,
+      43.23979,
       -91.683477
      ],
      [
-      43.239552,
-      -91.682324
+      43.23955,
+      -91.682189
      ],
      [
-      43.239408,
-      -91.681527
+      43.239353,
+      -91.681516
      ],
      [
-      43.239282,
-      -91.68079
+      43.239222,
+      -91.681013
      ],
      [
-      43.239247,
-      -91.680065
+      43.239143,
+      -91.680424
      ],
      [
-      43.239301,
-      -91.679337
+      43.239145,
+      -91.679833
      ],
      [
-      43.239483,
-      -91.678742
+      43.239202,
+      -91.679314
      ],
      [
-      43.239667,
-      -91.678294
+      43.239358,
+      -91.678806
      ],
      [
-      43.239842,
-      -91.677859
+      43.239665,
+      -91.678122
      ],
      [
-      43.240063,
-      -91.677497
+      43.24002,
+      -91.677609
      ],
      [
-      43.240406,
-      -91.676788
+      43.240311,
+      -91.677098
      ],
      [
-      43.240658,
-      -91.675994
+      43.240548,
+      -91.676576
      ],
      [
-      43.240793,
-      -91.675203
+      43.240748,
+      -91.675943
      ]
     ]
    ],
@@ -333,38 +333,38 @@
      "what": "Under trees"
     }
    ],
-   "lat": 43.242031,
-   "lon": -91.674807,
+   "lat": 43.241879,
+   "lon": -91.674884,
    "zoom": 17.5,
    "line": [
     [
      [
-      43.241296,
-      -91.67587
+      43.241349,
+      -91.67577
      ],
      [
-      43.241696,
-      -91.675368
+      43.241571,
+      -91.675469
      ],
      [
-      43.242031,
-      -91.674807
+      43.241879,
+      -91.674884
      ],
      [
-      43.242269,
-      -91.674309
+      43.242196,
+      -91.674286
      ],
      [
-      43.242426,
-      -91.673874
+      43.242389,
+      -91.673789
      ],
      [
-      43.242528,
-      -91.673379
+      43.242464,
+      -91.673319
      ]
     ]
    ],
-   "routeFeet": 10,
+   "routeFeet": 0,
    "layers": [
     "photo_1930s",
     "lidar_trails_50cm",
@@ -430,60 +430,96 @@
    "lat": 43.240218,
    "lon": -91.680758,
    "zoom": 17.5,
-   "note": "The dashed line is the old course, traced from the 1930s photo. It is close, not exact. The number sits just south of it, on farm ground.",
+   "note": "The dashed line is the old course, traced from the 1930s photo. The number sits just south of it, on farm ground.",
    "line": [
     [
      [
-      43.241664,
-      -91.681232
+      43.241655,
+      -91.68117
      ],
      [
-      43.241421,
-      -91.681237
+      43.241384,
+      -91.681115
      ],
      [
-      43.241264,
-      -91.681647
+      43.241331,
+      -91.681239
      ],
      [
-      43.241028,
-      -91.681504
+      43.241261,
+      -91.681425
      ],
      [
-      43.241023,
-      -91.681098
+      43.241145,
+      -91.681526
      ],
      [
-      43.24078,
-      -91.681066
+      43.241018,
+      -91.68143
      ],
      [
-      43.240565,
-      -91.681145
+      43.24097,
+      -91.681185
      ],
      [
-      43.240506,
-      -91.680776
+      43.240996,
+      -91.681024
      ],
      [
-      43.240774,
-      -91.680586
+      43.240869,
+      -91.680966
      ],
      [
-      43.240817,
-      -91.680376
+      43.240653,
+      -91.680995
      ],
      [
-      43.240734,
-      -91.679417
+      43.240509,
+      -91.68101
      ],
      [
-      43.240565,
-      -91.678841
+      43.240435,
+      -91.680827
      ],
      [
-      43.240078,
-      -91.677977
+      43.240469,
+      -91.680666
+     ],
+     [
+      43.240621,
+      -91.680577
+     ],
+     [
+      43.240719,
+      -91.680488
+     ],
+     [
+      43.240753,
+      -91.680291
+     ],
+     [
+      43.24073,
+      -91.679872
+     ],
+     [
+      43.240689,
+      -91.679467
+     ],
+     [
+      43.240604,
+      -91.67905
+     ],
+     [
+      43.240483,
+      -91.678732
+     ],
+     [
+      43.240235,
+      -91.678319
+     ],
+     [
+      43.240014,
+      -91.677868
      ]
     ]
    ],
@@ -535,11 +571,11 @@
    "name": "The building on the 1906 map",
    "kind": "Former building site",
    "confidence": "Likely",
-   "text": "The 1906 map puts a building on the slope just south of the old curve. The 1930s photo still shows a small light-colored building here among a few trees, at the end of its own lane. In the 1950s photo no roof or lane can be made out. A short ramp where the lane left the road is still there.",
+   "text": "The 1906 map marks a building on the slope just south of the old curve. The 1930s photo shows a lane running from the road right to that spot, but no roof that can be picked out for certain. The ramp where the lane left the road is still there.",
    "evidence": [
-    "A black square, the sign for a building, stands within about 150 feet of here on the 1906 map. That is as close as that map can be trusted.",
-    "The 1930s photo shows a pale roof, its shadow, trees around it, and a lane curving in from the road.",
-    "The laser survey shows the lane’s ramp across the ditch, and a round hollow about 16 feet wide beside the building’s spot. The state lists that hollow as a sinkhole."
+    "A black square, the sign for a building, stands almost on top of this spot on the 1906 map. That map can be off by 100 feet or more.",
+    "The 1930s photo shows the lane curving in from the road and passing a few bright spots among trees. The brightest group sits on a hollow the state lists as a sinkhole, so it may be bare rock and not a roof.",
+    "The laser survey shows the lane’s ramp across the ditch, its worn bed, and a short straight-sided cut in the slope beside it."
    ],
    "dates": [
     {
@@ -548,45 +584,53 @@
     },
     {
      "when": "1930s",
-     "what": "Building and lane visible"
+     "what": "Lane in use"
     },
     {
      "when": "1950s",
-     "what": "No roof or lane to be seen"
+     "what": "Lane faded, no building to be seen"
     }
    ],
-   "lat": 43.238215,
-   "lon": -91.680407,
+   "lat": 43.238371,
+   "lon": -91.679886,
    "zoom": 18.5,
    "line": [
     [
      [
-      43.239125,
-      -91.680437
+      43.239115,
+      -91.680375
      ],
      [
       43.238972,
-      -91.68044
+      -91.680415
      ],
      [
-      43.238827,
-      -91.680345
+      43.238863,
+      -91.680418
      ],
      [
-      43.238627,
+      43.238745,
+      -91.680309
+     ],
+     [
+      43.238636,
       -91.680201
      ],
      [
-      43.238401,
-      -91.680144
+      43.238509,
+      -91.68013
      ],
      [
-      43.238158,
-      -91.680174
+      43.238355,
+      -91.680072
      ],
      [
-      43.238015,
-      -91.680239
+      43.23813,
+      -91.680052
+     ],
+     [
+      43.237977,
+      -91.68008
      ]
     ]
    ],
@@ -602,7 +646,7 @@
      "role": "old",
      "src": "traces/map-building_old.jpg",
      "layer": "photo_1930s",
-     "caption": "1930s: a small building and its lane",
+     "caption": "1930s: the lane, and bright spots among trees",
      "acrossFeet": 620.0,
      "barFeet": 200
     },
@@ -618,7 +662,7 @@
      "role": "ground",
      "src": "traces/map-building_ground.jpg",
      "layer": "ground",
-     "caption": "The bare ground: the ramp and the hollow",
+     "caption": "The bare ground: the ramp, the lane and the cut",
      "acrossFeet": 620.0,
      "barFeet": 200
     },
@@ -751,8 +795,8 @@
    "confidence": "Strong evidence",
    "text": "Two thick patches of timber once stood in this field, with a track winding between them. Both are there in the 1950s photo. The 1960s photo seems to catch the clearing just done: pale bare ground, with a ribbon of brush left along each wet draw. A little brush along those draws is all that is left.",
    "evidence": [
-    "The 1930s and 1950s photos show both patches, about 7 and 4 acres.",
-    "The 1960s photo shows bare ground in almost exactly the same two shapes.",
+    "The 1930s and 1950s photos show both patches, about 7 and 4 acres in the 1930s.",
+    "The 1960s photo shows bare ground in almost exactly the two shapes the trees had in the 1950s.",
     "The 1970s photo and every later one shows field here."
    ],
    "dates": [
@@ -775,8 +819,8 @@
    "outline": [
     [
      [
-      43.251939,
-      -91.657284
+      43.251849,
+      -91.657286
      ],
      [
       43.251282,
@@ -811,12 +855,12 @@
       -91.65456
      ],
      [
-      43.251906,
-      -91.654513
+      43.251816,
+      -91.654515
      ],
      [
-      43.251939,
-      -91.657284
+      43.251849,
+      -91.657286
      ]
     ],
     [
@@ -870,7 +914,7 @@
      ]
     ]
    ],
-   "routeFeet": 0,
+   "routeFeet": 10,
    "layers": [
     "photo_1950s",
     "photo_1960s",
@@ -1033,11 +1077,12 @@
    "id": "old-creek-bend",
    "name": "Where the creek once swung wide",
    "kind": "Old creek channel",
-   "confidence": "Likely",
-   "text": "A curved bank about 12 feet high runs through the pasture, well back from the creek. It looks like the outside of an old creek bend. The creek must have left it long ago, because every photo since the 1930s shows the water where it is now.",
+   "confidence": "Possible",
+   "text": "A curved bank about 12 feet high runs through the pasture, well back from the creek. It looks like the outside of an old creek bend. If so, the creek left it long ago, because every photo since the 1930s shows the water where it is now. Work at the quarry may also have shaped it.",
    "evidence": [
     "The laser survey shows a smooth, steep curve with a flat floor at its foot, about 3 feet above today’s creek bed.",
     "The bank meets the creek at both ends, as an abandoned bend would.",
+    "The 1950s photo shows the quarry’s stone yard spread right up to the top of the bank, so dumped stone may have built it out.",
     "No photo or map shows water along it, so its age is not known."
    ],
    "dates": [
@@ -1088,8 +1133,8 @@
    "routeFeet": 30,
    "layers": [
     "lidar_ground",
-    "lidar_trails_50cm",
     "photo_1930s",
+    "photo_1950s",
     "naip_2023_nc"
    ],
    "images": [
@@ -1116,6 +1161,14 @@
      "caption": "The bare ground: a curved bank with a flat floor",
      "acrossFeet": 620.0,
      "barFeet": 200
+    },
+    {
+     "role": "old2",
+     "src": "traces/old-creek-bend_old2.jpg",
+     "layer": "photo_1950s",
+     "caption": "1950s: the stone yard spread to the edge of the bank",
+     "acrossFeet": 620.0,
+     "barFeet": 200
     }
    ]
   },
@@ -1124,7 +1177,7 @@
    "id": "valley-field",
    "name": "The field on the valley floor",
    "kind": "Old field",
-   "confidence": "Strong evidence",
+   "confidence": "Likely",
    "text": "In the 1930s someone was farming the bottom of this narrow valley. Two long, pale strips curve between the wooded hillsides, with a narrow waterway between them. By the 1950s they were grass, and they have been open pasture ever since.",
    "evidence": [
     "The 1930s photo shows two strips with crisp edges, lighter than the pasture around them.",
@@ -1141,100 +1194,130 @@
      "what": "Pasture"
     }
    ],
-   "lat": 43.253799,
-   "lon": -91.668515,
+   "lat": 43.253561,
+   "lon": -91.6682,
    "zoom": 17.5,
+   "photoNote": "Around here the 1930s photo sits up to about 40 feet out of place.",
+   "note": "Around here the 1930s photo sits up to about 40 feet out of place.",
    "outline": [
     [
      [
-      43.25507,
-      -91.669387
+      43.255031,
+      -91.669166
      ],
      [
-      43.255066,
-      -91.66903
+      43.255065,
+      -91.668943
      ],
      [
-      43.25443,
-      -91.6686
+      43.254529,
+      -91.668548
      ],
      [
-      43.253887,
-      -91.668291
+      43.253667,
+      -91.668013
      ],
      [
-      43.253252,
-      -91.667936
+      43.252686,
+      -91.667295
      ],
      [
-      43.252709,
-      -91.667726
+      43.252319,
+      -91.667451
      ],
      [
-      43.252261,
-      -91.667908
+      43.252307,
+      -91.668006
      ],
      [
-      43.25276,
-      -91.668193
+      43.252913,
+      -91.668177
      ],
      [
-      43.253256,
-      -91.668256
+      43.253507,
+      -91.668164
      ],
      [
-      43.253818,
-      -91.668564
+      43.253644,
+      -91.668346
      ],
      [
-      43.25439,
-      -91.66902
+      43.253835,
+      -91.668527
      ],
      [
-      43.25507,
-      -91.669387
+      43.25427,
+      -91.668776
+     ],
+     [
+      43.254588,
+      -91.668954
+     ],
+     [
+      43.255031,
+      -91.669166
      ]
     ],
     [
      [
-      43.254984,
-      -91.669721
+      43.254783,
+      -91.669492
      ],
      [
-      43.254936,
-      -91.669525
+      43.254781,
+      -91.669307
      ],
      [
-      43.254303,
-      -91.669243
+      43.254327,
+      -91.669033
      ],
      [
-      43.253712,
-      -91.668763
+      43.253891,
+      -91.668673
      ],
      [
-      43.253168,
-      -91.66843
+      43.253619,
+      -91.668531
      ],
      [
-      43.252628,
-      -91.668491
+      43.253591,
+      -91.668409
      ],
      [
-      43.253081,
-      -91.668679
+      43.253292,
+      -91.668243
      ],
      [
-      43.253714,
-      -91.668948
+      43.252859,
+      -91.668178
      ],
      [
-      43.254349,
-      -91.669365
+      43.252434,
+      -91.66804
      ],
      [
-      43.254984,
-      -91.669721
+      43.252435,
+      -91.668151
+     ],
+     [
+      43.25286,
+      -91.668326
+     ],
+     [
+      43.253403,
+      -91.668536
+     ],
+     [
+      43.253703,
+      -91.668751
+     ],
+     [
+      43.254139,
+      -91.669074
+     ],
+     [
+      43.254783,
+      -91.669492
      ]
     ]
    ],
@@ -1309,6 +1392,8 @@
    "lat": 43.254192,
    "lon": -91.667459,
    "zoom": 17.5,
+   "photoNote": "Around here the 1930s photo sits up to about 40 feet out of place.",
+   "note": "Around here the 1930s photo sits up to about 40 feet out of place.",
    "line": [
     [
      [

@@ -59,7 +59,7 @@ def main():
                  '<div class="notes" style="margin-top:20pt"><h2>If you know what one of these places was, write it down</h2><p>The lined space on each page is for what you find there and what you remember. Nobody else may know it.</p></div>'
                  '<p style="font-size:9.5pt;color:#4c5a54">Pictures: old photos from USDA and the Iowa DNR; 2023 photo from USDA; maps from the U.S. Geological Survey; laser survey from the USGS and the State of Iowa, flown in 2020.</p>%s</div>'
                  % ("".join('<p>%s<br>%s</p>' % (level(l["name"]), h(l["means"])) for l in d["levels"]), h(d["caution"]),
-                    "The 1930s to 1970s photos were nudged by eye to line up here, but they can still be a little out of place. Look for the shape, not the exact point.", foot(3)))
+                    h(d["photoNote"]), foot(3)))
     for x in finds:
         pics = {p["role"]: p for p in x["images"]}
         three = [pics["old"], pics["today"], pics["ground"]]
@@ -68,7 +68,7 @@ def main():
         pages.append('<div class="page"><div class="head"><span class="num">%d</span><div><h1>%s</h1><div class="sub"><span>%s</span>%s</div></div></div><p>%s</p><div class="pics">%s</div>'
                      '<div class="two"><div><h2>What shows it</h2><ul>%s</ul></div><div><h2>When</h2><dl>%s</dl><h2>Where</h2><dl><dd>%s. %.5f, %.5f. The bar in each picture is %s feet.</dd></dl></div></div>'
                      '<div class="notes"><h2>What I saw, and what I remember</h2><div class="lines">LINES</div></div>%s</div>'
-                     % (x["n"], h(x["name"]), h(x["kind"]), level(x["confidence"]), h(x["text"]), fig, "".join("<li>%s</li>" % h(s) for s in x["evidence"]),
+                     % (x["n"], h(x["name"]), h(x["kind"]), level(x["confidence"]), h(x["text"] + (" " + x["photoNote"] if x.get("photoNote") else "")), fig, "".join("<li>%s</li>" % h(s) for s in x["evidence"]),
                         "".join("<dt>%s</dt><dd>%s</dd>" % (h(t["when"]), h(t["what"])) for t in x["dates"]), where, x["lat"], x["lon"], format(three[0]["barFeet"], ","), foot(x["n"] + 3)))
     rows = "".join('<tr><td><span class="tick"></span></td><td><b>%d</b></td><td>%s</td><td></td></tr>' % (x["n"], h(x["name"])) for x in finds)
     pages.append('<div class="page"><h1>Places visited</h1><p style="margin-top:8pt">%s</p><table><tr><th style="width:.45in">Seen</th><th style="width:.4in"></th><th>Discovery</th><th style="width:2.3in">Date and who was there</th></tr>%s</table>'
