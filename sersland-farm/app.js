@@ -1,22 +1,23 @@
 (async function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  const LIDAR = {
-    ground: 'Bare ground from the 2019\u20132020 lidar survey, 1 m per pixel, with trees and buildings removed. Shows terraces, gullies, old field lines and sinkholes.',
-    surface: 'Top surface from the 2019\u20132020 lidar survey, 1 m per pixel, including treetops and roofs.',
-    canopy: 'Height of trees and buildings above the ground from the 2019\u20132020 lidar survey. Pale green is about 2 m, dark green is 30 m or more.',
-  };
-  const KIND = { nc: 'Natural color', cir: 'Color infrared: healthy vegetation shows red, bare soil and water show blue-green or dark.' };
+  const narrow = () => window.innerWidth < 700;
+  const longDate = (iso) => new Date(iso + 'T12:00:00Z')
+    .toLocaleDateString('en-US', { timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric' });
 
   const map = L.map('map', { zoomControl: false, zoomSnap: 0.5, attributionControl: true });
   L.control.zoom({ position: 'bottomright' }).addTo(map);
-  L.control.scale({ position: 'bottomleft' }).addTo(map);
+  L.control.scale({ position: 'bottomleft', metric: false }).addTo(map);
+  map.attributionControl.setPrefix(false);
+  map.attributionControl.addAttribution('Photos: USDA · Laser survey: USGS, State of Iowa');
+  map.createPane('backdrop').style.zIndex = 150;
   map.createPane('base').style.zIndex = 200;
   map.createPane('compare').style.zIndex = 210;
   map.createPane('track').style.zIndex = 450;
 
-  // ---- GPS track -------------------------------------------------------
+  // ---- The trails (GPS track) -----------------------------------------
   const trackGroup = L.layerGroup().addTo(map);
+  const trackLines = [];
   let trackBounds = null;
   try {
     const xml = new DOMParser().parseFromString(await (await fetch('sersland-farm.gpx')).text(), 'application/xml');
@@ -24,24 +25,32 @@
     for (const seg of xml.getElementsByTagName('trkseg')) {
       const pts = Array.from(seg.getElementsByTagName('trkpt'), (p) => L.latLng(+p.getAttribute('lat'), +p.getAttribute('lon')));
       for (let i = 1; i < pts.length; i++) metres += pts[i - 1].distanceTo(pts[i]);
-      L.polyline(pts, { pane: 'track', color: '#101010', weight: 6, opacity: 0.55, interactive: false }).addTo(trackGroup);
-      const line = L.polyline(pts, { pane: 'track', color: '#ffd23f', weight: 3, opacity: 1 }).addTo(trackGroup);
+      const shadow = L.polyline(pts, { pane: 'track', color: '#101010', interactive: false }).addTo(trackGroup);
+      const line = L.polyline(pts, { pane: 'track', color: '#ffd23f', interactive: false }).addTo(trackGroup);
+      trackLines.push([shadow, line]);
       trackBounds = trackBounds ? trackBounds.extend(line.getBounds()) : line.getBounds();
     }
-    const name = xml.querySelector('trk > name');
-    trackGroup.eachLayer((l) => l.options.interactive !== false && l.bindTooltip(name ? name.textContent : 'Track', { sticky: true }));
     const when = xml.querySelector('metadata > time');
     const date = when ? new Date(when.textContent) : null;
     const walked = date && !isNaN(date)
-      ? date.toLocaleDateString('en-US', { timeZone: 'America/Chicago', year: 'numeric', month: 'long', day: 'numeric' }) + ', '
+      ? ' walked ' + date.toLocaleDateString('en-US', { timeZone: 'America/Chicago', year: 'numeric', month: 'long', day: 'numeric' })
       : '';
-    $('track-info').textContent = '(' + walked + (metres / 1000).toFixed(1) + ' km, ' + (metres / 1609.344).toFixed(1) + ' mi)';
+    $('track-label').textContent = 'Trails' + walked + ' (' + (metres / 1609.344).toFixed(1) + ' miles)';
   } catch (e) {
-    $('track-info').textContent = '(could not load)';
+    $('track-label').textContent = 'Trails (could not load)';
   }
+  // Close in, a heavy line hides the very path it marks, so thin it and let the picture show through.
+  function styleTrack() {
+    const close = map.getZoom() >= 17.5;
+    for (const [shadow, line] of trackLines) {
+      shadow.setStyle({ weight: close ? 4 : 6, opacity: close ? 0.25 : 0.55 });
+      line.setStyle({ weight: close ? 2 : 3, opacity: close ? 0.75 : 1 });
+    }
+  }
+  map.on('zoomend', styleTrack);
   $('track').addEventListener('change', (e) => (e.target.checked ? trackGroup.addTo(map) : trackGroup.remove()));
 
-  // ---- Imagery ---------------------------------------------------------
+  // ---- Pictures --------------------------------------------------------
   let meta = null;
   try {
     const r = await fetch('tiles/layers.json');
@@ -49,77 +58,153 @@
   } catch (e) { /* handled below */ }
 
   if (!meta || !meta.layers.length) {
-    $('status').textContent = 'The aerial photos have not been added yet. The GPS track is shown on its own.';
+    $('status').textContent = 'The aerial photos have not been added yet. The trails are shown on their own.';
     if (trackBounds) map.fitBounds(trackBounds, { padding: [30, 30] });
     else map.setView([43.2437, -91.6671], 15);
     return;
   }
 
   const bounds = L.latLngBounds(meta.bounds);
-  const deepest = Math.max(...meta.layers.map((l) => l.maxZoom)) + 1;
-  map.setMinZoom(meta.layers[0].minZoom + 1);
-  map.setMaxZoom(deepest + 2);
-  map.setMaxBounds(bounds.pad(0.5));
-  map.attributionControl.setPrefix(false);
-  const credit = (def) => def.via === 'geotree'
-    ? 'Lidar: USGS 3DEP and State of Iowa via <a href="https://www.geotree.uni.edu/">UNI GeoTREE Center</a>'
-    : 'Imagery: USDA NAIP via ' + (def.via === 'geoplatform'
-    ? '<a href="https://imagery.geoplatform.gov/iipp/rest/services/NAIP">GeoPlatform</a>'
-    : def.via === 'usda' ? '<a href="https://naip-usdaonline.hub.arcgis.com/">USDA Farm Production and Conservation</a>'
-    : '<a href="https://ortho.gis.iastate.edu/">Iowa State University GIS Facility</a>');
+  const byId = Object.fromEntries(meta.layers.map((l) => [l.id, l]));
+  const photos = meta.layers.filter((l) => l.kind === 'nc' || l.kind === 'bw').sort((a, b) => a.year - b.year);
+  const infrared = Object.fromEntries(meta.layers.filter((l) => l.kind === 'cir').map((l) => [l.year, l]));
+  const trails = byId.lidar_trails_50cm || byId.lidar_trails;
+
+  // Each choice under "What to show": a label, the layer it resolves to, and a plain description.
+  const VIEWS = [
+    { id: 'photo', label: 'Photo', layer: () => photos[index],
+      note: (d) => (d.kind === 'bw' ? 'Black-and-white photo from the ' + d.label + '.' : d.flown ? 'Photo taken ' + longDate(d.flown) + '.' : 'Photo from the summer of ' + d.year + '.'
+        ) + (d.maxZoom >= 18 ? ' This is the sharpest photo of the farm.' : '') },
+    { id: 'plants', label: 'Plant health', layer: () => infrared[photos[index].year],
+      note: (d) => 'The same ' + d.year + ' photo in infrared. Healthy, growing plants show bright red. Bare soil, roads and water show blue-green or dark.' },
+    { id: 'trails', label: 'Hidden trails', layer: () => trails,
+      note: () => 'The ground under the trees, measured by laser. Red is steep. A trail or old road cut into a hillside shows as a pale thread; a ditch or washout shows dark. Paths on flat ground leave no trace.' },
+    { id: 'ground', label: 'Bare ground', layer: () => byId.lidar_ground,
+      note: () => 'The shape of the land with every tree and building removed. Look for terraces, gullies, sinkholes and old field edges.' },
+    { id: 'canopy', label: 'Tree height', layer: () => byId.lidar_canopy,
+      note: () => 'How tall the trees and buildings stand. Pale green is about 6 feet; the darkest green is 100 feet or more.' },
+    { id: 'surface', label: 'Treetops and roofs', layer: () => byId.lidar_surface,
+      note: () => 'The top of everything: every treetop, roof and fencerow, as if the farm were carved in stone.' },
+  ];
+
+  let index = photos.findIndex((p) => p.year === 2023);
+  if (index < 0) index = photos.length - 1;
+  let view = 'photo';
+  let baseLayer = null, baseDef = null, compareLayer = null, compareDef = null, split = 0.5, playing = null;
+
+  const backdrop = meta.backdrop;
+  const limit = backdrop ? L.latLngBounds(backdrop.bounds) : bounds;
+  if (backdrop) {
+    L.tileLayer('tiles/backdrop/{z}/{x}/{y}.webp', {
+      pane: 'backdrop', bounds: limit, tileSize: meta.tileSize, zoomOffset: -1, opacity: 0.55,
+      minNativeZoom: backdrop.minZoom + 1, maxNativeZoom: backdrop.maxZoom + 1, maxZoom: 22,
+    }).addTo(map);
+  }
+  map.setMinZoom((backdrop ? backdrop.minZoom : meta.layers[0].minZoom) + 1.5);
+  map.setMaxBounds(limit);
+  map.options.maxBoundsViscosity = 0.9;
 
   function tileLayer(def, pane) {
     return L.tileLayer('tiles/' + def.id + '/{z}/{x}/{y}.webp', {
       pane, bounds, tileSize: meta.tileSize, zoomOffset: -1,
-      minNativeZoom: def.minZoom + 1, maxNativeZoom: def.maxZoom + 1, maxZoom: deepest + 2,
-      attribution: credit(def), keepBuffer: 3,
+      minNativeZoom: def.minZoom + 1, maxNativeZoom: def.maxZoom + 1, maxZoom: 22, keepBuffer: 3,
     });
   }
 
-  const defs = Object.fromEntries(meta.layers.map((l) => [l.id, l]));
-  let baseId = null, baseLayer = null, compareLayer = null, split = 0.5;
-
-  function describe(def) {
-    if (LIDAR[def.kind]) return LIDAR[def.kind];
-    const res = { 18: '30 cm', 17: '60 cm', 16: '1 m' }[def.maxZoom] || '';
-    const flown = def.flown
-      ? 'Flown ' + new Date(def.flown + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric' })
-      : def.year + ' NAIP';
-    return flown + ', ' + res + ' per pixel. ' + KIND[def.kind];
-  }
-
-  function setBase(id) {
-    if (baseLayer) baseLayer.remove();
-    baseId = id;
-    baseLayer = tileLayer(defs[id], 'base').addTo(map);
-    for (const b of $('year-list').children) b.setAttribute('aria-pressed', String(b.dataset.id === id));
-    $('note').textContent = describe(defs[id]);
+  function refresh() {
+    const year = photos[index].year;
+    $('year').textContent = photos[index].label;
+    $('slider').value = index;
+    $('prev').disabled = index === 0;
+    $('next').disabled = index === photos.length - 1;
+    if (view === 'plants' && !infrared[year]) view = 'photo';
+    for (const b of $('view-list').children) {
+      b.setAttribute('aria-pressed', String(b.dataset.id === view));
+      if (b.dataset.id === 'plants') b.hidden = !infrared[year];
+    }
+    const v = VIEWS.find((x) => x.id === view);
+    const def = v.layer();
+    $('note').textContent = v.note(def);
+    $('time').classList.toggle('idle', view !== 'photo' && view !== 'plants');
+    if (def !== baseDef) {
+      const old = baseLayer;
+      baseDef = def;
+      baseLayer = tileLayer(def, 'base').addTo(map);
+      // Keep the old picture underneath until the new one has loaded, so years change without a flash.
+      if (old) {
+        baseLayer.once('load', () => old.remove());
+        setTimeout(() => old.remove(), 2500);
+      }
+    }
+    // Stop zooming a little past the sharpest level each picture has.
+    map.setMaxZoom(Math.max(def.maxZoom, compareDef ? compareDef.maxZoom : 0) + 2);
     labels();
   }
 
-  for (const def of meta.layers) {
-    if (LIDAR[def.kind] && !$('year-list').querySelector('hr')) $('year-list').append(document.createElement('hr'));
+  function setYear(i) {
+    index = Math.min(photos.length - 1, Math.max(0, i));
+    if (view !== 'photo' && view !== 'plants') view = 'photo';
+    refresh();
+  }
+  function stop() {
+    if (!playing) return;
+    clearInterval(playing);
+    playing = null;
+    $('play').textContent = '▶ Play the years';
+  }
+
+  $('slider').max = photos.length - 1;
+  $('first-year').textContent = photos[0].label;
+  $('last-year').textContent = photos[photos.length - 1].label;
+  $('welcome-years').textContent = (photos[0].kind === 'bw' ? 'the ' : '') + photos[0].label + ' to ' + photos[photos.length - 1].label;
+  $('slider').addEventListener('input', (e) => { stop(); setYear(+e.target.value); });
+  $('prev').addEventListener('click', () => { stop(); setYear(index - 1); });
+  $('next').addEventListener('click', () => { stop(); setYear(index + 1); });
+  $('play').addEventListener('click', () => {
+    if (playing) return stop();
+    $('play').textContent = '❚❚ Pause';
+    if (index === photos.length - 1) setYear(0);
+    playing = setInterval(() => (index === photos.length - 1 ? stop() : setYear(index + 1)), 1600);
+  });
+
+  for (const v of VIEWS) {
+    if (v.id !== 'photo' && v.id !== 'plants' && !v.layer()) continue;
     const b = document.createElement('button');
     b.type = 'button';
-    b.dataset.id = def.id;
-    b.textContent = def.label;
-    b.addEventListener('click', () => setBase(def.id));
-    $('year-list').append(b);
+    b.dataset.id = v.id;
+    b.textContent = v.label;
+    b.addEventListener('click', () => { stop(); view = v.id; refresh(); });
+    $('view-list').append(b);
   }
-  $('compare').append(new Option('Nothing', ''));
-  for (const def of meta.layers) $('compare').append(new Option(def.label, def.id));
 
-  // ---- Side-by-side compare -------------------------------------------
+  // ---- Places ----------------------------------------------------------
+  const PLACES = [
+    { label: 'Whole farm', go: () => fitFarm(true) },
+    { label: 'The farmstead', go: () => { view = 'photo'; setYear(photos.findIndex((p) => p.year === 2023)); map.flyTo([43.2541, -91.6541], 18.5, { duration: 1.6 }); } },
+    { label: 'Trails in the woods', go: () => { view = trails ? 'trails' : 'photo'; refresh(); map.flyTo([43.2478, -91.6702], 17.5, { duration: 1.6 }); } },
+  ];
+  for (const place of PLACES) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = place.label;
+    b.addEventListener('click', () => { stop(); place.go(); if (narrow()) setPanel(false); });
+    $('place-list').append(b);
+  }
+
+  // ---- Then and now ----------------------------------------------------
   const leftLabel = Object.assign(document.createElement('div'), { className: 'side-label', hidden: true });
   const rightLabel = Object.assign(document.createElement('div'), { className: 'side-label', hidden: true });
   document.body.append(leftLabel, rightLabel);
+  const nameOf = (def) => (def.kind === 'nc' || def.kind === 'bw' ? def.label
+    : def.kind === 'cir' ? def.year + ' plant health'
+    : (VIEWS.find((v) => v.layer() === def) || { label: def.label }).label);
 
   function labels() {
     const on = !!compareLayer;
     leftLabel.hidden = rightLabel.hidden = !on;
     if (!on) return;
-    leftLabel.textContent = defs[baseId].label;
-    rightLabel.textContent = defs[$('compare').value].label;
+    leftLabel.textContent = nameOf(baseDef);
+    rightLabel.textContent = nameOf(compareDef);
   }
 
   function clip() {
@@ -131,17 +216,25 @@
     const b = map.containerPointToLayerPoint([size.x, size.y]);
     pane.style.clipPath = `polygon(${a.x}px ${a.y}px, ${b.x}px ${a.y}px, ${b.x}px ${b.y}px, ${a.x}px ${b.y}px)`;
     $('divider').style.left = x + 'px';
-    leftLabel.style.right = (size.x - x + 30) + 'px';
+    leftLabel.style.right = (size.x - x + 34) + 'px';
     leftLabel.style.left = 'auto';
-    rightLabel.style.left = (x + 30) + 'px';
+    rightLabel.style.left = (x + 34) + 'px';
   }
   map.on('move zoom zoomend resize', clip);
 
+  $('compare').append(new Option('Off', ''));
+  for (const p of photos.slice().reverse()) $('compare').append(new Option(p.label + ' photo', p.id));
+  for (const v of VIEWS) {
+    if (v.id === 'photo' || v.id === 'plants' || !v.layer()) continue;
+    $('compare').append(new Option(v.label, v.layer().id));
+  }
   $('compare').addEventListener('change', (e) => {
     if (compareLayer) compareLayer.remove();
-    compareLayer = e.target.value ? tileLayer(defs[e.target.value], 'compare').addTo(map) : null;
+    compareDef = e.target.value ? byId[e.target.value] : null;
+    compareLayer = compareDef ? tileLayer(compareDef, 'compare').addTo(map) : null;
     $('divider').hidden = !compareLayer;
-    labels();
+    if (compareLayer && narrow()) setPanel(false);   // the handle would sit under the panel
+    refresh();
     clip();
   });
 
@@ -154,19 +247,43 @@
     divider.addEventListener('pointerup', up);
   });
 
-  // ---- Panel -----------------------------------------------------------
-  $('collapse').addEventListener('click', (e) => {
-    const open = $('controls').hidden;
+  // ---- Panel and welcome ----------------------------------------------
+  function setPanel(open) {
     $('controls').hidden = !open;
-    e.target.textContent = open ? 'Hide' : 'Show';
-    e.target.setAttribute('aria-expanded', String(open));
-  });
+    $('collapse').textContent = open ? 'Hide' : 'Years and views';
+    $('collapse').setAttribute('aria-expanded', String(open));
+    $('panel').classList.toggle('closed', !open);
+  }
+  $('collapse').addEventListener('click', () => setPanel($('controls').hidden));
+
+  function fitFarm(fly) {
+    const wide = !narrow();
+    const options = { paddingTopLeft: [wide ? 380 : 10, wide ? 10 : 70], paddingBottomRight: [10, 30], duration: 1.2 };
+    if (fly) map.flyToBounds(trackBounds || bounds, options);
+    else map.fitBounds(trackBounds || bounds, options);
+  }
+
+  $('poster').hidden = !meta.poster;
 
   $('status').hidden = true;
-  $('years').hidden = false;
+  $('time').hidden = $('views').hidden = $('places').hidden = false;
   $('compare-row').hidden = meta.layers.length < 2;
-  setBase(meta.layers[0].id);
-  const wide = window.innerWidth >= 700;
-  if (!wide) $('collapse').click();
-  map.fitBounds(trackBounds || bounds, { paddingTopLeft: [wide ? 350 : 20, wide ? 20 : 70], paddingBottomRight: [20, 40] });
+  if (narrow()) setPanel(false);
+  fitFarm(false);
+  refresh();
+  styleTrack();
+
+  let seen = false;
+  try { seen = sessionStorage.getItem('sersland-welcome') === '1'; } catch (e) { /* private mode */ }
+  if (!seen) {
+    $('welcome').hidden = false;
+    $('welcome-go').focus();
+    const close = () => {
+      $('welcome').hidden = true;
+      try { sessionStorage.setItem('sersland-welcome', '1'); } catch (e) { /* private mode */ }
+    };
+    $('welcome-go').addEventListener('click', close);
+    $('welcome').addEventListener('click', (e) => { if (e.target === $('welcome')) close(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  }
 })();

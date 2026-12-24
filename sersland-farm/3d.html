@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sersland Farm in 3D</title>
+<meta name="description" content="A 3D model of Sersland Farm near Decorah, Iowa: aerial photos draped over the land's real shape, with the trails on top.">
+<link rel="stylesheet" href="style.css">
+<style>
+  html, body { overflow: hidden; }
+  #scene { position: fixed; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  #scene:active { cursor: grabbing; }
+  #loading { position: fixed; inset: 0; display: grid; place-items: center; color: #eef3f0; font-size: 1.2rem; pointer-events: none; }
+  #loading[hidden], #hint[hidden] { display: none; }
+  .row { display: flex; align-items: center; gap: 10px; }
+  .row input[type=range] { flex: 1; min-width: 0; height: 44px; accent-color: var(--accent); }
+  #hint { position: fixed; z-index: 900; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+          padding: 6px 14px; border-radius: 999px; background: rgba(0, 0, 0, .6); color: #fff; font-size: .95rem; white-space: nowrap; pointer-events: none; }
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js" } }</script>
+</head>
+<body>
+<canvas id="scene" aria-label="3D model of Sersland Farm"></canvas>
+<div id="loading">Building the farm…</div>
+<div id="hint">Drag to turn · pinch or scroll to zoom</div>
+
+<section id="panel" aria-label="3D view controls">
+  <header>
+    <h1>Sersland Farm in 3D</h1>
+    <button id="collapse" type="button" aria-expanded="true" aria-controls="controls">Hide</button>
+  </header>
+  <div id="controls">
+    <fieldset>
+      <legend>Show</legend>
+      <div id="drapes" class="chips"></div>
+    </fieldset>
+    <label class="check"><input type="checkbox" id="trees" checked> Trees and buildings</label>
+    <label class="check"><input type="checkbox" id="track" checked> Trails</label>
+    <label class="check"><input type="checkbox" id="spin"> Slowly turn</label>
+    <div>
+      <span class="label">Make the hills taller</span>
+      <div class="row"><input type="range" id="exaggerate" min="1" max="4" step="0.25" value="2" aria-label="Make the hills taller"><output id="exaggerate-out">2×</output></div>
+    </div>
+    <p id="note"></p>
+    <p class="links"><a href="./">Back to the map</a></p>
+  </div>
+</section>
+
+<script type="module" src="view3d.js"></script>
+</body>
+</html>

@@ -5,11 +5,13 @@ Source: Iowa's 2020 statewide 1 m lidar elevation models (USGS 3DEP flights of
 2019-2020), served as cloud-optimized GeoTIFFs by the University of Northern
 Iowa GeoTREE Center. Both files are in UTM zone 15N (NAD83), metres.
 
-Usage:  python3 tools/lidar_tiles.py
+Usage:  python3 tools/lidar_tiles.py [CACHE_DIR]
+Needs numpy, scipy and Pillow.
 Writes tiles/lidar_*/ and adds the layers to tiles/layers.json
 """
-import json, math, os
+import json, math, os, sys
 import numpy as np
+from scipy import ndimage
 from PIL import Image
 import cog
 import fetch_tiles as ft
@@ -53,10 +55,23 @@ def hillshade(z):
     return total / np.maximum(weight, 1e-6)
 
 
-def sample(grid, gx0, gy0, x, y):
-    """Bilinear sample of a 1 m grid (left edge gx0, top edge gy0) at UTM points x, y."""
-    c = np.clip(x - gx0 - 0.5, 0, grid.shape[1] - 1.001)
-    r = np.clip(gy0 - y - 0.5, 0, grid.shape[0] - 1.001)
+def trail_relief(z, res):
+    """Red relief image for finding trails: red deepens with slope, and brightness follows the
+    local relief (the ground minus a smoothed copy of itself), so a bench cut across a hillside
+    shows as a pale thread through the red, and a rut or ditch as a dark one."""
+    dy, dx = np.gradient(z, res)
+    steep = np.clip(np.degrees(np.arctan(np.hypot(dx, dy))) / 40.0, 0, 1) ** 0.8
+    local = z - ndimage.gaussian_filter(z, 4.0 / res)
+    light = 0.62 + 0.38 * np.tanh(local / 0.45)
+    flat, red = np.array([250, 247, 240], np.float32), np.array([188, 30, 24], np.float32)
+    rgb = (flat * (1 - steep[..., None]) + red * steep[..., None]) * light[..., None]
+    return rgb.astype(np.float32)
+
+
+def sample(grid, gx0, gy0, x, y, res=1.0):
+    """Bilinear sample of a grid (left edge gx0, top edge gy0, cell size res) at UTM points x, y."""
+    c = np.clip((x - gx0) / res - 0.5, 0, grid.shape[1] - 1.001)
+    r = np.clip((gy0 - y) / res - 0.5, 0, grid.shape[0] - 1.001)
     c0, r0 = c.astype(np.int32), r.astype(np.int32)
     fc, fr = (c - c0).astype(np.float32), (r - r0).astype(np.float32)
     top = grid[r0, c0] * (1 - fc) + grid[r0, c0 + 1] * fc
@@ -83,8 +98,15 @@ def main():
     box = (E.min() - 5, N.min() - 5, E.max() + 5, N.max() + 5)
     print("UTM box %.0f %.0f %.0f %.0f" % box, flush=True)
 
-    dem, gx, gy = cog.Cog(GEOTREE % "dem").window(*box)
-    dsm, _, _ = cog.Cog(GEOTREE % "dsm").window(*box)
+    cache = os.path.join(sys.argv[1], "geotree.npz") if len(sys.argv) > 1 else None
+    if cache and os.path.exists(cache):
+        saved = np.load(cache)
+        dem, dsm, gx, gy = saved["dem"], saved["dsm"], float(saved["gx"]), float(saved["gy"])
+    else:
+        dem, gx, gy = cog.Cog(GEOTREE % "dem").window(*box)
+        dsm, _, _ = cog.Cog(GEOTREE % "dsm").window(*box)
+        if cache:
+            np.savez(cache, dem=dem, dsm=dsm, gx=gx, gy=gy)
     print("dem %s  %.1f-%.1f m,  dsm to %.1f m" % (dem.shape, np.nanmin(dem), np.nanmax(dem), np.nanmax(dsm)), flush=True)
     dem = np.where(np.isnan(dem), np.nanmedian(dem), dem)
     dsm = np.where(np.isnan(dsm), dem, dsm)
@@ -102,7 +124,12 @@ def main():
     mix = np.clip((height - 1.0) / 1.5, 0, 1)[..., None]
     layers["lidar_canopy"] = Image.fromarray((base * (1 - mix) + colour * mix).astype(np.uint8))
 
+    relief = trail_relief(dem, 1.0)
+    layers["lidar_trails"] = Image.fromarray(np.stack(
+        [sample(relief[..., k], gx, gy, E, N) for k in range(3)], axis=-1).astype(np.uint8))
+
     info = {
+        "lidar_trails": ("Trail relief", "trails"),
         "lidar_ground": ("Lidar ground", "ground"),
         "lidar_surface": ("Lidar surface", "surface"),
         "lidar_canopy": ("Canopy height", "canopy"),
