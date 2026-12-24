@@ -34,9 +34,6 @@ def main():
     dem, dsm, gx, gy = saved["dem"], saved["dsm"], float(saved["gx"]), float(saved["gy"])
     dem = np.where(np.isnan(dem), np.nanmedian(dem), dem)
     dsm = np.where(np.isnan(dsm), dem, dsm)
-    # Tree tops at this spacing would alias into spikes, so smooth the surface first.
-    surface = ndimage.gaussian_filter(np.maximum(dsm, dem), 2.5)
-
     tx0, ty0, tx1, ty1, _ = ft.track_extent()
     west, south, _, _ = ft.tile_bounds(ft.BASE_Z, tx0, ty1)
     _, _, east, north = ft.tile_bounds(ft.BASE_Z, tx1, ty0)
@@ -47,9 +44,33 @@ def main():
     E, N = lt.utm15(*np.meshgrid(lon, lat))
     out = os.path.join(ft.ROOT, "3d")
     os.makedirs(out, exist_ok=True)
+    # Only trees stand up in the model. A building or silo raised from a handful of height samples
+    # turns into a lump with the roof smeared down its sides, so anything tall that is not green in
+    # the 2023 infrared photo stays flat and is shown by the photo alone.
+    fine = mosaic("naip_2023_cir", ft.BASE_Z, tx0, ty0, tx1, ty1)           # bands: infrared, red, green
+    fw, fh = fine.size
+    px = np.asarray(fine, np.float32)
+    green = (px[..., 0] - px[..., 1]) / np.maximum(px[..., 0] + px[..., 1], 1) > 0.12
+    green = ndimage.binary_opening(green, iterations=2)
+    fx = west + (east - west) * (np.arange(fw) + 0.5) / fw
+    fy = north - (north - south) * (np.arange(fh) + 0.5) / fh
+    flon = np.degrees(fx / ft.R)
+    flat = np.degrees(2 * np.arctan(np.exp(fy / ft.R)) - math.pi / 2)
+    above = np.zeros((fh, fw), np.float32)
+    tall = np.maximum(dsm - dem, 0)
+    for r0 in range(0, fh, 1024):
+        Ef, Nf = lt.utm15(*np.meshgrid(flon, flat[r0:r0 + 1024]))
+        above[r0:r0 + 1024] = lt.sample(tall, gx, gy, Ef, Nf)
+    # Smoothed, because single tree tops at the model's spacing would alias into spikes.
+    above = ndimage.grey_opening(above, size=(5, 5))      # drops power lines and other thin things over grass
+    trees = ndimage.gaussian_filter(above * green, 3.0)
+    cols = (mx - west) / (east - west) * fw - 0.5
+    rows = (north - my) / (north - south) * fh - 0.5
+    trees = ndimage.map_coordinates(trees, np.meshgrid(rows, cols, indexing="ij"), order=1, mode="nearest")
+
     heights = {}
-    for name, grid in (("height", surface), ("ground", ndimage.gaussian_filter(dem, 1.5))):
-        h = lt.sample(grid, gx, gy, E, N)
+    ground = lt.sample(ndimage.gaussian_filter(dem, 1.5), gx, gy, E, N)
+    for name, h in (("height", ground + trees), ("ground", ground)):
         heights[name] = h
         q = np.round((h - 250.0) * 100).astype(np.uint16)          # centimetres above 250 m
         rgb = np.stack([q >> 8, q & 255, np.zeros_like(q)], axis=-1).astype(np.uint8)
