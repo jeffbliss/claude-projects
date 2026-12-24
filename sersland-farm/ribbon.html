@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Twelve-Mile Ribbon</title>
+<style>
+  :root { --band: 200px; --profile: 150px; --ink: #1d231f; --paper: #f7f4ec; --muted: #4c5a54; }
+  @media (min-height: 760px) and (min-width: 700px) { :root { --band: 220px; --profile: 144px; } }
+  * { box-sizing: border-box; }
+  html { background: #d9d6cf; }
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; font: 17px/1.45 system-ui, sans-serif; color: var(--ink); }
+  .bar { background: #17211d; color: #fff; padding: 6px max(16px, env(safe-area-inset-left)); display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; }
+  .bar a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: #17211d; background: #ffd23f; border-radius: 999px; padding: 0 18px; text-decoration: none; }
+  .bar a.quiet { background: transparent; color: #fff; text-decoration: underline; text-underline-offset: .2em; padding: 0; }
+  .head { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 8px 16px 6px; }
+  h1 { margin: 0; font: italic 1.15rem/1.2 Georgia, "Times New Roman", serif; letter-spacing: .02em; }
+  #mile { font: 2.4rem/1.1 Georgia, "Times New Roman", serif; font-variant-numeric: tabular-nums; }
+  #facts { min-height: 1.5em; font-size: 1.1rem; }
+  #where { flex: none; width: 104px; height: 104px; overflow: visible; }
+  .stage { position: relative; background: var(--paper); border-block: 1px solid var(--ink); }
+  #scroll { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; }
+  #scroll:focus-visible, .bar a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid #0b6349; outline-offset: -3px; }
+  .bar a:focus-visible { outline-color: #fff; }
+  #needle { position: absolute; top: 0; bottom: 0; left: 30%; width: 2px; margin-left: -1px; background: #c4321f; pointer-events: none; z-index: 3; }
+  #strip { position: relative; }
+  #strip > * { position: absolute; }
+  #strip .photo { overflow: hidden; }
+  #strip .photo img { display: block; height: 100%; max-width: none; }
+  #strip svg { display: block; overflow: visible; }
+  #feet span { position: absolute; left: 6px; z-index: 2; font-size: .85rem; line-height: 1; color: var(--ink); background: rgba(247, 244, 236, .75); padding: 2px 4px; border-radius: 4px; pointer-events: none; transform: translateY(-50%); }
+  .seg { display: flex; align-items: center; height: 30px; white-space: nowrap; }
+  .seg span { position: sticky; left: 0; padding: 0 8px; }
+  .way { border-left: 1px solid var(--ink); }
+  .way span { display: flex; align-items: center; gap: 6px; }
+  .way b { font-size: .85rem; }
+  .cover { overflow: clip; border-right: 1px solid var(--paper); background: #e6dcb4; }
+  .cover.woods { background: #2f5d34; color: #fff; }
+  .again span { background: var(--paper); }
+  .again { border-top: 4px dashed #c4321f; padding-top: 2px; }
+  .tick { width: 0; height: 30px; border-left: 2px solid var(--ink); }
+  .tick span { position: absolute; left: 6px; top: 5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .tick.whole { border-left-width: 4px; font-weight: 700; }
+  .go { display: flex; align-items: center; gap: 12px; padding: 8px 16px 4px; }
+  .go button { flex: none; font: inherit; font-weight: 600; min-height: 48px; padding: 0 18px; border-radius: 999px; border: 0; background: #0b6349; color: #fff; cursor: pointer; }
+  .go button:disabled { opacity: .4; cursor: default; }
+  .whole-trail { position: relative; flex: 1; min-width: 0; height: 64px; }
+  .whole-trail svg { position: absolute; inset: 0 7px; width: calc(100% - 14px); height: 100%; }
+  #slide { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer; }
+  #slide::-webkit-slider-runnable-track { height: 64px; background: transparent; }
+  #slide::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 64px; border-radius: 6px; background: rgba(255, 210, 63, .85); border: 2px solid var(--ink); }
+  #slide::-moz-range-track { height: 64px; background: transparent; }
+  #slide::-moz-range-thumb { width: 10px; height: 60px; border-radius: 6px; background: rgba(255, 210, 63, .85); border: 2px solid var(--ink); }
+  details { padding: 0 16px; }
+  summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; color: #0b4a37; cursor: pointer; }
+  details p { margin: 0 0 10px; max-width: 46rem; }
+  .credit { margin: auto 0 0; padding: 8px 16px max(12px, env(safe-area-inset-bottom)); font-size: .85rem; color: var(--muted); }
+  @media (max-width: 600px) {
+    .go { flex-wrap: wrap; justify-content: space-between; }
+    .whole-trail { order: -1; flex: 1 0 100%; }
+    #mile { font-size: 2.1rem; }
+    #facts { min-height: 4.5em; }
+    #where { width: 96px; height: 96px; }
+  }
+</style>
+</head>
+<body>
+<nav class="bar">
+  <a href="ribbon/sersland-farm-trail-ribbon.pdf">Print it (PDF, 25 pages)</a>
+  <a class="quiet" href="./">Back to the map</a>
+</nav>
+<header class="head">
+  <div>
+    <h1>The Twelve-Mile Ribbon</h1>
+    <div id="mile">Mile 0.00</div>
+    <div id="facts">The whole trail pulled out straight. Swipe sideways to follow it.</div>
+  </div>
+  <svg id="where" viewBox="-20 -20 1040 1040" role="img" aria-label="The trail seen from above, north at the top, with a dot where you are"></svg>
+</header>
+<div class="stage">
+  <div id="scroll" tabindex="0" role="region" aria-label="The trail from left to right: photo on top, ground and tree heights below"><div id="strip"></div></div>
+  <div id="feet" aria-hidden="true"></div>
+  <div id="needle"></div>
+</div>
+<div class="go">
+  <button type="button" id="back">◂ Mile</button>
+  <div class="whole-trail"><svg id="all" preserveAspectRatio="none" aria-hidden="true"></svg><input id="slide" type="range" min="0" value="0" aria-label="Place along the trail"></div>
+  <button type="button" id="on">Mile ▸</button>
+</div>
+<details>
+  <summary>How to read it</summary>
+  <div id="notes"></div>
+</details>
+<p class="credit">Photo: U.S. Department of Agriculture, August 2023. Ground and tree heights: U.S. Geological Survey and State of Iowa laser survey, April 2020. Trail: GPS, June 13, 2021.</p>
+<script src="ribbon/ribbon.js"></script>
+</body>
+</html>

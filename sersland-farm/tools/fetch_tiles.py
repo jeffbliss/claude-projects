@@ -379,7 +379,7 @@ def main():
         "track": [[track[0], track[1]], [track[2], track[3]]],
         "tileSize": TILE,
         "layers": [have[l[0]] for l in LAYERS if l[0] in have]
-                  + [l for l in meta["layers"] if l["id"].startswith(("lidar_", "topo_"))],
+                  + [l for l in meta["layers"] if l["id"].startswith(("lidar_", "topo_", "soil_", "glo_"))],
     }
     os.makedirs(os.path.dirname(meta_path), exist_ok=True)
     json.dump(meta, open(meta_path, "w"), indent=1)
