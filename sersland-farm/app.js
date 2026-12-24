@@ -71,7 +71,7 @@ FarmUI.start((on, setup) => {
     track: () => [{ color: '#101010', weight: near() ? 4 : 6, opacity: near() ? 0.25 : 0.55 }, { color: '#ffd23f', weight: near() ? 2 : 3, opacity: near() ? 0.75 : 1 }],
     parcels: () => [{ color: '#101010', weight: 4, opacity: 0.5, fill: false }, { color: '#ffffff', weight: 1.5, opacity: 0.95, fill: false, dashArray: '6 5' }],
     sinks: () => [{ color: '#101010', weight: 4, opacity: 0.4, fill: false }, { color: '#35e0ff', weight: 2, fillColor: '#35e0ff', fillOpacity: 0.12 }],
-    tornado: () => [{ color: '#101010', weight: 7, opacity: 0.45 }, { color: '#ff5a3c', weight: 3.5, dashArray: '10 8' }],
+    tornado: () => [{ color: '#101010', weight: 7, opacity: 0.8 }, { color: '#ff5a3c', weight: 3.5, dashArray: '10 8' }],
     drops: () => [{ color: '#101010', weight: 7, opacity: 0.45 }, { color: '#bfe6ff', weight: 4, opacity: 0.95 }],
     ring: () => [{ color: '#fff', weight: 4, opacity: 0.6, fill: false }, { color: '#1a73e8', weight: 2, fillColor: '#1a73e8', fillOpacity: 0.12 }],
   };
@@ -93,9 +93,9 @@ FarmUI.start((on, setup) => {
   map.on('zoomend', () => { if (drawn.track) STYLES.track().forEach((style, i) => drawn.track[i].setStyle(style)); });
 
   const markers = {};
-  function marker(name, at, className) {
+  function marker(name, at, className, label) {
     if (!at) { if (markers[name]) markers[name].remove(); delete markers[name]; return; }
-    if (!markers[name]) markers[name] = L.marker(at, { icon: L.divIcon({ className, iconSize: null }), interactive: false, keyboard: false }).addTo(map);
+    if (!markers[name]) markers[name] = L.marker(at, { icon: L.divIcon({ className, iconSize: null, html: label ? '<span>' + label + '</span>' : '' }), interactive: false, keyboard: false }).addTo(map);
     markers[name].setLatLng(at);
     const e = markers[name].getElement();
     for (const c of ['old']) e.classList.toggle(c, className.split(' ').includes(c));
@@ -133,6 +133,15 @@ FarmUI.start((on, setup) => {
       if (exact) map.options.zoomSnap = 0;
       map.setView(to, zoom, { animate: false });
       map.options.zoomSnap = step;
+    },
+    keep() {
+      const c = map.getCenter(), zoom = map.getZoom();
+      return () => {
+        const step = map.options.zoomSnap;
+        map.options.zoomSnap = 0;
+        map.setView(c, zoom, { animate: false });
+        map.options.zoomSnap = step;
+      };
     },
     panBy: (x, y) => map.panBy([x, y], { animate: false }),
     zoom: (by) => map.setZoom(map.getZoom() + by),

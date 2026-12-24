@@ -11,8 +11,9 @@
 //        def is a layer from tiles/layers.json, or { id, label, image: address, bounds, maxZoom } for one picture laid on the ground
 //   image(id, { url, bounds, opacity, pixelated } or null)      a see-through picture over the base picture
 //   draw(name, geojson or null)      name: track, parcels, sinks, tornado, drops, ring
-//   marker(name, place or null, className)      popup(place, html, pad)  popup(null), which says whether one was open
+//   marker(name, place or null, className, label)      popup(place, html, pad)  popup(null), which says whether one was open
 //   fit(box, pad, { animate, level })  fly(place, zoom, pad, { animate, turn, exact })  panBy(x, y)  zoom(steps)  point(place) -> { x, y }  center() -> { lat, lon, scale }
+//   keep()                      gives back a function that puts the map exactly where it was
 //   credit(text or null)        one more credit beside the map's own
 //   north()  hills: { on, set(on), height(times) }              only where the map can turn and tilt
 //
@@ -137,6 +138,7 @@
         <button id="tour-start" type="button" class="plain">${names.tour}</button>
         <a class="plain" href="traces.html">${names.traces}</a>
         <button id="facts-start" type="button" class="plain">${names.facts}</button>
+        <button id="storms-start" type="button" class="link">${names.storms}</button>
       </div></details>
       <details><summary>Print and download</summary><div class="stack">
         <a class="plain" href="poster.html">${names.poster}</a>
@@ -169,7 +171,14 @@
     <div id="left-label" class="side-label" hidden></div><div id="right-label" class="side-label" hidden></div>
     <div id="divider" role="slider" tabindex="0" aria-label="Slide between the two pictures" aria-valuemin="0" aria-valuemax="100" hidden><span></span></div>
     <section id="tour" hidden>
-      <p id="tour-text" aria-live="polite"></p>
+      <h2 id="tour-title" hidden></h2>
+      <div id="tour-picks" class="chips" role="group" aria-label="Choose a story" hidden></div>
+      <div id="tour-body">
+        <p id="tour-text" aria-live="polite"></p>
+        <div id="tour-offers" class="chips" role="group" aria-label="Show on the map" hidden></div>
+        <p id="tour-shown" role="status" hidden></p>
+        <details id="tour-more" hidden><summary>Details and sources</summary><div></div></details>
+      </div>
       <div class="tour-row"><button id="tour-back" type="button" class="second">Back</button><span id="tour-count"></span><button id="tour-next" type="button">Next</button></div>
       <button id="tour-close" type="button" aria-label="Close these cards">✕</button>
     </section>
@@ -195,7 +204,7 @@
         + `<path d="M3 11H37" stroke="${k.line}" stroke-width="${k.width}"${k.dash ? ` stroke-dasharray="${k.dash}"` : ' stroke-linecap="round"'}/>`;
     } else if (k.ring) {
       inside = box('#4a514d') + `<circle cx="20" cy="11" r="${k.dash ? 5 : 7.5}" fill="none" stroke="${k.ring}" stroke-width="2"${k.dash ? ` stroke-dasharray="${k.dash}"` : ''}/>`;
-    } else inside = `<circle cx="20" cy="11" r="7" fill="${k.dot}" stroke="#fff" stroke-width="2"/><circle cx="20" cy="11" r="8.5" fill="none" ${edge}/>`;
+    } else inside = `<circle cx="20" cy="11" r="7" fill="${k.dot}" stroke="#fff" stroke-width="2"/><circle cx="20" cy="11" r="8.5" fill="none" ${edge}/>` + (k.sign ? `<text x="20" y="15" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">${k.sign}</text>` : '');
     return `<svg width="40" height="22" viewBox="0 0 40 22" aria-hidden="true">${inside}</svg>`;
   }
 
@@ -237,7 +246,7 @@
     // Works out what is covered, for the style sheet (--side, --foot, --left-foot, --credit, --top) and for anything that moves the map.
     let opened = null, host = null;    // opened: what is along the bottom, { element, close(), card, tool }
     const corner = () => document.querySelector('.leaflet-bottom.leaflet-right, #map > .maplibregl-control-container .maplibregl-ctrl-bottom-right');
-    let room = { side: 0, foot: 0, 'left-foot': 0, credit: 24, top: 0, right: 0, card: 0 };
+    let room = { side: 0, across: 0, foot: 0, 'left-foot': 0, credit: 24, top: 0, right: 0, card: 0 };
     function measure() {
       const low = !narrow() && innerHeight <= 560;           // a phone on its side, or a page zoomed far in
       const panel = $('panel').getBoundingClientRect(), foot = opened && opened.element, c = corner();
@@ -246,7 +255,7 @@
       const beside = f && f.width && innerWidth - f.right < 40 && f.left - side > (low ? 240 : 420);
       const tall = beside && (low || f.top < 330);
       room = {
-        side, right: beside ? Math.round(innerWidth - f.left) : 0,
+        side, across: tall ? Math.round(innerWidth - f.left) : 0, right: beside ? Math.round(innerWidth - f.left) : 0,
         foot: f && !tall ? Math.max(0, Math.round(innerHeight - f.top)) : 0,
         'left-foot': f && !beside ? Math.max(0, Math.round(innerHeight - f.top)) : 0,
         credit: c ? Math.round(c.getBoundingClientRect().height) : 24,
@@ -291,7 +300,8 @@
 
     // ---- Messages ----------------------------------------------------------------
     const words = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; $(id).hidden = !text; };
-    const announce = (text) => { $('said').textContent = text; };
+    // While a card is open it speaks for itself, so the photo's own line keeps quiet.
+    const announce = (text) => { if ($('tour').hidden) $('said').textContent = text; };
     let tryAgain = null;
     function trouble(text, again) {
       words('trouble-text', text || '');
@@ -345,6 +355,7 @@
     if (index < 0) index = photos.length - 1;
     let view = 'photo', baseDef = null, compareDef = null, split = 0.5, playing = null;
     let special = null;                // the one or two pictures a component is showing instead of the reader's own
+    let reported = false;              // the place in the 2016 story is marked
     let ownLegend = null, legendWish = null, liveDown = false;
 
     const fromPhoto = photos.findIndex((p) => p.id === from.get('photo'));
@@ -376,6 +387,8 @@
       $('compare-word').textContent = view === 'photo' && (!compareDef || photos.includes(compareDef)) ? 'Compare years' : 'Compare with';
       for (const o of $('compare').options) o.disabled = o.value === def.id;
       baseDef = def;
+      const live = [def, compareDef].find((d) => d && d.url) || null;
+      if (live !== liveOf) { liveOf = live; gotLive = false; missed = 0; }       // each time the spring photo is chosen, it starts afresh
       if (!special) {
         liveDown = false;
         host.picture(def);
@@ -415,12 +428,14 @@
       divide();
     }
     // A piece of a picture arrived or did not. The spring photo comes from another service, so it has its own words.
-    let gotLive = false;
+    // One lost piece is nothing; none so far, or several in a row, means the picture is not coming.
+    let liveOf = null, gotLive = false, missed = 0;
     function tile(def, loaded) {
       if (def.url) {
-        gotLive = gotLive || loaded;
         if (def !== baseDef && def !== compareDef) return;
-        const down = !loaded && !gotLive;
+        gotLive = gotLive || loaded;
+        missed = loaded ? 0 : missed + 1;
+        const down = missed > (gotLive ? 3 : 0);
         if (down !== liveDown) { liveDown = down; show(); }
       } else if (!loaded && $('trouble').hidden) trouble(say.tilesDown, () => host.retry());
     }
@@ -506,7 +521,7 @@
     // The split is a share of the open part of the map, so the handle never hides under the menu.
     function divide() {
       if (!host || $('divider').hidden) return;
-      const x = Math.round(room.side + (innerWidth - room.side) * split), left = $('left-label'), right = $('right-label');
+      const x = Math.round(room.side + (innerWidth - room.side - room.across) * split), left = $('left-label'), right = $('right-label');
       host.split(x / innerWidth);
       $('divider').style.left = x + 'px';
       $('divider').setAttribute('aria-valuenow', Math.round(split * 100));
@@ -516,7 +531,7 @@
       right.style.visibility = x + 12 + right.offsetWidth > innerWidth - 4 ? 'hidden' : '';
     }
     const setSplit = (s) => { split = Math.min(0.96, Math.max(0.04, s)); divide(); };
-    const drag = (e) => setSplit((e.clientX - room.side) / (innerWidth - room.side));
+    const drag = (e) => setSplit((e.clientX - room.side) / (innerWidth - room.side - room.across));
     $('divider').addEventListener('pointerdown', (e) => { $('divider').setPointerCapture(e.pointerId); $('divider').addEventListener('pointermove', drag); });
     $('divider').addEventListener('lostpointercapture', () => $('divider').removeEventListener('pointermove', drag));
     $('divider').addEventListener('keydown', (e) => {
@@ -534,7 +549,7 @@
         if (other && L[other.id] && other.id !== view) parts.push(L[other.id]);
       }
       const telling = parts.some((part) => part.open);
-      const keys = ['track', 'parcels', 'sinks', 'tornado'].filter((id) => $(id).checked && !$(id).disabled).flatMap((id) => L[id].keys);
+      const keys = ['track', 'parcels', 'sinks', 'tornado'].filter((id) => $(id).checked && !$(id).disabled).flatMap((id) => L[id].keys).concat(reported ? L.report.keys : []);
       if (keys.length && !(telling && keys.length === L.track.keys.length && $('track').checked)) parts.push({ title: L.track.title, keys });
       $('legend-name').textContent = pair.map((d) => nameOf(d) + (pair.length < 2 && (d.kind === 'nc' || d.kind === 'bw') ? ' photo' : '')).join(' and ');
       const body = [];
@@ -624,6 +639,7 @@
       if (id === 'track') return host.draw('track', box.checked ? trailGeo : null);
       if (box.checked && !marks[id]) marks[id] = await need(id, FILES[id][1], () => json(FILES[id][0]), () => mark(id));
       host.draw(id, box.checked ? marks[id] : null);
+      if (id === 'tornado') syncOffers();
     }
     for (const id of ['track', 'parcels', 'sinks', 'tornado']) $(id).addEventListener('change', () => { if (id === 'track') ownRoute = null; host.popup(null); mark(id); });
     // The trip and some cards need the route on the map. The reader's own choice waits in ownRoute and comes back afterward.
@@ -713,13 +729,13 @@
       sizes.unobserve(was.element);
       ownLegend = null;
       host.credit(null);
-      if (reopen) setPanel(true);
+      if (reopen || (was.menu && narrow())) setPanel(true);
       was.close();
       if (special) swipe(null);
       measure();
       show();
       const back = returnTo && returnTo !== document.body && returnTo.getClientRects().length ? returnTo : $('collapse');
-      back.focus({ preventScroll: true });
+      back.focus({ preventScroll: !was.menu });
     }
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape' || host.popup(null)) return;
@@ -731,33 +747,125 @@
       if (s.index != null) index = s.index;
       view = s.view;
       const want = byId[s.compare] || null;
-      if (want !== compareDef) { compareDef = want; split = 0.5; host.compare(want); }
+      if (want !== compareDef) { compareDef = want; split = s.split || 0.5; host.compare(want); }
       $('cover').checked = !!s.cover;
       for (const id of ['sinks', 'tornado']) if ($(id).checked !== !!s[id]) { $(id).checked = !!s[id]; mark(id); }
       refresh();
     }
-    function cards(deck, title) {
+    // What a story can put on the map while its card is open: { line, satellite, photo, place }, each a button that stays pressed.
+    let offer = null, turn = 0;          // the card with offers, and a count that tells a late picture its card has gone
+    const showing = { satellite: false, photo: false };
+    function syncOffers() {
+      const on = { ...showing, line: $('tornado').checked, place: reported };
+      for (const b of $('tour-offers').children) b.setAttribute('aria-pressed', String(on[b.dataset.id]));
+    }
+    function setPlace(place) {
+      reported = !!place;
+      host.marker('report', place, 'report-marker', farm.offers.place);
+    }
+    // Takes away everything a card put up beyond the reader's own kinds of picture and mark.
+    function clearOffers() {
+      turn++;
+      offer = null;
+      showing.satellite = showing.photo = false;
+      setPlace(null);
+      words('tour-shown', '');
+      if (special) spaceView(null);
+    }
+    function spaceView(pair, meta) {
+      ownLegend = pair && [farm.legend.satellite];
+      host.credit(pair && meta.credit);
+      if (pair) { split = 0.5; swipe(...pair); } else swipe(null);
+    }
+    async function toggle(id) {
+      const c = offer, mine = turn;
+      if (id === 'line') { $('tornado').checked = !$('tornado').checked; return mark('tornado'); }
+      if (id === 'place') { setPlace(reported ? null : c.place); show(); }
+      if (id === 'photo') {
+        const on = showing.photo = !showing.photo, i = photos.findIndex((p) => (on ? p.id === c.later : p.label === String(c.year)));
+        put({ ...c, view: 'photo', index: i, sinks: $('sinks').checked, tornado: $('tornado').checked });
+        words('tour-shown', on ? viewById('photo').note(photos[i]) : '');
+      }
+      if (id === 'satellite') {
+        const want = !showing.satellite, meta = await need('space', 'The satellite pictures', () => json('data/satellite/satellite.json'), () => { if (mine === turn) toggle(id); });
+        if (!meta || mine !== turn || want === showing.satellite) return;
+        const pair = meta.comparisons.find((p) => p.id === 'tornado-1987');
+        showing.satellite = want;
+        spaceView(want ? pair.dates.map((date) => {
+          const s = meta.scenes.find((p) => p.date === date);
+          return { id: 'satellite-' + date, label: s.label, image: 'data/satellite/' + s.file + (s.file.includes('?') ? '' : V), bounds: meta.bounds, maxZoom: 15 };
+        }) : null, meta);
+        words('tour-shown', want ? pair.caption : '');
+      }
+      syncOffers();
+    }
+    // The parts of a card that only a story has.
+    function dress(c) {
+      const story = !!c.title;
+      $('tour').classList.toggle('story', story);
+      $('tour-title').hidden = $('tour-more').hidden = $('tour-offers').hidden = !story;
+      $('tour-close').textContent = story ? 'Close' : '✕';
+      $('tour-back').textContent = story ? 'Previous' : 'Back';
+      $('tour-more').open = false;
+      $('tour-body').scrollTop = 0;
+      if (!story) return;
+      offer = c;
+      $('tour-title').replaceChildren(c.title, ' ', el('span', { textContent: c.when }));
+      $('tour-offers').replaceChildren(...c.offers.map((id) => {
+        const b = el('button', { type: 'button', textContent: farm.offers[id], onclick: () => toggle(id) });
+        b.dataset.id = id;
+        return b;
+      }));
+      $('tour-more').lastElementChild.replaceChildren(...c.details.map((t) => el('p', { textContent: t })),
+        el('p', { textContent: 'These links open in a new tab and need an internet connection.' }),
+        el('ul', {}, ...c.links.map(([text, href, about]) => el('li', {}, el('a', { href, target: '_blank', rel: 'noopener', textContent: text }), about && el('span', { textContent: about })))));
+      if (c.place) setPlace(c.place);
+    }
+    function cards(deck, title, menu) {
       stop();
       shut();
       // What the reader had on the map comes back afterward.
-      const before = { index, view, compare: compareDef && compareDef.id, sinks: $('sinks').checked, tornado: $('tornado').checked, cover: $('cover').checked };
+      const before = { index, view, compare: compareDef && compareDef.id, sinks: $('sinks').checked, tornado: $('tornado').checked, cover: $('cover').checked, split };
+      const place = host.keep(), was = whole, size = innerWidth + 'x' + innerHeight;
       let step = 0;
       const go = (i) => {
         if (i >= deck.length) return shut();
         step = i;
         const c = deck[i], at = photos.findIndex((q) => q.label === String(c.year));
-        $('tour-text').textContent = c.text;
+        clearOffers();
+        dress(c);
+        for (const b of $('tour-picks').children) b.setAttribute('aria-pressed', String(b.textContent === c.name + c.date));
+        // A story's name and date are read out with its paragraph; they are on screen in the heading already.
+        $('tour-text').replaceChildren(...(c.title ? [el('span', { className: 'heard', textContent: c.title + ', ' + c.when + '. ' })] : []), c.text);
         $('tour-count').textContent = (i + 1) + ' of ' + deck.length;
         $('tour-back').disabled = i === 0;
         $('tour-next').textContent = i === deck.length - 1 ? 'Done' : 'Next';
         measure();
+        // On a very short screen, the marked place and the near half of the farm: the whole would push the marker under the card.
+        const [sw, ne] = farm.whole, middle = [(sw[0] + ne[0]) / 2, (sw[1] + ne[1]) / 2];
+        frame = !c.place ? farm.whole : boxOf(document.body.classList.contains('low') ? [c.place, middle] : [...farm.whole, c.place]);
         lendRoute(!!c.route);
         put({ ...c, index: at < 0 ? null : at, view: c.view && viewById(c.view).layer() ? c.view : 'photo' });
         if (c.at) host.fly(c.at, c.zoom, pad(), { animate: !calm, turn: c.turn || 0 }); else home();
+        syncOffers();
       };
+      // Stories are chosen by name; the tour and the facts run in order.
+      $('tour-picks').hidden = !menu;
+      $('tour-picks').replaceChildren(...(menu ? deck.map((c, i) => el('button', { type: 'button', onclick: () => go(i) }, el('b', { textContent: c.name }), el('span', { textContent: c.date }))) : []));
       $('tour').hidden = false;
       $('tour').setAttribute('aria-label', title);
-      take({ card: true, element: $('tour'), close() { $('tour').hidden = true; lendRoute(false); put(before); home(); } });
+      take({ card: true, menu, element: $('tour'), close() {
+        $('tour').hidden = true;
+        clearOffers();
+        lendRoute(false);
+        put(before);
+        frame = farm.whole;
+        clearTimeout(arriving);
+        // An overview is fitted again if it was still on its way or the window has changed; anything else goes back exactly.
+        if (was && (was === 'coming' || size !== innerWidth + 'x' + innerHeight)) return home();
+        place();
+        whole = was;
+      } });
       $('tour-next').onclick = () => go(step + 1);
       $('tour-back').onclick = () => { go(step - 1); if (!step) $('tour-next').focus(); };
       go(0);
@@ -766,6 +874,7 @@
     $('tour-close').addEventListener('click', shut);
     $('tour-start').addEventListener('click', () => cards(farm.tour, names.tour));
     $('facts-start').addEventListener('click', () => cards(farm.facts, names.facts));
+    $('storms-start').addEventListener('click', () => cards(farm.stories, names.storms, true));
 
     // ---- Hills along the route, and its replay (profile.js) ------------------------------------------------------------
     let trip = null, mile = 0;
@@ -808,13 +917,19 @@
 
     // ---- Moving the map -----------------------------------------------------------------------------------------------
     function home() {
-      host.fit(farm.whole, pad(), { animate: !calm, level: true });
+      const p = pad();
+      if (frame !== farm.whole) {                         // a marker on the edge needs room around it, and none of the legend over it
+        p.left += 30;
+        const key = $('legend').getBoundingClientRect();
+        if (document.body.classList.contains('low')) p.top = Math.max(p.top, Math.round(key.bottom) + 26);
+      }
+      host.fit(frame, p, { animate: !calm, level: true });
       whole = 'coming';
       clearTimeout(arriving);
       arriving = setTimeout(() => { whole = host.center(); }, 1500);
     }
     // A turned or resized screen shows the whole farm again if it did before; a place the reader moved to stays as it is.
-    let whole = null, arriving = null, refit = null;
+    let frame = farm.whole, whole = null, arriving = null, refit = null;
     const moved = () => { if (whole === 'coming') { clearTimeout(arriving); whole = null; } };
     for (const id of ['map', 'zoom-in', 'zoom-out']) for (const type of ['pointerdown', 'wheel']) $(id).addEventListener(type, moved, { passive: true });
     addEventListener('resize', () => {

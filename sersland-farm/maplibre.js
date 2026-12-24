@@ -41,7 +41,7 @@ FarmUI.start((on, setup) => {
       { id: 'sink-fill', type: 'fill', source: 'sinks', filter: notSpot, paint: { 'fill-color': '#35e0ff', 'fill-opacity': 0.12 } },
       line('sink-shadow', 'sinks', '#101010', 4, { 'line-opacity': 0.4 }), line('sink-line', 'sinks', '#35e0ff', 2),
       line('parcel-shadow', 'parcels', '#101010', 4, { 'line-opacity': 0.5 }), line('parcel-line', 'parcels', '#ffffff', 1.5, { 'line-dasharray': [4, 3] }),
-      line('tornado-shadow', 'tornado', '#101010', 7, { 'line-opacity': 0.45 }), line('tornado-line', 'tornado', '#ff5a3c', 3.5, { 'line-dasharray': [2.9, 2.3] }),
+      line('tornado-shadow', 'tornado', '#101010', 7, { 'line-opacity': 0.8 }), line('tornado-line', 'tornado', '#ff5a3c', 3.5, { 'line-dasharray': [2.9, 2.3] }),
       line('drop-shadow', 'drops', '#101010', 7, { 'line-opacity': 0.45 }), line('drop-line', 'drops', '#bfe6ff', 4, { 'line-opacity': 0.95 }),
       // Close in, a heavy line hides the very path it marks, so thin it and let the picture show through.
       line('track-shadow', 'track', '#101010', closeUp(6, 4), { 'line-opacity': closeUp(0.55, 0.25) }), line('track-line', 'track', '#ffd23f', closeUp(3, 2), { 'line-opacity': closeUp(1, 0.75) }),
@@ -236,10 +236,11 @@ FarmUI.start((on, setup) => {
     return true;
   }
   const markers = {};
-  function marker(name, at, className) {
+  function marker(name, at, className, label) {
     if (!at) { if (markers[name]) markers[name].remove(); delete markers[name]; return; }
     if (!markers[name]) {
       const element = Object.assign(document.createElement('div'), { className });
+      if (label) element.append(Object.assign(document.createElement('span'), { textContent: label }));
       markers[name] = new maplibregl.Marker({ element, opacityWhenCovered: '0.6' }).setLngLat(turned(at)).addTo(map);
       element.removeAttribute('aria-label');
       element.setAttribute('aria-hidden', 'true');
@@ -284,6 +285,10 @@ FarmUI.start((on, setup) => {
     // With the hills up, each stop of a tour is seen from its own direction; flat, north stays at the top.
     fly(at, zoom, pad, { animate, turn }) {
       map.flyTo({ center: turned(at), zoom: nearer(zoom), offset: offset(pad), animate, duration: animate ? 1800 : 0, ...(turn == null ? {} : { bearing: up ? turn : 0 }) });
+    },
+    keep() {
+      const tilt = up, c = { center: map.getCenter(), zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch(), elevation: map.getCenterElevation() };
+      return () => { map.jumpTo(tilt === up ? c : { center: c.center, zoom: c.zoom }); settled = true; };
     },
     panBy: (x, y) => map.panBy([x, y], { animate: false }),
     zoom: (by) => map.zoomTo(map.getZoom() + by, { duration: calm ? 0 : 300 }),
