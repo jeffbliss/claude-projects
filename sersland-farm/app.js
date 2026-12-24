@@ -1,6 +1,11 @@
 (async function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
+  const LIDAR = {
+    ground: 'Bare ground from the 2019\u20132020 lidar survey, 1 m per pixel, with trees and buildings removed. Shows terraces, gullies, old field lines and sinkholes.',
+    surface: 'Top surface from the 2019\u20132020 lidar survey, 1 m per pixel, including treetops and roofs.',
+    canopy: 'Height of trees and buildings above the ground from the 2019\u20132020 lidar survey. Pale green is about 2 m, dark green is 30 m or more.',
+  };
   const KIND = { nc: 'Natural color', cir: 'Color infrared: healthy vegetation shows red, bare soil and water show blue-green or dark.' };
 
   const map = L.map('map', { zoomControl: false, zoomSnap: 0.5, attributionControl: true });
@@ -56,7 +61,9 @@
   map.setMaxZoom(deepest + 2);
   map.setMaxBounds(bounds.pad(0.5));
   map.attributionControl.setPrefix(false);
-  const credit = (def) => 'Imagery: USDA NAIP via ' + (def.via === 'geoplatform'
+  const credit = (def) => def.via === 'geotree'
+    ? 'Lidar: USGS 3DEP and State of Iowa via <a href="https://www.geotree.uni.edu/">UNI GeoTREE Center</a>'
+    : 'Imagery: USDA NAIP via ' + (def.via === 'geoplatform'
     ? '<a href="https://imagery.geoplatform.gov/iipp/rest/services/NAIP">GeoPlatform</a>'
     : def.via === 'usda' ? '<a href="https://naip-usdaonline.hub.arcgis.com/">USDA Farm Production and Conservation</a>'
     : '<a href="https://ortho.gis.iastate.edu/">Iowa State University GIS Facility</a>');
@@ -73,6 +80,7 @@
   let baseId = null, baseLayer = null, compareLayer = null, split = 0.5;
 
   function describe(def) {
+    if (LIDAR[def.kind]) return LIDAR[def.kind];
     const res = { 18: '30 cm', 17: '60 cm', 16: '1 m' }[def.maxZoom] || '';
     const flown = def.flown
       ? 'Flown ' + new Date(def.flown + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric' })
@@ -90,6 +98,7 @@
   }
 
   for (const def of meta.layers) {
+    if (LIDAR[def.kind] && !$('year-list').querySelector('hr')) $('year-list').append(document.createElement('hr'));
     const b = document.createElement('button');
     b.type = 'button';
     b.dataset.id = def.id;

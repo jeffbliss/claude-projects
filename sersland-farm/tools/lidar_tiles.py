@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""Build lidar layers for the map: bare-earth hillshade, surface hillshade and canopy height.
+
+Source: Iowa's 2020 statewide 1 m lidar elevation models (USGS 3DEP flights of
+2019-2020), served as cloud-optimized GeoTIFFs by the University of Northern
+Iowa GeoTREE Center. Both files are in UTM zone 15N (NAD83), metres.
+
+Usage:  python3 tools/lidar_tiles.py
+Writes tiles/lidar_*/ and adds the layers to tiles/layers.json
+"""
+import json, math, os
+import numpy as np
+from PIL import Image
+import cog
+import fetch_tiles as ft
+
+GEOTREE = "https://geotree.geog.uni.edu/cog/iowa_statewide_%s_2020.tif"
+TOP_Z = 17           # 0.43 m per pixel here; the data is 1 m
+EXAGGERATION = 2.0
+
+
+def utm15(lon, lat):
+    """Longitude/latitude (degrees, GRS80) to UTM zone 15N easting/northing, Krueger series."""
+    a, f = 6378137.0, 1 / 298.257222101
+    n = f / (2 - f)
+    A = a / (1 + n) * (1 + n ** 2 / 4 + n ** 4 / 64)
+    al = (n / 2 - 2 * n ** 2 / 3 + 5 * n ** 3 / 16, 13 * n ** 2 / 48 - 3 * n ** 3 / 5, 61 * n ** 3 / 240)
+    e = math.sqrt(f * (2 - f))
+    phi, lam = np.radians(lat), np.radians(lon + 93.0)
+    t = np.sinh(np.arctanh(np.sin(phi)) - e * np.arctanh(e * np.sin(phi)))
+    xi, eta = np.arctan2(t, np.cos(lam)), np.arctanh(np.sin(lam) / np.sqrt(1 + t * t))
+    x, y = eta.copy(), xi.copy()
+    for j, c in enumerate(al, 1):
+        y += c * np.sin(2 * j * xi) * np.cosh(2 * j * eta)
+        x += c * np.cos(2 * j * xi) * np.sinh(2 * j * eta)
+    return 500000 + 0.9996 * A * x, 0.9996 * A * y
+
+
+def hillshade(z):
+    """Multidirectional hillshade, 0-1: four lights, each weighted by how squarely it hits the slope."""
+    dy, dx = np.gradient(z * EXAGGERATION)
+    slope = np.arctan(np.hypot(dx, dy))
+    aspect = np.arctan2(dy, -dx)
+    alt = math.radians(45)
+    total = np.zeros_like(z)
+    weight = np.zeros_like(z)
+    for az in (225, 270, 315, 360):
+        azr = math.radians(360 - az + 90)
+        shade = np.sin(alt) * np.cos(slope) + np.cos(alt) * np.sin(slope) * np.cos(azr - aspect)
+        w = np.sin(aspect - azr) ** 2
+        total += np.clip(shade, 0, 1) * w
+        weight += w
+    return total / np.maximum(weight, 1e-6)
+
+
+def sample(grid, gx0, gy0, x, y):
+    """Bilinear sample of a 1 m grid (left edge gx0, top edge gy0) at UTM points x, y."""
+    c = np.clip(x - gx0 - 0.5, 0, grid.shape[1] - 1.001)
+    r = np.clip(gy0 - y - 0.5, 0, grid.shape[0] - 1.001)
+    c0, r0 = c.astype(np.int32), r.astype(np.int32)
+    fc, fr = (c - c0).astype(np.float32), (r - r0).astype(np.float32)
+    top = grid[r0, c0] * (1 - fc) + grid[r0, c0 + 1] * fc
+    bot = grid[r0 + 1, c0] * (1 - fc) + grid[r0 + 1, c0 + 1] * fc
+    return top * (1 - fr) + bot * fr
+
+
+RAMP = np.array([[2, 222, 236, 170], [6, 160, 208, 110], [12, 86, 168, 78], [20, 34, 122, 62],
+                 [28, 14, 84, 60], [40, 8, 48, 52]], dtype=np.float32)   # height m, r, g, b
+
+
+def main():
+    tx0, ty0, tx1, ty1, _ = ft.track_extent()
+    f = 1 << (TOP_Z - ft.BASE_Z)
+    X0, Y0 = tx0 * f, ty0 * f
+    W, H = (tx1 - tx0 + 1) * f * ft.TILE, (ty1 - ty0 + 1) * f * ft.TILE
+    west, _, _, north = ft.tile_bounds(TOP_Z, X0, Y0)
+    step = ft.tile_size_m(TOP_Z) / ft.TILE
+    mx = west + (np.arange(W) + 0.5) * step
+    my = north - (np.arange(H) + 0.5) * step
+    lon = np.degrees(mx / ft.R)
+    lat = np.degrees(2 * np.arctan(np.exp(my / ft.R)) - math.pi / 2)
+    E, N = utm15(*np.meshgrid(lon, lat))
+    box = (E.min() - 5, N.min() - 5, E.max() + 5, N.max() + 5)
+    print("UTM box %.0f %.0f %.0f %.0f" % box, flush=True)
+
+    dem, gx, gy = cog.Cog(GEOTREE % "dem").window(*box)
+    dsm, _, _ = cog.Cog(GEOTREE % "dsm").window(*box)
+    print("dem %s  %.1f-%.1f m,  dsm to %.1f m" % (dem.shape, np.nanmin(dem), np.nanmax(dem), np.nanmax(dsm)), flush=True)
+    dem = np.where(np.isnan(dem), np.nanmedian(dem), dem)
+    dsm = np.where(np.isnan(dsm), dem, dsm)
+
+    layers = {}
+    ground = sample(hillshade(dem), gx, gy, E, N)
+    layers["lidar_ground"] = Image.fromarray((np.clip(ground * 1.15, 0, 1) * 255).astype(np.uint8)).convert("RGB")
+    surface = sample(hillshade(dsm), gx, gy, E, N)
+    layers["lidar_surface"] = Image.fromarray((np.clip(surface * 1.15, 0, 1) * 255).astype(np.uint8)).convert("RGB")
+
+    height = sample(np.clip(dsm - dem, 0, 60), gx, gy, E, N)
+    base = (0.35 + 0.65 * np.clip(ground * 1.15, 0, 1))[..., None] * np.array([236, 232, 222], dtype=np.float32)
+    colour = np.stack([np.interp(height, RAMP[:, 0], RAMP[:, k]) for k in (1, 2, 3)], axis=-1)
+    colour *= (0.55 + 0.45 * np.clip(surface * 1.15, 0, 1))[..., None]
+    mix = np.clip((height - 1.0) / 1.5, 0, 1)[..., None]
+    layers["lidar_canopy"] = Image.fromarray((base * (1 - mix) + colour * mix).astype(np.uint8))
+
+    info = {
+        "lidar_ground": ("Lidar ground", "ground"),
+        "lidar_surface": ("Lidar surface", "surface"),
+        "lidar_canopy": ("Canopy height", "canopy"),
+    }
+    path = os.path.join(ft.ROOT, "tiles", "layers.json")
+    meta = json.load(open(path))
+    meta["layers"] = [l for l in meta["layers"] if l["id"] not in info]
+    for lid, img in layers.items():
+        stats = ft.cut_pyramid(img, lid, TOP_Z, X0, Y0)
+        print("  %s: %d tiles, %.1f MB" % (lid, stats["tiles"], stats["bytes"] / 1e6), flush=True)
+        meta["layers"].append({"id": lid, "label": info[lid][0], "kind": info[lid][1], "year": 2020,
+                               "maxZoom": TOP_Z, "minZoom": ft.MIN_Z, "via": "geotree", **stats})
+    json.dump(meta, open(path, "w"), indent=1)
+
+
+if __name__ == "__main__":
+    main()
