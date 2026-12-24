@@ -32,7 +32,7 @@ legend, #compare-row span { padding: 0; font-size: .8rem; color: var(--muted); m
 .chips button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
 select { font: inherit; width: 100%; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--text); }
 select option { color: #17211d; background: #fff; }
-.check { display: flex; align-items: center; gap: 8px; }
+.check { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
 .check input { width: 18px; height: 18px; accent-color: #ffd23f; margin: 0; }
 #track-info { color: var(--muted); }
 #note { font-size: .85rem; }

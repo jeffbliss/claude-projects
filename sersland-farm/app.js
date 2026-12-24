@@ -25,7 +25,12 @@
     }
     const name = xml.querySelector('trk > name');
     trackGroup.eachLayer((l) => l.options.interactive !== false && l.bindTooltip(name ? name.textContent : 'Track', { sticky: true }));
-    $('track-info').textContent = '(' + (metres / 1000).toFixed(1) + ' km, ' + (metres / 1609.344).toFixed(1) + ' mi)';
+    const when = xml.querySelector('metadata > time');
+    const date = when ? new Date(when.textContent) : null;
+    const walked = date && !isNaN(date)
+      ? date.toLocaleDateString('en-US', { timeZone: 'America/Chicago', year: 'numeric', month: 'long', day: 'numeric' }) + ', '
+      : '';
+    $('track-info').textContent = '(' + walked + (metres / 1000).toFixed(1) + ' km, ' + (metres / 1609.344).toFixed(1) + ' mi)';
   } catch (e) {
     $('track-info').textContent = '(could not load)';
   }
@@ -53,6 +58,7 @@
   map.attributionControl.setPrefix(false);
   const credit = (def) => 'Imagery: USDA NAIP via ' + (def.via === 'geoplatform'
     ? '<a href="https://imagery.geoplatform.gov/iipp/rest/services/NAIP">GeoPlatform</a>'
+    : def.via === 'usda' ? '<a href="https://naip-usdaonline.hub.arcgis.com/">USDA Farm Production and Conservation</a>'
     : '<a href="https://ortho.gis.iastate.edu/">Iowa State University GIS Facility</a>');
 
   function tileLayer(def, pane) {
@@ -68,7 +74,10 @@
 
   function describe(def) {
     const res = { 18: '30 cm', 17: '60 cm', 16: '1 m' }[def.maxZoom] || '';
-    return def.year + ' NAIP, ' + res + ' per pixel. ' + KIND[def.kind];
+    const flown = def.flown
+      ? 'Flown ' + new Date(def.flown + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric' })
+      : def.year + ' NAIP';
+    return flown + ', ' + res + ' per pixel. ' + KIND[def.kind];
   }
 
   function setBase(id) {
