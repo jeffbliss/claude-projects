@@ -16,6 +16,7 @@
 //   outside    the starting point is not on the modeled area at all
 // The reason comes from the model's own record of the cell the drop stopped in, never from the length of its path.
 (function (root) {
+  const V = typeof document === 'undefined' ? '' : new URL(document.currentScript.src).search;       // the page's version, for the data (see CLAUDE.md)
   'use strict';
   const R = 6378137, FEET = 3.28084;
   const STEP = [[0, 0], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]];   // column, row
@@ -76,8 +77,8 @@
   }
 
   async function load() {
-    const info = await fetch('data/flow.json').then((r) => r.json());
-    const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = 'data/flow.png'; });
+    const info = await fetch('data/flow.json' + V).then((r) => r.json());
+    const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = 'data/flow.png' + V; });
     const g = Object.assign(document.createElement('canvas'), { width: info.width, height: info.height }).getContext('2d', { willReadFrequently: true });
     g.drawImage(img, 0, 0);
     return { info, data: g.getImageData(0, 0, info.width, info.height).data };

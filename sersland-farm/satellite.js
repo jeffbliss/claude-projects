@@ -1,4 +1,4 @@
-/* "Satellite years": Landsat pictures of the farm, 1982 to 2003. No dependencies, knows nothing about any map.
+/* "Satellite pictures": Landsat pictures of the farm, 1982 to 2003. No dependencies, knows nothing about any map.
 
    HOW TO USE IT
      <link rel="stylesheet" href="satellite.css">   after style.css (it borrows that page's colors)
@@ -78,7 +78,7 @@
     const root = el('section', 'fs' + (o.docked ? ' fs-docked' : ''));
     root.hidden = true;
     root.setAttribute('aria-labelledby', id + '-title');
-    const head = el('div', 'fs-head'), title = el('h2', 'fs-title', 'Satellite years');
+    const head = el('div', 'fs-head'), title = el('h2', 'fs-title', 'Satellite pictures');
     title.id = id + '-title';
     title.tabIndex = -1;
     head.append(title, button('fs-pill fs-back', 'Back to the aerial photos', () => close()));
@@ -190,7 +190,7 @@
 
     function words(scene) {
       const comparing = mode === 'compare', l = list(), i = l.indexOf(scene);
-      title.textContent = mode === 'winter' ? 'Winter views' : 'Satellite years';
+      title.textContent = mode === 'winter' ? 'Winter views' : 'Satellite pictures';
       browse.hidden = comparing;
       versus.hidden = !comparing;
       press(winterButton, mode === 'winter');

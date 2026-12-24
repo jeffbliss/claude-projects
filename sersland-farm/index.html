@@ -4,106 +4,49 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sersland Farm from the air</title>
+<title>Sersland Farm</title>
 <meta name="description" content="Sersland Farm near Decorah, Iowa, seen from the air: photos from the 1930s to 2025, the shape of the land under the trees, and the farm's trails.">
-<link rel="stylesheet" href="vendor/leaflet.css">
-<link rel="stylesheet" href="style.css">
+<script>
+/* If a script or a data file is missing or out of step, say so instead of loading forever. The page's own script calls farmReady() once it is up, or has said what went wrong. */
+(function () {
+  var box = null, done = false;
+  function stuck(anyway) {
+    if ((done && !anyway) || box || !document.body) return;
+    box = document.createElement('div');
+    box.setAttribute('role', 'alert');
+    box.style.cssText = 'position:fixed;z-index:2000;left:12px;right:12px;top:40%;margin:auto;max-width:24rem;padding:18px;border-radius:14px;background:#fff;color:#17211d;font:17px/1.4 system-ui,sans-serif;text-align:center;box-shadow:0 4px 24px rgba(0,0,0,.6)';
+    box.innerHTML = 'The page did not finish loading.<br><button type="button" style="margin-top:12px;min-height:48px;padding:0 22px;border:0;border-radius:24px;background:#0b6349;color:#fff;font:inherit;font-weight:700;cursor:pointer">Reload the page</button>';
+    box.querySelector('button').onclick = function () { location.reload(); };
+    document.body.appendChild(box);
+  }
+  window.farmReady = function () { done = true; if (box) box.remove(); };
+  addEventListener('error', function (e) { if (e.target === window || /^(SCRIPT|LINK)$/.test(e.target.tagName)) setTimeout(stuck, 300, e.target.rel === 'stylesheet' && document.readyState !== 'complete'); }, true);
+  addEventListener('unhandledrejection', function () { setTimeout(stuck, 300, false); });
+  setTimeout(stuck, 25000, false);
+})();
+</script>
+<link rel="stylesheet" href="vendor/leaflet.css?v=20261224d">
+<link rel="stylesheet" href="style.css?v=20261224d">
+<link rel="preload" href="tiles/layers.json?v=20261224d" as="fetch" crossorigin>
+<link rel="preload" href="data/route.json?v=20261224d" as="fetch" crossorigin>
+<link rel="preload" href="data/stats.json?v=20261224d" as="fetch" crossorigin>
+<script defer src="vendor/leaflet.js?v=20261224d"></script>
+<script defer src="content.js?v=20261224d"></script>
+<script defer src="ui.js?v=20261224d"></script>
+<script defer src="app.js?v=20261224d"></script>
 </head>
 <body>
-<div id="map" aria-label="Aerial photo map of Sersland Farm"></div>
-<div id="divider" hidden><span></span></div>
-
-<section id="panel" aria-label="Map controls">
+<!-- ui.js fills the menu and adds everything else on the page. -->
+<section id="panel" aria-label="Menu">
   <header>
     <h1>Sersland Farm</h1>
-    <button id="collapse" type="button" aria-expanded="true" aria-controls="controls">Hide</button>
+    <button id="collapse" type="button" aria-expanded="true" aria-controls="controls">Hide menu</button>
   </header>
   <div id="controls">
-    <p id="status">Loading…</p>
-
-    <div id="time" hidden>
-      <div class="year-row">
-        <button id="prev" type="button" class="round" aria-label="Earlier photo">◀</button>
-        <output id="year" for="slider">2023</output>
-        <button id="next" type="button" class="round" aria-label="Later photo">▶</button>
-      </div>
-      <input id="slider" type="range" min="0" max="1" step="1" value="0" aria-label="Photo year">
-      <div class="ends"><span id="first-year"></span><button id="play" type="button">▶ Play the years</button><span id="last-year"></span></div>
-    </div>
-
-    <fieldset id="views" hidden>
-      <legend>What to show</legend>
-      <div id="view-list" class="chips"></div>
-    </fieldset>
-    <p id="note"></p>
-    <label class="check" id="cover-row" hidden><input type="checkbox" id="cover"> <span>Show what grows there (land cover, 2024)</span></label>
-
-    <fieldset id="places" hidden>
-      <legend>Go to</legend>
-      <div id="place-list" class="chips"></div>
-    </fieldset>
-
-    <label id="compare-row" hidden>
-      <span>Then and now: slide between two pictures</span>
-      <select id="compare"></select>
-    </label>
-
-    <label class="check"><input type="checkbox" id="track" checked> <span id="track-label">Trails</span></label>
-
-    <label class="check" id="parcel-row" hidden><input type="checkbox" id="parcels"> <span>Property lines</span></label>
-    <label class="check" id="sink-row" hidden><input type="checkbox" id="sinks"> <span id="sink-label">Sinkholes</span></label>
-    <label class="check" id="tornado-row" hidden><input type="checkbox" id="tornado"> <span>Path of the 1987 tornado</span></label>
-
-    <div id="here-row" hidden>
-      <button id="here" type="button" class="plain" aria-pressed="false">Show where I am</button>
-      <p id="here-note" aria-live="polite"></p>
-    </div>
-
-    <p class="links">
-      <button id="tour-start" type="button" class="plain">Take the tour</button>
-      <button id="facts-start" type="button" class="plain">Facts about this land</button>
-      <a class="button" href="3d.html">See it in 3D</a>
-      <a class="button" href="maplibre.html">Tilt-and-turn map</a>
-      <a class="button" href="poster.html">Print a poster</a>
-      <a class="button" href="ribbon.html">The trail, mile by mile</a>
-    </p>
-
-    <details>
-      <summary>About these pictures</summary>
-      <div id="about"></div>
-    </details>
+    <p id="status" role="status">Loading…</p>
+    <a class="plain solid" id="swap" href="maplibre.html">See the hills in 3D</a>
   </div>
 </section>
-
-<div id="welcome" hidden>
-  <div role="dialog" aria-labelledby="welcome-title" aria-modal="true">
-    <h2 id="welcome-title">Sersland Farm from the air</h2>
-    <p>Photos of the farm from <span id="welcome-years">the 1930s to 2025</span>, and a laser survey that shows the ground under the trees.</p>
-    <ul>
-      <li>Pinch or scroll to zoom in. Drag to move around.</li>
-      <li>Slide the year to go back in time.</li>
-      <li>Try <b>Hidden trails</b> to see old roads and paths in the woods.</li>
-    </ul>
-    <div class="choices">
-      <button id="welcome-tour" type="button">Show me around</button>
-      <button id="welcome-go" type="button" class="second">Explore on my own</button>
-    </div>
-  </div>
-</div>
-
-<div id="tour" hidden>
-  <p id="tour-text" aria-live="polite"></p>
-  <div class="tour-row">
-    <button id="tour-back" type="button" class="second">Back</button>
-    <span id="tour-count"></span>
-    <button id="tour-next" type="button">Next</button>
-  </div>
-  <button id="tour-close" type="button" aria-label="End the tour">✕</button>
-</div>
-
-<script src="vendor/leaflet.js"></script>
-<script src="content.js"></script>
-<script src="water.js"></script>
-<script src="app.js"></script>
+<div id="map" role="application" aria-label="Map of Sersland Farm. Arrow keys move it, plus and minus zoom, and Enter taps the middle."></div>
 </body>
 </html>

@@ -1,6 +1,7 @@
 // Traces of the Past: a map of the discoveries in data/traces.json (described in tools/traces.py) and a reader for them.
 (async function () {
   'use strict';
+  const V = new URL(document.currentScript.src).search;       // the page's version, for the data (see CLAUDE.md)
   const $ = (id) => document.getElementById(id);
   const FEET = 3.28084;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -24,21 +25,23 @@
   map.attributionControl.setPrefix(false).addAttribution('Photos: USDA, Iowa DNR · Maps: USGS · Laser survey: USGS, State of Iowa');
   for (const [name, z] of [['backdrop', 150], ['base', 200], ['parcels', 430], ['route', 440], ['marks', 450]]) map.createPane(name).style.zIndex = z;
 
-  const load = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(url); return r; };
+  const load = async (url) => { const r = await fetch(url + V); if (!r.ok) throw new Error(url); return r; };
   let data, meta;
   try {
     [data, meta] = await Promise.all([load('data/traces.json').then((r) => r.json()), load('tiles/layers.json').then((r) => r.json())]);
   } catch (e) {
+    if (window.farmReady) farmReady();
     map.setView([43.2437, -91.6671], 15);
     $('list').textContent = 'The discoveries did not load. Check your connection and open the page again.';
     return;
   }
+  if (window.farmReady) farmReady();
   const finds = data.discoveries;
   const defs = Object.fromEntries(meta.layers.map((l) => [l.id, l]));
 
   // ---- Pictures under the map ---------------------------------------------
   const bounds = L.latLngBounds(meta.bounds).pad(-0.0005);
-  const tiles = (id, def, pane, box, opacity) => L.tileLayer('tiles/' + id + '/{z}/{x}/{y}.webp', {
+  const tiles = (id, def, pane, box, opacity) => L.tileLayer('tiles/' + id + '/{z}/{x}/{y}.webp' + (def.rev ? '?v=' + def.rev : def.accuracyNote ? V : ''), {
     pane, bounds: box, opacity, tileSize: meta.tileSize, zoomOffset: -1, keepBuffer: 3,
     minNativeZoom: def.minZoom + 1, maxNativeZoom: def.maxZoom + 1, maxZoom: 22,
   });
@@ -176,7 +179,7 @@
       + ' Coordinates: ' + d.lat.toFixed(5) + ', ' + d.lon.toFixed(5) + '.';
     $('pictures').replaceChildren(...d.images.map((p) => {
       const fig = el('figure'), img = el('img');
-      Object.assign(img, { loading: 'lazy', width: 760, height: 760, alt: p.caption, src: p.src });
+      Object.assign(img, { loading: 'lazy', width: 760, height: 760, alt: p.caption, src: p.src + V });
       fig.append(img, el('figcaption', p.caption + '. The bar is ' + p.barFeet.toLocaleString('en-US') + ' feet long.'));
       return fig;
     }));

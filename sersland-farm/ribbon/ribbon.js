@@ -1,10 +1,17 @@
 // Draws the ribbon in ribbon.html from ribbon.json and the photo strips (both built by tools/build_ribbon.py).
 (async () => {
+  const V = new URL(document.currentScript.src).search;
   const MILE = 1609.344, FEET = 3.28084;
   const WINDS = ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'];
   const $ = (id) => document.getElementById(id);
-  const d = await fetch('ribbon/ribbon.json').then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-    .catch(() => { $('facts').textContent = 'The ribbon could not be loaded. Please try again.'; });
+  const d = await fetch('ribbon/ribbon.json' + V).then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    .catch(() => {
+      const again = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Try again', onclick: () => location.reload() });
+      $('facts').replaceChildren('The ribbon did not load. Check your connection, then try again. ', again);
+      for (const e of document.querySelectorAll('.stage, .go, details, #mile, #where')) e.style.display = 'none';
+    });
+  $('credit').textContent = FarmContent.credits.ribbon;
+  if (window.farmReady) farmReady();
   if (!d) return;
 
   const scroll = $('scroll'), strip = $('strip'), slide = $('slide');
@@ -40,7 +47,7 @@
 
     for (let k = 0; k < d.strips; k++) {
       const a = k * d.strip, b = Math.min(a + d.strip, d.length), w = X(b - a);
-      add('<img alt="" ' + (k ? 'loading="lazy" ' : '') + 'src="ribbon/strip_' + String(k + 1).padStart(2, '0') + '.webp" style="width:' + X(d.strip + d.flap) + 'px">', pad + X(a), photoTop, w + (k < d.strips - 1 ? 1 : 0), 'photo').style.height = band + 'px';
+      add('<img alt="" ' + (k ? 'loading="lazy" ' : '') + 'src="ribbon/strip_' + String(k + 1).padStart(2, '0') + '.webp' + V + '" style="width:' + X(d.strip + d.flap) + 'px">', pad + X(a), photoTop, w + (k < d.strips - 1 ? 1 : 0), 'photo').style.height = band + 'px';
 
       const from = Math.max(0, Math.floor(a / d.step)), to = Math.min(last, Math.ceil(b / d.step));
       const top = [], land = [], line = [];
@@ -101,7 +108,10 @@
     slide.setAttribute('aria-valuetext', 'Mile ' + (s / MILE).toFixed(1));
     $('back').disabled = s < 5;
     $('on').disabled = s > d.length - 5;
+    $('fly').href = '3d.html#fly=' + (s / MILE).toFixed(2);
   }
+  // ribbon.html#mile=3.2 opens at mile 3.2.
+  const asked = /^#mile=([\d.]+)$/.exec(location.hash);
   const go = (s, behavior) => scroll.scrollTo({ left: Math.max(0, Math.min(d.length, s)) * ppm, behavior });
 
   $('where').innerHTML = '<polyline points="' + d.x.map((x, i) => x + ',' + d.y[i]).join(' ') + '" fill="none" stroke="#1d231f" stroke-width="16" stroke-linejoin="round"/><circle id="dot" r="48" fill="#ffd23f" stroke="#1d231f" stroke-width="16"/>';
@@ -129,6 +139,7 @@
   $('back').onclick = () => go((Math.ceil(place / MILE - 0.02) - 1) * MILE, still ? 'auto' : 'smooth');
   let width = innerWidth;
   addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; draw(); } });
+  if (asked) place = Math.min(d.length, asked[1] * MILE);
   draw();
   show();
 })();

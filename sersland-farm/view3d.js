@@ -4,9 +4,40 @@ import { Line2 } from './vendor/three/lines/Line2.js';
 import { LineGeometry } from './vendor/three/lines/LineGeometry.js';
 import { LineMaterial } from './vendor/three/lines/LineMaterial.js';
 
+const V = new URL(import.meta.url).search;       // the page's version, for everything loaded here (see CLAUDE.md)
 const $ = (id) => document.getElementById(id);
 const feet = (m) => Math.round(m * 3.28084).toLocaleString('en-US');
-const scene3 = await (await fetch('3d/scene.json')).json();
+const { names, credits } = FarmContent;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Says what is happening, or what went wrong and what to do about it.
+function tell(words, way) {
+  $('loading').hidden = !words;
+  if (words) $('loading').firstElementChild.replaceChildren(words, ...(way ? [document.createElement('br'), way] : []));
+}
+const again = () => Object.assign(document.createElement('button'), { type: 'button', className: 'plain solid', textContent: 'Try again', onclick: () => location.reload() });
+const flat = () => Object.assign(document.createElement('a'), { className: 'button', href: './', textContent: 'Open the flat map' });
+// Stops the page for good, with the message up.
+function giveUp(words, way) {
+  if (window.farmReady) farmReady();
+  tell(words, way);
+  $('panel').classList.add('failed');
+  throw new Error(words);
+}
+const orGiveUp = (promise) => promise.catch(() => giveUp('The 3D model did not load. Check your connection, then try again.', again()));
+
+const canvas = $('scene');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+} catch (e) {
+  giveUp('This device cannot show the 3D model. Everything else is on the flat map.', flat());
+}
+canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); tell('The 3D model stopped. This can happen when a device runs short of memory.', again()); });
+canvas.addEventListener('webglcontextrestored', () => tell(null));
+
+tell('Loading the shape of the land\u2026');
+const scene3 = await orGiveUp(fetch('3d/scene.json' + V).then((r) => (r.ok ? r.json() : Promise.reject(r.status))));
 const N = scene3.grid;
 const W = scene3.widthMetres, H = scene3.heightMetres;
 
@@ -21,7 +52,7 @@ function loadImage(src) {
 
 // Heights arrive as a picture: red and green hold centimetres above the base level.
 async function loadHeights(name) {
-  const img = await loadImage('3d/' + name + '.png');
+  const img = await loadImage('3d/' + name + '.png' + V);
   const c = document.createElement('canvas');
   c.width = c.height = N;
   const ctx = c.getContext('2d', { willReadFrequently: true });
@@ -32,11 +63,21 @@ async function loadHeights(name) {
   return out;
 }
 
-const [withTrees, bare] = await Promise.all([loadHeights('height'), loadHeights('ground')]);
+const withTrees = await orGiveUp(loadHeights('height'));
+// The ground without its trees is only needed when the trees come off or the fly-along starts.
+let bare = null;
+async function needBare() {
+  if (bare) return true;
+  $('busy').hidden = false;
+  try { bare = await loadHeights('ground'); trouble(null); } catch (e) { trouble('The bare ground did not load. Check your connection, then try again.'); }
+  $('busy').hidden = true;
+  return !!bare;
+}
+const trouble = (words) => { $('note').textContent = words || about; };
+const about = 'The land in this model rises ' + feet(scene3.high - scene3.low) + ' feet from its lowest point to its highest (' + feet(scene3.low) + ' to ' + feet(scene3.high)
+  + ' feet above sea level). Its shape was measured by laser in April 2020.';
 const low = scene3.low;
 
-const canvas = $('scene');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x1b1f1d);
@@ -100,16 +141,27 @@ function shape() {
 // Pictures to drape over the land.
 const loader = new THREE.TextureLoader();
 const textures = {};
+let wanted = null;
 function drape(id) {
   for (const b of $('drapes').children) b.setAttribute('aria-pressed', String(b.dataset.id === id));
   const apply = (t) => { material.map = t; material.needsUpdate = true; };
+  wanted = id;
   if (textures[id]) return apply(textures[id]);
-  loader.load('3d/' + id + '.jpg', (t) => {
+  // The first photo comes as a small copy, then the full one takes its place, unless the device says it has little memory.
+  const quick = id === 'naip_2023_nc' && !material.map, little = navigator.deviceMemory && navigator.deviceMemory <= 2;
+  if (material.map) $('busy').hidden = false;
+  const got = (last) => (t) => {
     t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = renderer.capabilities.getMaxAnisotropy();
-    textures[id] = t;
-    apply(t);
-    $('loading').hidden = true;
+    if (last) textures[id] = t;
+    if (wanted === id) { const old = material.map; apply(t); if (old && !Object.values(textures).includes(old)) old.dispose(); $('busy').hidden = true; }
+    tell(null);
+    if (!last) loader.load('3d/' + id + '.jpg' + V, got(true));
+  };
+  loader.load((quick ? '3d/naip_2023_small.webp' : '3d/' + id + '.jpg') + V, got(!quick || little), undefined, () => {
+    $('busy').hidden = true;
+    if (!material.map) return tell('The photo did not load. Check your connection, then try again.', again());
+    trouble('That picture did not load. Check your connection, then choose it again.');
   });
 }
 for (const d of scene3.drapes) {
@@ -123,8 +175,12 @@ for (const d of scene3.drapes) {
 
 // The trails.
 try {
-  const xml = new DOMParser().parseFromString(await (await fetch('sersland-farm.gpx')).text(), 'application/xml');
-  trackLine.points = Array.from(xml.getElementsByTagName('trkpt'), (p) => [+p.getAttribute('lat'), +p.getAttribute('lon')]);
+  const { segments } = await fetch('data/route.json' + V).then((r) => r.json());
+  let lat = 0, lon = 0;                             // each segment is a first place, then the change to each next one, in millionths of a degree
+  trackLine.points = segments.flatMap((flat) => {
+    lat = lon = 0;
+    return flat.flatMap((v, i) => { if (i % 2 === 0) { lat += v; return []; } lon += v; return [[lat / 1e6, lon / 1e6]]; });
+  });
   const lineMaterial = new LineMaterial({ color: 0xffd23f, linewidth: 3.5, depthTest: true });
   trackLine.object = new Line2(new LineGeometry(), lineMaterial);
   trackLine.material = lineMaterial;
@@ -202,13 +258,20 @@ function flyFrame(now) {
   if (flight.t >= flight.total && !flight.paused) pauseFlight(true);
 }
 
+function tellFlight() {
+  $('flight-at').setAttribute('aria-valuetext', $('flight-text').textContent);
+  $('flight-ribbon').href = 'ribbon.html#mile=' + (flight.t / 1609.344).toFixed(2);
+}
 function pauseFlight(p) {
   flight.paused = p;
   $('flight-pause').textContent = p ? (flight.t >= flight.total ? 'Again' : 'Go') : 'Pause';
+  tellFlight();
 }
-function setFlight(on) {
+async function setFlight(on, mile) {
+  if (on && !await needBare()) return;
   flight.on = on;
   $('flight').hidden = !on;
+  $('dock').hidden = on;
   marker.visible = on;
   controls.enabled = !on;
   $('hint').hidden = true;
@@ -216,16 +279,43 @@ function setFlight(on) {
     if (!flight.path) buildPath();
     flight.heading = null;
     flight.last = performance.now();
-    pauseFlight(false);
+    if (mile != null) flight.t = Math.min(flight.total, Math.max(0, mile * 1609.344));
     if (flight.t >= flight.total) flight.t = 0;
+    pauseFlight(mile != null && calm);              // a link can open the flight, but it waits for a press when less motion is asked for
     controls.autoRotate = false;
     $('spin').checked = false;
     if (!$('controls').hidden) $('collapse').click();
+    $('flight-pause').focus();
   } else {
-    camera.position.set(-W * 0.25, W * 0.55, H * 1.05);
-    controls.target.set(0, 20, 0);
+    home();
+    $($('controls').hidden ? 'collapse' : 'fly').focus();
   }
 }
+
+// ---- Buttons and keys that move the model -----------------------------------
+function home() {
+  camera.position.set(-W * 0.25, W * 0.55, H * 1.05);
+  controls.target.set(0, 20, 0);
+}
+function turn(by, tilt = 0) {
+  const s = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+  s.theta += by;
+  s.phi = Math.min(controls.maxPolarAngle, Math.max(0.05, s.phi + tilt));
+  camera.position.setFromSpherical(s).add(controls.target);
+}
+function closer(times) {
+  const v = camera.position.clone().sub(controls.target);
+  camera.position.copy(controls.target).add(v.setLength(Math.min(controls.maxDistance, Math.max(controls.minDistance, v.length() * times))));
+}
+const MOVES = { 'zoom-in': () => closer(0.75), 'zoom-out': () => closer(1.33), left: () => turn(-0.3), right: () => turn(0.3), home };
+for (const [id, act] of Object.entries(MOVES)) $(id).addEventListener('click', act);
+canvas.addEventListener('keydown', (e) => {
+  const act = { ArrowLeft: MOVES.left, ArrowRight: MOVES.right, ArrowUp: () => turn(0, -0.1), ArrowDown: () => turn(0, 0.1), '+': MOVES['zoom-in'], '=': MOVES['zoom-in'], '-': MOVES['zoom-out'], Home: home }[e.key];
+  if (!act || flight.on) return;
+  act();
+  e.preventDefault();
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && flight.on) setFlight(false); });
 
 function resize() {
   const w = window.innerWidth, h = window.innerHeight;
@@ -236,7 +326,11 @@ function resize() {
 }
 window.addEventListener('resize', resize);
 
-$('trees').addEventListener('change', (e) => { heights = e.target.checked ? withTrees : bare; shape(); });
+$('trees').addEventListener('change', async (e) => {
+  if (!e.target.checked && !await needBare()) { e.target.checked = true; return; }
+  heights = $('trees').checked ? withTrees : bare;
+  shape();
+});
 $('track').addEventListener('change', (e) => { if (trackLine.object) trackLine.object.visible = e.target.checked; });
 $('spin').addEventListener('change', (e) => { controls.autoRotate = e.target.checked; });
 $('exaggerate').addEventListener('input', (e) => {
@@ -247,7 +341,7 @@ $('exaggerate').addEventListener('input', (e) => {
 $('collapse').addEventListener('click', (e) => {
   const open = $('controls').hidden;
   $('controls').hidden = !open;
-  e.target.textContent = open ? 'Hide' : 'Show';
+  e.target.textContent = open ? 'Hide menu' : 'Menu';
   e.target.setAttribute('aria-expanded', String(open));
 });
 if (trackLine.points) {
@@ -258,15 +352,22 @@ if (trackLine.points) {
     if (flight.t >= flight.total) flight.t = 0;
     pauseFlight(!flight.paused);
   });
-  $('flight-at').addEventListener('input', (e) => { flight.t = flight.total * e.target.value / 1000; flight.heading = null; });
+  $('flight-at').addEventListener('input', (e) => { flight.t = flight.total * e.target.value / 1000; flight.heading = null; requestAnimationFrame(tellFlight); });
 }
 canvas.addEventListener('pointerdown', () => { $('hint').hidden = true; }, { once: true });
 
-$('note').textContent = 'The land here rises ' + feet(scene3.high - scene3.low) + ' feet from its lowest point to its highest ('
-  + feet(scene3.low) + ' to ' + feet(scene3.high) + ' feet above sea level). Shape measured by laser from the air in April 2020.';
+trouble(null);
+$('credit').textContent = credits.model;
+$('fly').textContent = '▶ ' + names.fly;
 
-if (window.innerWidth < 700) $('collapse').click();
+if (window.matchMedia('(max-width: 767px) and (orientation: portrait), (max-height: 520px)').matches) $('collapse').click();
 resize();
 shape();
+tell('Laying the photo over it\u2026');
 drape(scene3.drapes[0].id);
 renderer.setAnimationLoop((now) => { if (flight.on) flyFrame(now); else controls.update(); renderer.render(scene, camera); });
+
+// 3d.html#fly starts the fly-along; #fly=3.2 starts it at mile 3.2.
+const asked = /^#fly(?:=([\d.]+))?$/.exec(location.hash);
+if (asked && trackLine.points) setFlight(true, +asked[1] || 0);
+if (window.farmReady) farmReady();

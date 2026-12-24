@@ -460,7 +460,7 @@
   },
   {
    "id": "glo_survey",
-   "label": "Before the farm",
+   "label": "The surveyors' map",
    "kind": "survey",
    "year": 1850,
    "maxZoom": 15,
