@@ -100,7 +100,7 @@
    "name": "The highway that went around",
    "kind": "Old road",
    "confidence": "Strong evidence",
-   "text": "Before today’s straight highway was built, the main road swung in a long curve across the creek here. The built-up roadbed is still in place, about 40 feet wide on top. The gravel lane that the recorded route follows runs right along it.",
+   "text": "Before today’s straight highway was built, the main road swung in a long curve across the creek here. The built-up roadbed is still in place, about 40 feet wide on top. The gravel lane that the 2021 ride follows runs right along it.",
    "evidence": [
     "The 1930s, 1950s and 1960s photos show the curve as a wide white road with no straight highway beside it.",
     "The photo of September 26, 1975 shows the straight highway finished.",
@@ -313,7 +313,7 @@
    "name": "The old road up the hill",
    "kind": "Old road",
    "confidence": "Strong evidence",
-   "text": "North of the highway, the recorded route climbs through the woods in a broad cut. In the 1930s photo that cut is a bright, bare road, nearly as wide as the main road. It ran on east across what is now a field. It may be an earlier line of the main road, or the way to a neighboring farm.",
+   "text": "North of the highway, the 2021 ride climbs through the woods in a broad cut. In the 1930s photo that cut is a bright, bare road, nearly as wide as the main road. It ran on east across what is now a field. It may be an earlier line of the main road, or the way to a neighboring farm.",
    "evidence": [
     "The 1930s photo shows a wide, pale road here. By the 1950s it had narrowed to a lane between two rows of trees.",
     "The laser survey shows a level bed about 50 feet wide, cut as much as 15 feet into the hill on the upper side.",
@@ -1369,7 +1369,7 @@
    "name": "The hill road in the trees",
    "kind": "Old lane",
    "confidence": "Likely",
-   "text": "A narrow shelf slants up the east side of the valley, climbing about 125 feet to the upper field. The recorded route uses it today. A pale line in the 1930s photo, in just the right place, says the lower part was a lane even then. It probably led from the upper field down to the strips on the valley floor.",
+   "text": "A narrow shelf slants up the east side of the valley, climbing about 125 feet to the upper field. The 2021 ride uses it. A pale line in the 1930s photo, in just the right place, says the lower part was a lane even then. It probably led from the upper field down to the strips on the valley floor.",
    "evidence": [
     "The laser survey shows a level shelf about 15 to 20 feet wide, close to 1,000 feet long, with a steady slope.",
     "The 1930s photo shows a bright lane along its lower end, on a hillside that was still mostly open.",
@@ -1386,7 +1386,7 @@
     },
     {
      "when": "2021",
-     "what": "Part of the recorded route"
+     "what": "Part of the 2021 ride"
     }
    ],
    "lat": 43.254192,

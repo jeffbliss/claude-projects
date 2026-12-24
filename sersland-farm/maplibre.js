@@ -28,7 +28,25 @@ FarmUI.start((on, setup) => {
 
   // ---- Lines and marks -------------------------------------------------------
   // Kept here as well as on the map, because "then and now" uses a second map that has to match the first.
-  const shapes = { track: NOTHING, parcels: NOTHING, sinks: NOTHING, tornado: NOTHING, drops: NOTHING, ring: NOTHING };
+  const shapes = { track: NOTHING, parcels: NOTHING, sinks: NOTHING, tornado: NOTHING, drops: NOTHING, field: NOTHING, ring: NOTHING };
+  // Two outlines that share a side would each lay their own dashes along it, out of step, and the side would look unbroken.
+  // So every side is drawn once. (The same in app.js and maplibre.js.)
+  function sides(geo) {
+    const seen = new Set(), lines = [];
+    for (const f of geo.features || [geo]) {
+      const g = f.geometry || f, rings = g.type === 'Polygon' ? g.coordinates : g.type === 'MultiPolygon' ? g.coordinates.flat() : [];
+      for (const ring of rings) {
+        let line = null;
+        for (let i = 0; i + 1 < ring.length; i++) {
+          const a = ring[i], b = ring[i + 1], key = a[0] < b[0] || (a[0] === b[0] && a[1] <= b[1]) ? a + ' ' + b : b + ' ' + a;
+          if (seen.has(key)) { line = null; continue; }
+          seen.add(key);
+          if (line) line.push(b); else lines.push(line = [a, b]);
+        }
+      }
+    }
+    return { type: 'Feature', properties: {}, geometry: { type: 'MultiLineString', coordinates: lines } };
+  }
   const images = {};
   function style() {
     const closeUp = (far, close) => ['interpolate', ['linear'], ['zoom'], 16, far, 16.75, close];
@@ -40,9 +58,12 @@ FarmUI.start((on, setup) => {
       { id: 'ground', type: 'background', paint: { 'background-color': '#28332a' } },
       { id: 'sink-fill', type: 'fill', source: 'sinks', filter: notSpot, paint: { 'fill-color': '#35e0ff', 'fill-opacity': 0.12 } },
       line('sink-shadow', 'sinks', '#101010', 4, { 'line-opacity': 0.4 }), line('sink-line', 'sinks', '#35e0ff', 2),
-      line('parcel-shadow', 'parcels', '#101010', 4, { 'line-opacity': 0.5 }), line('parcel-line', 'parcels', '#ffffff', 1.5, { 'line-dasharray': [4, 3] }),
+      // Property lines have to show on a bright summer photo and on a gray one alike, so the dark edge carries them: white dashes 8 long, 6 apart.
+      line('parcel-shadow', 'parcels', '#101010', 5, { 'line-opacity': 0.8 }), line('parcel-line', 'parcels', '#ffffff', 2, { 'line-dasharray': [4, 3] }),
       line('tornado-shadow', 'tornado', '#101010', 7, { 'line-opacity': 0.8 }), line('tornado-line', 'tornado', '#ff5a3c', 3.5, { 'line-dasharray': [2.9, 2.3] }),
       line('drop-shadow', 'drops', '#101010', 7, { 'line-opacity': 0.45 }), line('drop-line', 'drops', '#bfe6ff', 4, { 'line-opacity': 0.95 }),
+      // One crop field: an unbroken white line, heavier than the dashes of the property lines.
+      line('field-shadow', 'field', '#101010', 7, { 'line-opacity': 0.8 }), line('field-line', 'field', '#ffffff', 3),
       // Close in, a heavy line hides the very path it marks, so thin it and let the picture show through.
       line('track-shadow', 'track', '#101010', closeUp(6, 4), { 'line-opacity': closeUp(0.55, 0.25) }), line('track-line', 'track', '#ffd23f', closeUp(3, 2), { 'line-opacity': closeUp(1, 0.75) }),
       { id: 'ring-fill', type: 'fill', source: 'ring', paint: { 'fill-color': '#1a73e8', 'fill-opacity': 0.12 } },
@@ -261,12 +282,15 @@ FarmUI.start((on, setup) => {
   return {
     compare, marker, popup, hills, credit,
     picture: (def) => base.show(def),
+    // A see-through picture over both pictures and under every line. The address may be a file or a "data:" picture made on the page.
     image(id, spec) {
-      if ((images[id] && images[id].url) === (spec && spec.url)) return;
+      const was = images[id];
+      if (!was && !spec) return;
+      if (was && spec && was.url === spec.url && was.opacity === spec.opacity && !was.pixelated === !spec.pixelated && String(was.bounds) === String(spec.bounds)) return;
       if (spec) images[id] = spec; else delete images[id];
       stacks().forEach((s) => s.film(id));
     },
-    draw(name, geo) { shapes[name] = geo || NOTHING; stacks().forEach((s) => s.shape(name)); },
+    draw(name, geo) { shapes[name] = !geo ? NOTHING : name === 'parcels' ? sides(geo) : geo; stacks().forEach((s) => s.shape(name)); },
     split(x) { share = x; clip(); },
     busy: () => base.busy(),
     retry() { stacks().forEach((s) => s.again()); },
@@ -283,8 +307,10 @@ FarmUI.start((on, setup) => {
       if (animate) map.flyTo({ ...to, duration: 1200 }); else map.easeTo({ ...to, duration: 0 });
     },
     // With the hills up, each stop of a tour is seen from its own direction; flat, north stays at the top.
+    // Flying or not, the map ends on exactly the place and zoom asked for ("exact" is for the flat map, which would round the zoom).
     fly(at, zoom, pad, { animate, turn }) {
-      map.flyTo({ center: turned(at), zoom: nearer(zoom), offset: offset(pad), animate, duration: animate ? 1800 : 0, ...(turn == null ? {} : { bearing: up ? turn : 0 }) });
+      const to = { center: turned(at), zoom: nearer(zoom), offset: offset(pad), ...(turn == null ? {} : { bearing: up ? turn : 0 }) };
+      if (animate && !calm) map.flyTo({ ...to, duration: 1800 }); else map.easeTo({ ...to, duration: 0 });
     },
     keep() {
       const tilt = up, c = { center: map.getCenter(), zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch(), elevation: map.getCenterElevation() };

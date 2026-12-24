@@ -34,7 +34,7 @@ DISCOVERIES = [
         id="curved-road", name="The highway that went around", kind="Old road", confidence="Strong evidence",
         text="Before today’s straight highway was built, the main road swung in a long curve across the creek here. "
              "The built-up roadbed is still in place, about 40 feet wide on top. "
-             "The gravel lane that the recorded route follows runs right along it.",
+             "The gravel lane that the 2021 ride follows runs right along it.",
         evidence=["The 1930s, 1950s and 1960s photos show the curve as a wide white road with no straight highway beside it.",
                   "The photo of September 26, 1975 shows the straight highway finished.",
                   "The laser survey shows the old bank standing about 22 feet above the low ground on its south side."],
@@ -64,7 +64,7 @@ DISCOVERIES = [
                ["old2", "topo_1906", "The 1906 map (wider view)"]], wide={"topo_1906": 330}),
     dict(
         id="hill-cut", name="The old road up the hill", kind="Old road", confidence="Strong evidence",
-        text="North of the highway, the recorded route climbs through the woods in a broad cut. "
+        text="North of the highway, the 2021 ride climbs through the woods in a broad cut. "
              "In the 1930s photo that cut is a bright, bare road, nearly as wide as the main road. "
              "It ran on east across what is now a field. It may be an earlier line of the main road, or the way to a neighboring farm.",
         evidence=["The 1930s photo shows a wide, pale road here. By the 1950s it had narrowed to a lane between two rows of trees.",
@@ -191,12 +191,12 @@ DISCOVERIES = [
     dict(
         id="hill-road", name="The hill road in the trees", kind="Old lane", confidence="Likely",
         text="A narrow shelf slants up the east side of the valley, climbing about 125 feet to the upper field. "
-             "The recorded route uses it today. A pale line in the 1930s photo, in just the right place, says the lower part was a lane even then. "
+             "The 2021 ride uses it. A pale line in the 1930s photo, in just the right place, says the lower part was a lane even then. "
              "It probably led from the upper field down to the strips on the valley floor.",
         evidence=["The laser survey shows a level shelf about 15 to 20 feet wide, close to 1,000 feet long, with a steady slope.",
                   "The 1930s photo shows a bright lane along its lower end, on a hillside that was still mostly open.",
                   "By the 1970s trees had covered it from above."],
-        dates=[["1930s", "Lower part visible as a lane"], ["1970s", "Under trees"], ["2021", "Part of the recorded route"]],
+        dates=[["1930s", "Lower part visible as a lane"], ["1970s", "Under trees"], ["2021", "Part of the 2021 ride"]],
         at=(8165, 89905), half=165, line=[(8076, 90018), (8086, 90003), (8092, 89975), (8101, 89958), (8121, 89938), (8145, 89920), (8169, 89903), (8206, 89865), (8240, 89825), (8265, 89785), (8272, 89750)],
         arrows=[(8118, 89960, 180), (8222, 89868, 225)],
         layers=["lidar_trails_50cm", "photo_1930s", "naip_2023_nc"],

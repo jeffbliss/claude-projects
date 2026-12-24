@@ -1,8 +1,9 @@
-/* The "Crop history" panel (crops.js). Every rule is under .fk, so it cannot reach the page around it. Colors come from style.css when it is there. */
+/* The "Crop history" panel (crops.js). Every rule is under .fk, so it cannot reach the page around it. Colors come from style.css when it is there.
+   Two shapes: .fk-all, no field chosen, is a small bar; .fk-one, a field chosen, is a sheet that scrolls. */
 .fk {
   --fk-surface: var(--panel, #fafbf9); --fk-ink: var(--text, #17211d); --fk-muted: var(--muted, #45524c);
   --fk-line: var(--line, #7d8a83); --fk-accent: var(--accent, #0b6349); --fk-on: var(--on-accent, #fff);
-  box-sizing: border-box; display: grid; gap: 8px; padding: 10px 16px 14px;
+  box-sizing: border-box; display: grid; gap: 8px; padding: 0 16px 12px; min-width: 0;
   color: var(--fk-ink); background: var(--fk-surface); font: 17px/1.4 system-ui, sans-serif; border: 1px solid var(--fk-line); border-radius: 14px;
 }
 @media (prefers-color-scheme: dark) {
@@ -11,67 +12,100 @@
     --fk-line: var(--line, #6d7b74); --fk-accent: var(--accent, #5fd0a8); --fk-on: var(--on-accent, #06281d);
   }
 }
-.fk *, .fk *::before { box-sizing: border-box; }
+.fk *, .fk *::before, .fk *::after { box-sizing: border-box; }
 .fk[hidden], .fk [hidden] { display: none; }
+.fk > * { min-width: 0; }
 .fk-docked {
-  position: fixed; z-index: 1100; right: max(12px, env(safe-area-inset-right)); bottom: 30px; width: min(39rem, calc(100vw - 24px));
-  max-height: calc(100vh - 60px); max-height: calc(100dvh - 60px); overflow: auto; overscroll-behavior: contain; box-shadow: 0 4px 18px rgba(0, 0, 0, .35);
+  position: fixed; z-index: 1100; right: max(12px, env(safe-area-inset-right)); bottom: 30px;
+  overflow: auto; overscroll-behavior: contain; box-shadow: 0 4px 18px rgba(0, 0, 0, .35);
 }
+.fk-docked.fk-all { width: min(22rem, calc(100vw - 24px)); max-height: calc(100vh - 60px); max-height: calc(100dvh - 60px); }
+/* Short enough to leave the field in sight: the finding and the buttons show, the rest is below. */
+.fk-docked.fk-one { width: min(39rem, calc(100vw - 24px)); max-height: min(calc(100vh - 60px), max(21rem, 50vh)); max-height: min(calc(100dvh - 60px), max(21rem, 50dvh)); }
 .fk :focus-visible { outline: 3px solid var(--fk-accent); outline-offset: 2px; }
 .fk .fk-title:focus { outline: none; }
 .fk p, .fk ul, .fk h3 { margin: 0; padding: 0; }
-.fk p { color: var(--fk-ink); font-size: 1rem; }
+.fk p { color: var(--fk-ink); font-size: 1rem; overflow-wrap: break-word; }
 .fk h3 { font-size: 1.05rem; line-height: 1.3; }
-.fk .fk-caveat { color: var(--fk-muted); border-top: 1px solid var(--fk-line); padding-top: 8px; }
+.fk .fk-caveat, .fk .fk-seen, .fk .fk-key { color: var(--fk-muted); }
+.fk .fk-trouble { font-weight: 600; border-left: 4px solid var(--fk-ink); padding-left: 10px; }
+.fk .fk-said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.fk-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.fk .fk-title { margin: 0; font-size: 1.15rem; line-height: 1.2; }
+/* The title and "Close" stay in sight while the rest scrolls. */
+.fk-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; position: sticky; top: 0; z-index: 1; margin: 0 -16px; padding: 8px 16px 2px; background: var(--fk-surface); border-radius: 14px 14px 0 0; }
+.fk .fk-title { margin: 0; min-width: 0; font-size: 1.2rem; line-height: 1.2; overflow-wrap: break-word; }
 .fk-pill {
-  display: inline-flex; align-items: center; font: inherit; font-size: 1rem; font-weight: 600; color: var(--fk-accent); background: transparent; cursor: pointer;
-  text-decoration: none; border: 1px solid var(--fk-line); border-radius: 999px; min-height: 44px; padding: 4px 16px;
+  display: inline-flex; align-items: center; justify-content: center; text-align: center; font: inherit; font-size: 1rem; font-weight: 600; color: var(--fk-accent); background: transparent; cursor: pointer;
+  text-decoration: none; border: 1px solid var(--fk-line); border-radius: 24px; min-height: 48px; padding: 4px 18px;
 }
-.fk-solid, .fk-print { background: var(--fk-accent); border-color: var(--fk-accent); color: var(--fk-on); }
-.fk-top { display: flex; align-items: center; gap: 6px 16px; flex-wrap: wrap; }
-.fk-row { flex: 1 1 19rem; display: flex; align-items: center; gap: 8px; }
+.fk-solid, .fk-print { flex: none; background: var(--fk-accent); border-color: var(--fk-accent); color: var(--fk-on); }
+.fk-solid:focus-visible, .fk-print:focus-visible { box-shadow: 0 0 0 2px var(--fk-surface); }
+.fk-top { display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; }
+.fk-row { display: flex; align-items: center; gap: 6px; }
 .fk-year { flex: none; min-width: 5.2rem; text-align: center; font-size: 1.9rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .fk-round { flex: none; width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 1px solid var(--fk-line); background: transparent; color: var(--fk-ink); font-size: 1.05rem; cursor: pointer; }
 .fk-round:disabled { opacity: .45; cursor: default; }
 .fk-slider { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--fk-accent); }
-.fk-which { display: flex; align-items: center; gap: 8px; font-weight: 600; }
-.fk-which select { font: inherit; font-size: 1rem; min-height: 44px; padding: 0 8px; border-radius: 10px; border: 1px solid var(--fk-line); background: transparent; color: var(--fk-ink); }
-.fk-which option { color: #17211d; background: #fff; }
+.fk-which { flex: none; width: auto; max-width: 100%; font: inherit; font-size: 1rem; font-weight: 600; min-height: 44px; padding: 0 8px; border-radius: 10px; border: 1px solid var(--fk-line); background: transparent; color: var(--fk-ink); }
+.fk-which option { color: #17211d; background: #fff; font-weight: 400; }
+.fk-more {
+  flex: none; display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 1rem; font-weight: 600; color: var(--fk-accent); background: transparent;
+  border: 0; border-radius: 10px; min-height: 44px; padding: 0 4px; margin-left: auto; cursor: pointer; text-align: left;
+}
+.fk-more::after { content: ""; flex: none; width: 9px; height: 9px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-3px) rotate(45deg); }
+.fk-more[aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg); }
 
-.fk-farm, .fk-card { display: grid; gap: 8px; }
-.fk-farm .fk-hint { font-weight: 600; }
+/* The bar: the two year buttons and "Choose a field on the map", then the list of fields and the acres. */
+.fk-all .fk-year, .fk-all .fk-slider { display: none; }
+.fk-all .fk-row { flex: none; }
+.fk-all .fk-hint { flex: 1 1 9rem; font-weight: 600; line-height: 1.3; }
+/* The sheet: the year between its buttons, the slider, and the list of fields. */
+.fk-one .fk-row { flex: 1 1 19rem; }
+
+.fk-whole, .fk-card, .fk-foot { display: grid; gap: 8px; min-width: 0; }
+.fk-whole { border-top: 1px solid var(--fk-line); padding-top: 8px; }
+.fk-foot { border-top: 1px solid var(--fk-line); padding-top: 8px; }
 .fk-acres { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 1rem; }
 .fk-acres li { display: flex; align-items: center; gap: 6px; }
 .fk-swatch { flex: none; width: 24px; height: 24px; border-radius: 5px; display: grid; place-items: center; font: 700 16px/1 system-ui, sans-serif; color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000; }
 .fk .fk-none { color: #17211d; text-shadow: none; background: repeating-linear-gradient(135deg, #e9ece9 0 5px, #c3cac5 5px 8px); }
 
-.fk-strip { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 4px 1px; }
-.fk-cell { font: inherit; padding: 0 0 1px; min-height: 48px; border: 2px solid transparent; border-radius: 7px; background: transparent; color: var(--fk-ink); cursor: pointer; display: grid; }
+.fk .fk-now { font-size: 1.1rem; line-height: 1.35; }
+.fk-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+/* As many years to a line as fit with their letters at full size. */
+.fk-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 4px 2px; }
+.fk-cell { font: inherit; padding: 0 0 1px; min-height: 50px; border: 2px solid transparent; border-radius: 7px; background: transparent; color: var(--fk-ink); cursor: pointer; display: grid; }
 .fk-cell[aria-pressed="true"] { border-color: var(--fk-ink); }
-.fk-cell b { display: grid; place-items: center; min-height: 26px; border-radius: 4px; font-size: 16px; line-height: 1; color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000, 0 0 3px #000; }
-.fk-cell b.fk-n2 { font-size: 14px; } .fk-cell b.fk-n3 { font-size: 11.5px; letter-spacing: -.04em; }
+.fk-cell b { display: grid; place-items: center; min-height: 28px; border-radius: 4px; font-size: 16px; line-height: 1; white-space: nowrap; color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000, 0 0 3px #000; }
+.fk-cell b.fk-n3 { letter-spacing: -.03em; }
 .fk-cell span { font-size: 16px; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.fk .fk-now { min-height: 2.8em; }
 .fk-label { font-weight: 600; }
 .fk-method summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-size: 1rem; font-weight: 600; color: var(--fk-accent); }
-.fk .fk-seen { color: var(--fk-muted); }
-.fk-acts { display: flex; flex-wrap: wrap; gap: 8px; }
 
-/* A big monitor has room for larger letters. */
+/* A big monitor: thirteen years to a line. */
 @media (min-width: 1440px) {
-  .fk-docked { width: 46rem; }
-  .fk-cell b { min-height: 32px; font-size: 18px; } .fk-cell b.fk-n2 { font-size: 16px; } .fk-cell b.fk-n3 { font-size: 14px; }
+  .fk-docked.fk-one { width: 52rem; }
+  .fk-cell b { min-height: 32px; }
 }
-/* A phone: a sheet along the bottom edge. */
+/* A phone: along the bottom edge. */
 @media (max-width: 699px) {
-  .fk { gap: 6px; padding: 6px 12px 10px; }
-  .fk-docked { left: 0; right: 0; bottom: 0; width: auto; max-height: 56vh; max-height: 56dvh; border-width: 1px 0 0; border-radius: 16px 16px 0 0; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
-  .fk-head { position: sticky; top: -6px; z-index: 1; margin: -6px -12px 0; padding: 6px 12px 4px; background: var(--fk-surface); }
-  .fk-strip { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-  .fk-cell b.fk-n3 { font-size: 14px; } .fk-cell b.fk-n2 { font-size: 16px; }
+  .fk { padding: 0 12px 10px; }
+  .fk-docked, .fk-docked.fk-all, .fk-docked.fk-one { left: 0; right: 0; bottom: 0; width: auto; border-width: 1px 0 0; border-radius: 16px 16px 0 0; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+  .fk-docked.fk-all, .fk-docked.fk-one { max-height: 56vh; max-height: 56dvh; }
+  .fk-head { margin: 0 -12px; padding: 6px 12px 2px; border-radius: 16px 16px 0 0; }
 }
-/* A phone on its side. */
-@media (max-height: 480px) { .fk-docked { bottom: 6px; max-height: calc(100vh - 12px); max-height: calc(100dvh - 12px); } }
+/* A narrow phone: the buttons and the grid step the year, so the slider gives its place to the list of fields. */
+@media (max-width: 479px) {
+  .fk-one .fk-slider { display: none; }
+  .fk-one .fk-row { flex: 0 1 auto; }
+  .fk-one .fk-year { min-width: 4.6rem; }
+  .fk-one .fk-which { margin-left: auto; }
+}
+/* A phone on its side, or a page zoomed far in: at the side, as tall as the window allows. */
+@media (max-height: 560px) {
+  .fk-docked, .fk-docked.fk-all, .fk-docked.fk-one { left: auto; right: max(8px, env(safe-area-inset-right)); bottom: 8px; border-width: 1px; border-radius: 14px; max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); padding-bottom: 10px; }
+  .fk-docked.fk-all { width: min(22rem, calc(100vw - 16px)); }
+  .fk-docked.fk-one { width: min(26rem, 58vw, calc(100vw - 16px)); }
+  .fk-head { border-radius: 14px 14px 0 0; }
+}
+@media (max-height: 560px) and (max-width: 520px) { .fk-docked.fk-one { width: calc(100vw - 16px); } }

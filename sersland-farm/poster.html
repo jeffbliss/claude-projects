@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sersland Farm poster</title>
+<title>Wall poster of the 2021 ride · Sersland Farm</title>
 <style>
   @page { size: 18in 24in; margin: 0; }
   * { box-sizing: border-box; }
@@ -13,43 +13,59 @@
   .bar { font: 16px/1.4 system-ui, sans-serif; background: #17211d; color: #fff; padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
   .bar a, .bar button { font: inherit; font-weight: 600; color: #17211d; background: #ffd23f; border: 0; border-radius: 999px; padding: 10px 18px; text-decoration: none; cursor: pointer; }
   .bar a, .bar button { display: inline-flex; align-items: center; min-height: 44px; }
-  .bar a.quiet { background: transparent; color: #fff; text-decoration: underline; padding: 10px 0; }
+  .bar a.quiet { background: transparent; color: #fff; text-decoration: underline; text-underline-offset: .2em; padding: 10px 0; }
+  .bar h1 { font: 700 1.25rem/1.25 system-ui, sans-serif; margin: 0; }
+  .about { font: 17px/1.45 system-ui, sans-serif; background: #17211d; color: #fff; margin: 0; padding: 0 16px 14px; }
+  [hidden] { display: none !important; }
   .sheet { width: 18in; height: 24in; margin: 20px auto; background: #f7f4ec; padding: .5in; display: flex; flex-direction: column; box-shadow: 0 4px 30px rgba(0,0,0,.35); transform-origin: top center; }
   .sheet img { display: block; width: 100%; height: auto; }
   :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
   .main { border: 1px solid #1d231f; }
-  h1 { font-size: .95in; font-weight: 400; letter-spacing: .06in; text-transform: uppercase; margin: .32in 0 .04in; text-align: center; line-height: 1; }
-  .where { text-align: center; font-size: .21in; letter-spacing: .03in; text-transform: uppercase; margin: 0 0 .28in; }
-  .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: .3in; padding: 0 2in; }
+  .sheet h2 { font-size: .86in; font-weight: 400; letter-spacing: .06in; text-transform: uppercase; margin: .2in 0 .05in; text-align: center; line-height: 1; }
+  .what { text-align: center; font-size: .25in; letter-spacing: .05in; text-transform: uppercase; margin: 0 0 .08in; line-height: 1.15; }
+  .where { text-align: center; font-size: .19in; letter-spacing: .03in; text-transform: uppercase; margin: 0 0 .18in; line-height: 1.15; }
+  .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: .3in; padding: 0 3.1in; }
   figure { margin: 0; }
   figure img { border: 1px solid #1d231f; }
-  figcaption { font-size: .17in; text-align: center; margin-top: .08in; font-style: italic; }
-  .credit { margin-top: auto; text-align: center; font: .11in/1.4 system-ui, sans-serif; color: #5a625d; }
+  figcaption { font-size: .17in; text-align: center; margin-top: .08in; font-style: italic; line-height: 1.15; }
+  .line { margin: .12in 0 0; text-align: center; font-size: .17in; font-style: italic; line-height: 1.15; }
+  .credit { margin: .05in 0 0; text-align: center; font: .11in/1.4 system-ui, sans-serif; color: #5a625d; }
   @media screen and (max-width: 19in) { .sheet { zoom: var(--fit, .5); } }
-  @media print { .bar { display: none; } html { background: none; } .sheet { margin: 0; box-shadow: none; zoom: 1; } }
+  @media print { .bar, .about { display: none; } html { background: none; } .sheet { margin: 0; box-shadow: none; zoom: 1; } }
 </style>
 </head>
 <body>
-<div class="bar">
-  <a class="quiet" href="./">← Back to the map</a>
-  <span>A poster of the farm, 18 × 24 inches.</span>
-  <a href="poster/sersland-farm-poster.pdf" download>Download to print (PDF)</a>
+<nav class="bar" aria-label="Wall poster">
+  <a class="quiet" id="way-back" href="./">← Back to the map</a>
+  <h1 class="name">Wall poster of the 2021 ride</h1>
+  <a id="get" href="poster/sersland-farm-poster.pdf" download><span class="name">Wall poster of the 2021 ride</span>&nbsp;(PDF)</a>
   <button type="button" id="print">Print this page</button>
   <span id="wait" role="status"></span>
-</div>
+</nav>
+<p class="about">18 × 24 inches. The yellow line is the 2021 ride, recorded by GPS in a side-by-side on June 13, 2021<span class="length" hidden>: <span class="miles"></span> miles</span>.</p>
 <div class="sheet">
-  <img class="main" src="poster/farm_screen.webp?v=20261225b" width="1700" height="1700" alt="Sersland Farm from the air in 2023, with its trails in yellow">
-  <h1>Sersland Farm</h1>
+  <img class="main" src="poster/farm_screen.webp?v=20261225b" width="1700" height="1700" alt="Sersland Farm from the air in 2023, with the 2021 ride in yellow">
+  <h2>Sersland Farm</h2>
+  <p class="what name">Wall poster of the 2021 ride</p>
   <p class="where">Frankville Township · Winneshiek County, Iowa · From the air, August 30, 2023</p>
   <div class="row">
     <figure><img src="poster/1906.jpg?v=20261225b" alt=""><figcaption>As mapped in 1906</figcaption></figure>
     <figure><img src="poster/1930s.jpg?v=20261225b" alt=""><figcaption>From the air in the 1930s</figcaption></figure>
     <figure><img src="poster/ground.jpg?v=20261225b" alt=""><figcaption>The ground beneath the trees</figcaption></figure>
   </div>
-  <p class="credit">Trails in yellow, <span id="miles">12.2</span> miles, recorded June 13, 2021. Photos: U.S. Department of Agriculture; Iowa Department of Natural Resources. Map and laser survey: U.S. Geological Survey.</p>
+  <p class="line">The yellow line is the 2021 ride, recorded by GPS in a side-by-side on June 13, 2021<span class="length" hidden>: <span class="miles"></span> miles</span>.</p>
+  <p class="credit">Photos: U.S. Department of Agriculture; Iowa Department of Natural Resources. Map and laser survey: U.S. Geological Survey.</p>
 </div>
+<script src="content.js?v=20261225b"></script>
 <script>
-  const fit = () => document.documentElement.style.setProperty('--fit', Math.min(1, (innerWidth - 24) / (18 * 96)));
+  // The poster's name and the way back to where the reader came from are the same words as on every page (content.js).
+  if (window.FarmContent) {
+    for (const e of document.querySelectorAll('.name')) e.textContent = FarmContent.names.poster;
+    document.title = FarmContent.names.poster + ' \u00b7 Sersland Farm';
+    FarmContent.backLink(document.getElementById('way-back'));
+  }
+  // The sheet is shown as wide as the screen. A phone widens its window to hold a page that is too wide, so the screen's own width counts too.
+  const fit = () => document.documentElement.style.setProperty('--fit', Math.min(1, (Math.min(innerWidth, screen.width) - 24) / (18 * 96)));
   fit(); addEventListener('resize', fit);
   // The screen gets a small copy of the photo. The full one (7 MB) is fetched just before printing.
   const photo = document.querySelector('.main'), wait = document.getElementById('wait');
@@ -64,7 +80,13 @@
       print();
     } catch (e) { wait.textContent = 'The full photo did not load. Check your connection, then try again.'; }
   });
-  fetch('data/stats.json?v=20261225b').then((r) => r.json()).then((s) => { document.getElementById('miles').textContent = s.trail.miles.toFixed(1); }).catch(() => {});
+  // The length of the ride comes from data/stats.json. Without it the sentences stand without a length.
+  fetch('data/stats.json?v=20261225b').then((r) => r.json()).then((s) => {
+    const miles = s.trail.miles.toFixed(1);
+    for (const e of document.querySelectorAll('.miles')) e.textContent = miles;
+    for (const e of document.querySelectorAll('.length')) e.hidden = false;
+    document.documentElement.dataset.ready = '1';        // tools/build_poster.py waits for this before it prints
+  }).catch(() => {});
 </script>
 </body>
 </html>

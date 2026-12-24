@@ -31,7 +31,7 @@
   html { background: #d9d6cf; }
   body { margin: 0; font: 17px/1.4 system-ui, sans-serif; color: var(--ink); }
   .bar { position: sticky; top: 0; z-index: 5; background: #17211d; color: #fff; padding: 6px max(16px, env(safe-area-inset-left)); display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; }
-  .bar a { color: #fff; display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: .2em; }
+  .bar a { color: #fff; display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-underline-offset: .2em; }
   .bar button, .bar select { font: inherit; min-height: 44px; }
   .bar button { font-weight: 700; color: #17211d; background: #ffd23f; border: 0; border-radius: 999px; padding: 0 20px; cursor: pointer; }
   .bar button:disabled { opacity: .6; cursor: default; }
@@ -91,12 +91,13 @@
 </head>
 <body>
 <nav class="bar" aria-label="Field records">
-  <a href="index.html">Back to the map</a>
+  <a id="way-back" href="index.html">← Back to the map</a>
   <label>Show <select id="pick"><option value="">All fields</option></select></label>
   <button type="button" id="print" disabled>Print</button>
   <span id="state" role="status">Loading the photos…</span>
 </nav>
 <main id="cards"></main>
+<script src="content.js?v=20261225b"></script>
 <script src="crops.js?v=20261225b"></script>
 <script src="fields.js?v=20261225b"></script>
 </body>

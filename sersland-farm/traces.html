@@ -30,7 +30,7 @@
 </head>
 <body>
 <main id="panel" aria-label="Discoveries">
-  <a class="back" href="index.html">← Back to the map</a>
+  <a class="back" id="way-back" href="index.html">← Back to the map</a>
 
   <section id="home">
     <h1>Traces of the Past</h1>
@@ -66,6 +66,7 @@
     <dl id="dates"></dl>
     <h2>Where</h2>
     <p id="where"></p>
+    <a id="near" class="plain" href="./#topic=fields">See the fields and crops around here</a>
     <details>
       <summary>How sure are we?</summary>
       <dl class="levels"></dl>
@@ -99,7 +100,7 @@
         <summary>Lines on the map</summary>
         <div>
           <label><input type="checkbox" id="on-marks" checked> <i class="k marks"></i> The discovery</label>
-          <label><input type="checkbox" id="on-route" checked> <i class="k route"></i> Recorded route, June 13, 2021</label>
+          <label><input type="checkbox" id="on-route"> <i class="k route"></i> Show 2021 ride</label>
           <label><input type="checkbox" id="on-parcels" checked> <i class="k parcels"></i> Property lines</label>
         </div>
       </details>
@@ -108,6 +109,7 @@
 </div>
 
 <script src="vendor/leaflet.js?v=20261225b"></script>
+<script src="content.js?v=20261225b"></script>
 <script src="traces.js?v=20261225b"></script>
 </body>
 </html>

@@ -1,14 +1,20 @@
-"""Build the pictures for poster.html from the tiles already in tiles/:
-poster/farm.jpg (the 2023 photo with the trail drawn on) and three small panels.
+"""Build the wall poster of the 2021 ride: the pictures for poster.html, from the tiles already in tiles/
+(poster/farm.jpg, the 2023 photo with the ride drawn on, and three small panels), and the file to print,
+poster/sersland-farm-poster.pdf, which is poster.html itself printed on one 18 by 24 inch page with the full photo.
 
-Usage: python3 tools/build_poster.py
+Usage: python3 tools/build_poster.py        the pictures, then the PDF
+       python3 tools/build_poster.py pdf    only the PDF, from the pictures as they are
+
+The PDF needs Node with Playwright. Its words, its name and its length of the ride are the page's own
+(content.js and data/stats.json), so print it again whenever poster.html, content.js or data/stats.json change.
 """
-import glob, math, os, re, sys
+import functools, glob, http.server, math, os, re, subprocess, sys, threading
 from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fetch_tiles as ft
 
 OUT = os.path.join(ft.ROOT, "poster")
+PDF = os.path.join(OUT, "sersland-farm-poster.pdf")
 
 
 def mosaic(layer, z):
@@ -64,5 +70,31 @@ def main():
         print(os.path.basename(p), round(os.path.getsize(p) / 1e6, 1), "MB")
 
 
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+def pdf(out=PDF):
+    """Print poster.html as it stands: the page is served from this folder for a moment, the small photo is changed
+    for the full one (Chromium keeps a JPEG as it is inside a PDF), and the page waits for its numbers."""
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=ft.ROOT))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        subprocess.run(["node", "-e", """const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();
+            const p=await b.newPage();await p.goto(process.argv[1],{waitUntil:'load'});
+            await p.waitForFunction(()=>document.documentElement.dataset.ready==='1');
+            await p.evaluate(async()=>{const m=document.querySelector('.main');m.src='poster/farm.jpg';await m.decode();
+              await Promise.all(Array.from(document.images,(i)=>i.decode()));await document.fonts.ready;});
+            await p.pdf({path:process.argv[2],width:'18in',height:'24in',printBackground:true});await b.close()})()""",
+            "http://127.0.0.1:%d/poster.html" % server.server_address[1], out], check=True)
+    finally:
+        server.shutdown()
+    print(out, "%.1f MB" % (os.path.getsize(out) / 1e6))
+
+
 if __name__ == "__main__":
-    main()
+    only = sys.argv[1:2] == ["pdf"]                 # then an optional name for the file, to try it out somewhere else
+    if not only:
+        main()
+    pdf(*sys.argv[2:3] if only else ())

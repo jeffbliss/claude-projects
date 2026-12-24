@@ -28,11 +28,12 @@ const meta = JSON.parse(fs.readFileSync(path.join(data, 'satellite.json'), 'utf8
       const bad = await page.evaluate(() => {
         const f = document.querySelector('.fs'), out = [...f.querySelectorAll('button, select, input')].filter((n) => n.offsetParent && (n.offsetHeight < 44 || n.offsetWidth < 44)).map((n) => n.textContent || n.type);
         const r = f.getBoundingClientRect();
+        for (const n of f.querySelectorAll('*')) if (n.getClientRects().length && [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim()) && parseFloat(getComputedStyle(n).fontSize) < 16) out.push('tiny text: ' + n.textContent);
         if (f.scrollHeight > f.clientHeight + 1 || f.scrollWidth > f.clientWidth) out.push('needs scrolling by ' + (f.scrollHeight - f.clientHeight));
         if (r.left < 0 || r.right > innerWidth || r.top < 0) out.push('outside the window');
         return out;
       });
-      assert.deepEqual(bad, [], what + ' at ' + size.width);
+      assert.deepEqual(bad, [], what + ' at ' + size.width + ': ' + bad.join('; '));
     };
 
     assert.equal(await page.evaluate(() => shows.length), 0, 'nothing loads until opened');
@@ -42,6 +43,30 @@ const meta = JSON.parse(fs.readFileSync(path.join(data, 'satellite.json'), 'utf8
     await page.waitForTimeout(2200);
     assert.equal(await page.evaluate(() => shows.length), 1, 'nothing plays by itself');
     assert.deepEqual(await page.evaluate(() => years.position().bounds), meta.bounds);
+
+    /* "The farm in the 1980s": opened and sent straight to July 7, 1984. The panel names the day and where the picture came from,
+       no other picture is drawn on the way, and the other years are one press away. */
+    await page.evaluate(() => { years.close(); shows.length = 0; years.open(); years.show('1984-07-07'); });
+    await is('1984-07-07');
+    await page.waitForTimeout(400);
+    const scene = meta.scenes.find((s) => s.date === '1984-07-07'), told = await page.locator('.fs').innerText();
+    assert.deepEqual(await page.evaluate(() => shows.map((p) => p.date)), ['1984-07-07'], 'one picture, the one asked for');
+    assert.equal(await page.locator('.fs-date').innerText(), 'July 7, 1984');
+    for (const part of [scene.satellite + ', ' + scene.sensor, meta.credit, scene.caption]) assert(told.includes(part), 'the panel does not say: ' + part + ' at ' + size.width);
+    assert.equal(/\b(owne[dr]|farmed|lived|belonged|bought|sold|family)\b/i.test(told), false, 'only a dated picture');
+    assert.equal(await page.getByRole('button', { name: 'Next picture', exact: true }).isEnabled(), true);
+    assert.equal(await page.locator('.fs-slider').isVisible(), true);
+    await checkFit('1984');
+    /* The same in one call, on a picture that is not the first: nothing else is drawn before it. A date that does not exist changes nothing. */
+    await page.evaluate(() => { years.close(); shows.length = 0; years.open({ date: '1991-08-12' }); });
+    await is('1991-08-12');
+    await page.waitForTimeout(400);
+    assert.deepEqual(await page.evaluate(() => [shows.map((p) => p.date), document.querySelector('.fs-date').textContent]), [['1991-08-12'], 'August 12, 1991']);
+    await page.evaluate(() => years.open({ date: '1899-01-01' }));
+    assert.equal(await page.evaluate(() => years.position().date), '1991-08-12');
+    await page.evaluate(() => { years.close(); years.open({ date: '1984-07-07' }); });
+    await is('1984-07-07');
+    await page.evaluate(() => { closes = 0; });
 
     /* Playback: in order, skipping haze and snow, stopping at the end. */
     await page.evaluate(() => years.show('1991-08-12'));

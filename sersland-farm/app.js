@@ -6,7 +6,7 @@ FarmUI.start((on, setup) => {
   L.control.scale({ position: 'bottomright', metric: false }).addTo(map);
   map.attributionControl.setPrefix(false).addAttribution(setup.credit);
   // What lies over what.
-  for (const [name, z] of Object.entries({ backdrop: 150, base: 200, compare: 210, film: 430, marks: 440, track: 450 })) map.createPane(name).style.zIndex = z;
+  for (const [name, z] of Object.entries({ backdrop: 150, base: 200, compare: 210, film: 430, marks: 440, field: 445, track: 450 })) map.createPane(name).style.zIndex = z;
   const corners = (p) => ({ paddingTopLeft: [p.left, p.top], paddingBottomRight: [p.right, p.bottom] });
   map.setView(setup.opening.at, setup.opening.zoom, { animate: false });
 
@@ -56,9 +56,10 @@ FarmUI.start((on, setup) => {
   }
   map.on('move zoom zoomend resize', clip);
 
-  const images = {};
+  // A see-through picture over both pictures and under every line. The address may be a file or a "data:" picture made on the page.
+  const images = {}, same = (a, b) => a.url === b.url && a.opacity === b.opacity && !a.pixelated === !b.pixelated && String(a.bounds) === String(b.bounds);
   function image(id, spec) {
-    if (images[id] && spec && images[id].spec.url === spec.url) return;
+    if (images[id] && spec && same(images[id].spec, spec)) return;
     if (images[id]) images[id].layer.remove();
     delete images[id];
     if (spec) images[id] = { spec, layer: L.imageOverlay(spec.url, spec.bounds, { pane: 'film', opacity: spec.opacity, interactive: false, className: spec.pixelated ? 'coarse' : '' }).addTo(map) };
@@ -69,7 +70,10 @@ FarmUI.start((on, setup) => {
   const near = () => map.getZoom() >= 17.5;
   const STYLES = {
     track: () => [{ color: '#101010', weight: near() ? 4 : 6, opacity: near() ? 0.25 : 0.55 }, { color: '#ffd23f', weight: near() ? 2 : 3, opacity: near() ? 0.75 : 1 }],
-    parcels: () => [{ color: '#101010', weight: 4, opacity: 0.5, fill: false }, { color: '#ffffff', weight: 1.5, opacity: 0.95, fill: false, dashArray: '6 5' }],
+    // Property lines have to show on a bright summer photo and on a gray one alike, so the dark edge carries them: white dashes 8 long, 6 apart.
+    parcels: () => [{ color: '#101010', weight: 5, opacity: 0.8, fill: false, lineCap: 'butt' }, { color: '#ffffff', weight: 2, opacity: 1, fill: false, dashArray: '8 6', lineCap: 'butt' }],
+    // One crop field: an unbroken white line, heavier than the dashes of the property lines.
+    field: () => [{ color: '#101010', weight: 7, opacity: 0.8, fill: false }, { color: '#ffffff', weight: 3, opacity: 1, fill: false }],
     sinks: () => [{ color: '#101010', weight: 4, opacity: 0.4, fill: false }, { color: '#35e0ff', weight: 2, fillColor: '#35e0ff', fillOpacity: 0.12 }],
     tornado: () => [{ color: '#101010', weight: 7, opacity: 0.8 }, { color: '#ff5a3c', weight: 3.5, dashArray: '10 8' }],
     drops: () => [{ color: '#101010', weight: 7, opacity: 0.45 }, { color: '#bfe6ff', weight: 4, opacity: 0.95 }],
@@ -79,12 +83,31 @@ FarmUI.start((on, setup) => {
     sinks: () => ({ radius: 5, color: '#35e0ff', weight: 1.5, fillOpacity: 0, dashArray: '2 3' }),
     drops: (f) => ({ radius: 7, color: '#fff', weight: 2, fillColor: f.properties.sunk ? '#101010' : '#2a8cff', fillOpacity: 1 }),
   };
+  // Two outlines that share a side would each lay their own dashes along it, out of step, and the side would look unbroken.
+  // So every side is drawn once. (The same in app.js and maplibre.js.)
+  function sides(geo) {
+    const seen = new Set(), lines = [];
+    for (const f of geo.features || [geo]) {
+      const g = f.geometry || f, rings = g.type === 'Polygon' ? g.coordinates : g.type === 'MultiPolygon' ? g.coordinates.flat() : [];
+      for (const ring of rings) {
+        let line = null;
+        for (let i = 0; i + 1 < ring.length; i++) {
+          const a = ring[i], b = ring[i + 1], key = a[0] < b[0] || (a[0] === b[0] && a[1] <= b[1]) ? a + ' ' + b : b + ' ' + a;
+          if (seen.has(key)) { line = null; continue; }
+          seen.add(key);
+          if (line) line.push(b); else lines.push(line = [a, b]);
+        }
+      }
+    }
+    return { type: 'Feature', properties: {}, geometry: { type: 'MultiLineString', coordinates: lines } };
+  }
   const drawn = {};
   function draw(name, geo) {
     if (drawn[name]) drawn[name].forEach((l) => l.remove());
     delete drawn[name];
     if (!geo) return;
-    const pane = name === 'track' ? 'track' : 'marks';
+    const pane = name === 'track' || name === 'field' ? name : 'marks';
+    if (name === 'parcels') geo = sides(geo);
     drawn[name] = STYLES[name]().map((style, i) => L.geoJSON(geo, {
       pane, style, interactive: false, filter: (f) => f.geometry.type !== 'Point' || i === 1,
       pointToLayer: (f, at) => L.circleMarker(at, { pane, interactive: false, ...SPOTS[name](f) }),
@@ -127,11 +150,10 @@ FarmUI.start((on, setup) => {
     fly(at, zoom, pad, { animate, exact }) {
       // Aim so the place lands in the middle of the open part of the map.
       const to = map.unproject(map.project(at, zoom).add([(pad.right - pad.left) / 2, (pad.bottom - pad.top) / 2]), zoom);
-      if (animate) return map.flyTo(to, zoom, { duration: 1.8 });
-      // "exact" keeps a zoom between Leaflet's half steps, as handed over by the other map.
+      // "exact" keeps a zoom between Leaflet's half steps, flying or not: the fit of the farm, or a view handed over by the other map.
       const step = map.options.zoomSnap;
       if (exact) map.options.zoomSnap = 0;
-      map.setView(to, zoom, { animate: false });
+      if (animate && !calm) map.flyTo(to, zoom, { duration: 1.8 }); else map.setView(to, zoom, { animate: false });
       map.options.zoomSnap = step;
     },
     keep() {

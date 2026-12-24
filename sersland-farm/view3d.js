@@ -9,6 +9,8 @@ const $ = (id) => document.getElementById(id);
 const feet = (m) => Math.round(m * 3.28084).toLocaleString('en-US');
 const { names, credits } = FarmContent;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// The way back to where the reader came from (content.js). Without one the link stays "Back to the map".
+FarmContent.backLink($('way-back'));
 
 // Says what is happening, or what went wrong and what to do about it.
 function tell(words, way) {
@@ -16,12 +18,18 @@ function tell(words, way) {
   if (words) $('loading').firstElementChild.replaceChildren(words, ...(way ? [document.createElement('br'), way] : []));
 }
 const again = () => Object.assign(document.createElement('button'), { type: 'button', className: 'plain solid', textContent: 'Try again', onclick: () => location.reload() });
-const flat = () => Object.assign(document.createElement('a'), { className: 'button', href: './', textContent: 'Open the flat map' });
+// A link to the flat map; for a reader who came from the tour or a topic it is the same way back as the one at the top.
+const flat = () => {
+  const a = Object.assign(document.createElement('a'), { className: 'button', href: './', textContent: 'Open the flat map' });
+  FarmContent.backLink(a);
+  return a;
+};
 // Stops the page for good, with the message up.
 function giveUp(words, way) {
   if (window.farmReady) farmReady();
   tell(words, way);
   $('panel').classList.add('failed');
+  $('dock').hidden = $('hint').hidden = true;        // nothing to turn or zoom
   throw new Error(words);
 }
 const orGiveUp = (promise) => promise.catch(() => giveUp('The 3D model did not load. Check your connection, then try again.', again()));
@@ -173,7 +181,13 @@ for (const d of scene3.drapes) {
   $('drapes').append(b);
 }
 
-// The trails.
+// The 2021 ride. Its line is in the model only while it is asked for: by its box, or by the fly-along, which is about the ride.
+let rideChoice = false;                             // the reader's own choice, put back when the fly-along stops
+function showRide(on) {
+  $('track').checked = on;
+  if (!trackLine.object) return;
+  if (on) scene.add(trackLine.object); else scene.remove(trackLine.object);
+}
 try {
   const { segments } = await fetch('data/route.json' + V).then((r) => r.json());
   let lat = 0, lon = 0;                             // each segment is a first place, then the change to each next one, in millionths of a degree
@@ -184,13 +198,14 @@ try {
   const lineMaterial = new LineMaterial({ color: 0xffd23f, linewidth: 3.5, depthTest: true });
   trackLine.object = new Line2(new LineGeometry(), lineMaterial);
   trackLine.material = lineMaterial;
-  scene.add(trackLine.object);
+  rideChoice = $('track').checked;                  // the box as it stands now, however long the file took
+  showRide(rideChoice);
 } catch (e) {
   $('track').closest('label').hidden = true;
 }
 
-// ---- Fly along the trails ------------------------------------------------
-// The camera follows a smoothed copy of the trail, a little behind and above it.
+// ---- Fly along the ride --------------------------------------------------
+// The camera follows a smoothed copy of the ride, a little behind and above it.
 const flight = { on: false, paused: false, t: 0, path: null, miles: 0, heading: null, last: 0 };
 const marker = new THREE.Mesh(new THREE.SphereGeometry(6, 20, 14), new THREE.MeshBasicMaterial({ color: 0xffffff }));
 marker.visible = false;
@@ -233,7 +248,7 @@ function along(d) {
 }
 
 function flyFrame(now) {
-  const dt = Math.min(0.1, (now - flight.last) / 1000);
+  const dt = Math.max(0, Math.min(0.1, (now - flight.last) / 1000));      // the first frame can carry a time from before the start
   flight.last = now;
   if (!flight.paused) flight.t = Math.min(flight.total, flight.t + dt * flight.total / 200);   // the whole trail in 200 seconds
   const here = along(flight.t), ahead = along(Math.min(flight.total, flight.t + 160));
@@ -260,7 +275,7 @@ function flyFrame(now) {
 
 function tellFlight() {
   $('flight-at').setAttribute('aria-valuetext', $('flight-text').textContent);
-  $('flight-ribbon').href = 'ribbon.html#mile=' + (flight.t / 1609.344).toFixed(2);
+  $('flight-ribbon').href = FarmContent.carry('ribbon.html#mile=' + (flight.t / 1609.344).toFixed(2));
 }
 function pauseFlight(p) {
   flight.paused = p;
@@ -275,6 +290,7 @@ async function setFlight(on, mile) {
   marker.visible = on;
   controls.enabled = !on;
   $('hint').hidden = true;
+  showRide(on || rideChoice);
   if (on) {
     if (!flight.path) buildPath();
     flight.heading = null;
@@ -331,7 +347,7 @@ $('trees').addEventListener('change', async (e) => {
   heights = $('trees').checked ? withTrees : bare;
   shape();
 });
-$('track').addEventListener('change', (e) => { if (trackLine.object) trackLine.object.visible = e.target.checked; });
+$('track').addEventListener('change', (e) => { rideChoice = e.target.checked; showRide(rideChoice); });
 $('spin').addEventListener('change', (e) => { controls.autoRotate = e.target.checked; });
 $('exaggerate').addEventListener('input', (e) => {
   factor = +e.target.value;

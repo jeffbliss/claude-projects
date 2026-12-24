@@ -112,7 +112,7 @@
 
     /* ---- Panel ---- */
     const root = el('section', 'fp' + (opt.docked ? ' fp-docked' : ''));
-    root.setAttribute('aria-label', 'Hills along the route and trip replay');
+    root.setAttribute('aria-label', 'Hills along the ride, and its replay');
     const head = el('div', 'fp-head');
     const title = el('h2', 'fp-title', 'Hills along the route');
     const totals = el('p', 'fp-totals', sum.distance.value.toFixed(1) + ' miles in ' + spoken(sum.elapsed.value) + ', climbing about ' + num(Math.round(sum.ascentFt.value / 100) * 100) + ' feet');
@@ -135,7 +135,7 @@
     note.setAttribute('role', 'status');
     chart.tabIndex = 0;
     chart.setAttribute('role', 'slider');
-    chart.setAttribute('aria-label', 'Place along the recorded route, in miles. Arrow keys move along it.');
+    chart.setAttribute('aria-label', 'Place along the 2021 ride, in miles. Arrow keys move along it.');
     chart.setAttribute('aria-valuemin', '0');
     chart.setAttribute('aria-valuemax', data.lengthMiles.toFixed(2));
     chart.setAttribute('aria-describedby', id + '-text');
@@ -455,7 +455,7 @@
       root.classList.toggle('fp-closed', !on);
       body.hidden = !on;
       toggle.textContent = on ? 'Hide' : 'Show';
-      toggle.setAttribute('aria-label', on ? 'Hide the recorded route panel' : 'Show the recorded route panel');
+      toggle.setAttribute('aria-label', on ? 'Hide the panel of the 2021 ride' : 'Show the panel of the 2021 ride');
       toggle.setAttribute('aria-expanded', String(on));
       if (on) draw();
       tell();

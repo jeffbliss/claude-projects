@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sersland Farm in 3D</title>
-<meta name="description" content="A 3D model of Sersland Farm near Decorah, Iowa: aerial photos draped over the land's real shape, with the trails on top.">
+<meta name="description" content="A 3D model of Sersland Farm near Decorah, Iowa: aerial photos draped over the land's real shape.">
 <script>
 /* If a script or a data file is missing or out of step, say so instead of loading forever. The page's own script calls farmReady() once it is up, or has said what went wrong. */
 (function () {
@@ -33,6 +33,7 @@
   #loading { position: fixed; z-index: 1200; inset: 0; display: grid; place-items: center; padding: 24px; pointer-events: none; }
   #loading p { max-width: 26rem; padding: 14px 22px; border-radius: 16px; background: rgba(12, 16, 14, .86); color: #fff; font-size: 1.15rem; text-align: center; }
   #loading a, #loading button { margin-top: 12px; pointer-events: auto; }
+  #loading a { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; }
   #loading button { display: inline-flex; width: auto; background: var(--accent); color: var(--on-accent); }
   .failed #controls, .failed header { display: none !important; }
   #scene:focus-visible { outline-offset: -4px; outline-color: #ffd23f; }
@@ -62,7 +63,7 @@
 <div id="hint">Drag to turn · pinch or scroll to zoom</div>
 
 <section id="panel" aria-label="Menu">
-  <a class="back" href="./">← Back to the map</a>
+  <a class="back" id="way-back" href="./">← Back to the map</a>
   <header>
     <h1>Sersland Farm in 3D</h1>
     <button id="collapse" type="button" aria-expanded="true" aria-controls="controls">Hide menu</button>
@@ -70,13 +71,13 @@
   <div id="controls">
     <section aria-label="Picture on the land"><h2>Show</h2><div id="drapes" class="chips"></div></section>
     <label class="check"><input type="checkbox" id="trees" checked> Trees</label>
-    <label class="check"><input type="checkbox" id="track" checked> Recorded route</label>
+    <label class="check"><input type="checkbox" id="track"> Show 2021 ride</label>
     <label class="check"><input type="checkbox" id="spin"> Slowly turn</label>
     <div>
       <label for="exaggerate">Make the hills taller</label>
       <div class="row"><input type="range" id="exaggerate" min="1" max="4" step="0.25" value="2"><output id="exaggerate-out" for="exaggerate">2×</output></div>
     </div>
-    <button id="fly" type="button" class="plain solid" hidden>▶ Fly along the trails in 3D</button>
+    <button id="fly" type="button" class="plain solid" hidden>▶ Fly along the ride in 3D</button>
     <p id="note" role="status"></p>
     <p id="credit"></p>
   </div>
@@ -92,11 +93,11 @@
   <button id="zoom-out" type="button" class="sign" aria-label="Zoom out">−</button>
 </div></div>
 
-<div id="flight" role="region" aria-label="Fly along the trails" hidden>
+<div id="flight" role="region" aria-label="Fly along the ride" hidden>
   <p id="flight-text"></p>
   <div class="row">
     <button id="flight-pause" type="button">Pause</button>
-    <input type="range" id="flight-at" min="0" max="1000" step="1" value="0" aria-label="Place along the trails">
+    <input type="range" id="flight-at" min="0" max="1000" step="1" value="0" aria-label="Place along the ride">
     <button id="flight-stop" type="button" class="second">Stop</button>
   </div>
   <p class="see"><a class="back" id="flight-ribbon" href="ribbon.html">See this place mile by mile</a></p>

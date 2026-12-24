@@ -5,6 +5,8 @@
   const $ = (id) => document.getElementById(id);
   const FEET = 3.28084;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // The way back to where the reader came from (content.js). Without one the link stays "Back to the map".
+  FarmContent.backLink($('way-back'));
   // The pictures the map can show: the name on the button and what the reader is looking at.
   const LOOKS = {
     photo_1930s: ['1930s', 'Photo from the 1930s.'],
@@ -73,16 +75,27 @@
   }
 
   // ---- Lines ----------------------------------------------------------------
-  const groups = { marks: L.layerGroup().addTo(map), route: L.layerGroup().addTo(map), parcels: L.layerGroup().addTo(map) };
-  for (const [name, g] of Object.entries(groups)) $('on-' + name).addEventListener('change', (e) => (e.target.checked ? g.addTo(map) : g.remove()));
+  // Each group is on the map only while its box is ticked. The 2021 ride starts off: its box is the one way to show it,
+  // and the line is drawn into its group, so a file that comes late never puts it on the map by itself.
+  const groups = { marks: L.layerGroup(), route: L.layerGroup(), parcels: L.layerGroup() };
+  for (const [name, g] of Object.entries(groups)) {
+    const box = $('on-' + name), set = () => (box.checked ? g.addTo(map) : g.remove());
+    box.addEventListener('change', set);
+    set();
+  }
   load('sersland-farm.gpx').then((r) => r.text()).then((text) => {
-    const xml = new DOMParser().parseFromString(text, 'application/xml');
-    for (const seg of xml.getElementsByTagName('trkseg')) {
+    const xml = new DOMParser().parseFromString(text, 'application/xml'), segs = xml.getElementsByTagName('trkseg');
+    if (!segs.length) throw new Error('no track');
+    for (const seg of segs) {
       const pts = Array.from(seg.getElementsByTagName('trkpt'), (p) => [+p.getAttribute('lat'), +p.getAttribute('lon')]);
-      L.polyline(pts, { pane: 'route', color: '#101010', weight: 4, opacity: 0.3, interactive: false }).addTo(groups.route);
-      L.polyline(pts, { pane: 'route', color: '#ffd23f', weight: 2, opacity: 0.8, interactive: false }).addTo(groups.route);
+      L.polyline(pts, { pane: 'route', color: '#101010', weight: 5, opacity: 0.55, interactive: false }).addTo(groups.route);
+      L.polyline(pts, { pane: 'route', color: '#ffd23f', weight: 2.5, opacity: 1, interactive: false }).addTo(groups.route);
     }
-  }).catch(() => {});
+  }).catch(() => {                                   // no line to show, so no box that would do nothing
+    groups.route.remove();
+    $('on-route').checked = false;
+    $('on-route').closest('label').hidden = true;
+  });
   load('data/parcels.geojson').then((r) => r.json()).then((geo) => {
     L.geoJSON(geo, { pane: 'parcels', interactive: false, style: { color: '#101010', weight: 3, opacity: 0.35, fill: false } }).addTo(groups.parcels);
     L.geoJSON(geo, { pane: 'parcels', interactive: false, style: { color: '#fff', weight: 1.2, opacity: 0.8, fill: false, dashArray: '5 5' } }).addTo(groups.parcels);
@@ -158,9 +171,13 @@
     }
   }
   // Keep the address in step, so a discovery can be linked to as traces.html#5 and the Back button works.
+  // A new step changes the "#..." without the browser saying so; saying it here lets the way back count the step.
   function address(hash, replace) {
     if (location.hash === hash) return;
-    history[replace ? 'replaceState' : 'pushState'](null, '', hash || location.pathname + location.search);
+    const to = hash || location.pathname + location.search;
+    if (replace) return history.replaceState(history.state, '', to);
+    history.pushState(null, '', to);
+    dispatchEvent(new Event('hashchange'));
   }
 
   function open(i, fromAddress) {
@@ -175,8 +192,10 @@
     $('extra').textContent = d.note || '';
     $('evidence').replaceChildren(...d.evidence.map((s) => el('li', s)));
     $('dates').replaceChildren(...d.dates.flatMap((x) => [el('dt', x.when), el('dd', x.what)]));
-    $('where').textContent = (d.routeFeet < 50 ? 'On or right beside the recorded route.' : 'About ' + d.routeFeet.toLocaleString('en-US') + ' feet from the recorded route.')
+    $('where').textContent = (d.routeFeet < 50 ? 'On or right beside the 2021 ride.' : 'About ' + d.routeFeet.toLocaleString('en-US') + ' feet from the 2021 ride.')
       + ' Coordinates: ' + d.lat.toFixed(5) + ', ' + d.lon.toFixed(5) + '.';
+    // The map decides which field is meant: this page only says where the discovery is.
+    $('near').href = FarmContent.carry('./#topic=fields&near=' + encodeURIComponent(d.id));
     $('pictures').replaceChildren(...d.images.map((p) => {
       const fig = el('figure'), img = el('img');
       Object.assign(img, { loading: 'lazy', width: 760, height: 760, alt: p.caption, src: p.src + V });

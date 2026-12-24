@@ -9,6 +9,8 @@
   const svg = (tag, attrs, ...kids) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); n.append(...kids); return n; };
   const mx = (lon) => lon / 180 * HALF, my = (lat) => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) / Math.PI * HALF;
   const waiting = [];
+  // The way back to where the reader came from (content.js). Without one the link stays "Back to the map".
+  FarmContent.backLink($('way-back'));
 
   // The 2023 photo around the field, from the map's own picture tiles, with the outline on top. Units are Web Mercator meters.
   function map(f) {
@@ -91,7 +93,7 @@
     const pick = $('pick'), asked = new URLSearchParams(location.search).get('field'), one = fields.find((f) => String(f.properties.field) === asked);
     pick.append(...fields.map((f) => new Option('Field ' + f.properties.field, f.properties.field)));
     pick.value = one ? asked : '';
-    pick.addEventListener('change', () => { location.search = pick.value ? '?field=' + pick.value : ''; });
+    pick.addEventListener('change', () => { location.href = FarmContent.carry(location.pathname + (pick.value ? '?field=' + pick.value : '')); });
     if (one) document.title = 'Field ' + asked + ' · Sersland Farm';
     $('cards').append(...(one ? [one] : fields).map(card));
     farmReady();

@@ -15,6 +15,8 @@ Units and method, by block of the output:
   farm       acres inside the property outlines, measured on the map (UTM zone 15N). These are MAPPED
              acres, not deeded acres: the outlines are a county GIS layer, not a survey. Ground
              enclosed by the outlines but not part of them (holes) is left out of every figure here.
+             "box" is [[south, west], [north, east]] in degrees, from the parcel outlines alone; the
+             recorded route plays no part.
   elevation  feet above sea level (NAVD 88), lowest and highest 1 m cell of the April 2020 ground
              model inside the outlines.
   sinkholes  counted from the Iowa DNR outlines. "farm" counts outlines whose center is inside the
@@ -79,6 +81,18 @@ def spread(h):
             "p99": round(float(np.percentile(h, 99)), 1), "max": round(float(h.max()), 1), "acres": round(h.size / ACRE, 1)}
 
 
+def box(outlines):
+    """[[south, west], [north, east]] around every corner of the outlines, in degrees to 6 decimals. Outlines only."""
+    def corners(c):
+        if isinstance(c[0], (int, float)):
+            yield c
+        else:
+            for part in c:
+                yield from corners(part)
+    lon, lat = zip(*(p[:2] for f in outlines["features"] for p in corners(f["geometry"]["coordinates"])))
+    return [[round(min(lat), 6), round(min(lon), 6)], [round(max(lat), 6), round(max(lon), 6)]]
+
+
 def main():
     farm = unary_union([utm(f["geometry"]).buffer(0) for f in load("parcels.geojson")["features"]])
     parts = list(getattr(farm, "geoms", [farm]))
@@ -88,7 +102,8 @@ def main():
     segs = [[(float(p.get("lon")), float(p.get("lat"))) for p in s.iter(ns + "trkpt")]
             for s in ET.parse(os.path.join(ft.ROOT, "sersland-farm.gpx")).getroot().iter(ns + "trkseg")]
     out["trail"] = {"miles": round(sum(miles(s) for s in segs), 1)}
-    out["farm"] = {"mappedAcres": round(farm.area / ACRE, 1), "enclosedAcresLeftOut": round(sum(shapely.Polygon(h).area for p in parts for h in p.interiors) / ACRE, 1)}
+    out["farm"] = {"mappedAcres": round(farm.area / ACRE, 1), "enclosedAcresLeftOut": round(sum(shapely.Polygon(h).area for p in parts for h in p.interiors) / ACRE, 1),
+                   "box": box(load("parcels.geojson"))}
 
     saved = np.load(os.path.join(sys.argv[1], "geotree.npz"))
     dem, dsm, gx, gy = saved["dem"], saved["dsm"], float(saved["gx"]), float(saved["gy"])

@@ -5,7 +5,17 @@
  },
  "farm": {
   "mappedAcres": 863.2,
-  "enclosedAcresLeftOut": 0.0
+  "enclosedAcresLeftOut": 0.0,
+  "box": [
+   [
+    43.226745,
+    -91.687517
+   ],
+   [
+    43.273371,
+    -91.64936
+   ]
+  ]
  },
  "elevation": {
   "lowestFt": 890,

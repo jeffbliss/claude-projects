@@ -4,6 +4,11 @@
   const MILE = 1609.344, FEET = 3.28084;
   const WINDS = ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'];
   const $ = (id) => document.getElementById(id);
+  // The page's name and the way back to where the reader came from are the same words as on every page (content.js).
+  $('title').textContent = FarmContent.names.ribbon;
+  document.title = FarmContent.names.ribbon + ' \u00b7 Sersland Farm';
+  FarmContent.backLink($('way-back'));
+  $('fly').href = FarmContent.carry('3d.html#fly=0');
   const d = await fetch('ribbon/ribbon.json' + V).then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
     .catch(() => {
       const again = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Try again', onclick: () => location.reload() });
@@ -108,7 +113,7 @@
     slide.setAttribute('aria-valuetext', 'Mile ' + (s / MILE).toFixed(1));
     $('back').disabled = s < 5;
     $('on').disabled = s > d.length - 5;
-    $('fly').href = '3d.html#fly=' + (s / MILE).toFixed(2);
+    $('fly').href = FarmContent.carry('3d.html#fly=' + (s / MILE).toFixed(2));
   }
   // ribbon.html#mile=3.2 opens at mile 3.2.
   const asked = /^#mile=([\d.]+)$/.exec(location.hash);

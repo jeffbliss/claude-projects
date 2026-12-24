@@ -14,6 +14,8 @@
    FarmSatellite.create(container, meta, options) adds one hidden panel to the container and returns a controller. Nothing
    shows and nothing is downloaded until open() or show(). The host supplies the button that opens it, one picture laid
    over the map, the credit line (meta.credit), and its own property line and route checkboxes, drawn above the picture.
+   The panel always names the day the picture on the map was taken, and under it which satellite and instrument took it, with
+   the credit. It says nothing else about that day: it is only a dated picture.
    OPTIONS (all optional)
      docked        true: a sheet fixed to the bottom of the window. false: an ordinary block in the container
      base          'data/satellite/': where the pictures are, relative to the page
@@ -31,9 +33,10 @@
      Draw the picture with hard-edged squares: CSS `image-rendering: pixelated` in Leaflet, 'raster-resampling': 'nearest'
      and 'raster-fade-duration': 0 in MapLibre. Its corners are exact in Web Mercator, so stretching it between them is right.
    CONTROLLER
-     open()            open at the last picture seen, or the first year
+     open({ date })    open at the last picture seen, or the first year. With a date ('YYYY-MM-DD') it opens straight on that picture,
+                       and no other is drawn first; a date that does not exist is ignored
      close()           stop playback, hide the panel, call onClose. Does nothing when already closed
-     show(date)        open (if needed) at 'YYYY-MM-DD'. Returns false if there is no such picture
+     show(date)        open (if needed) at 'YYYY-MM-DD'. Returns false if there is no such picture. The other dates stay one press away
      compare(a, b)     open (if needed) comparing two dates. Returns false if either does not exist
      play() pause()    playback. It never starts by itself, stops at the last year and skips hazy pictures
      position()        what onShow last received, or null
@@ -131,7 +134,7 @@
     });
     versus.append(versusName, flips, picks);
 
-    const note = el('p', 'fs-note'), scale = el('p', 'fs-scale', meta.scaleNote);
+    const note = el('p', 'fs-note'), source = el('p', 'fs-source'), scale = el('p', 'fs-scale', meta.scaleNote);
     const modes = el('div', 'fs-modes');
     const winterButton = button('fs-pill', 'Winter views', () => setMode(mode === 'winter' ? 'years' : 'winter'));
     const compareButton = button('fs-pill', 'Compare two dates', () => {
@@ -144,7 +147,7 @@
     });
     modes.append(winterButton, compareButton, ...readyButtons.map((r) => r.b));
     winterButton.hidden = !winter.length;
-    root.append(head, browse, versus, note, scale, modes);
+    root.append(head, browse, versus, note, source, scale, modes);
     container.append(root);
 
     // ---- Pictures --------------------------------------------------------
@@ -191,6 +194,9 @@
     function words(scene) {
       const comparing = mode === 'compare', l = list(), i = l.indexOf(scene);
       title.textContent = mode === 'winter' ? 'Winter views' : 'Satellite pictures';
+      // Where the picture on the map came from: "Landsat 5, Thematic Mapper. Landsat imagery courtesy of the U.S. Geological Survey."
+      // Beside a comparison there is less room, and the credit stays on the map's own credit line.
+      source.textContent = [scene.satellite, scene.sensor].filter(Boolean).join(', ') + '.' + (meta.credit && !comparing ? ' ' + meta.credit + '.' : '');
       browse.hidden = comparing;
       versus.hidden = !comparing;
       press(winterButton, mode === 'winter');
@@ -218,7 +224,7 @@
       next.disabled = i === l.length - 1;
       play.hidden = mode === 'winter';
       play.textContent = playing ? '❚❚ Pause' : '▶ Play';
-      note.textContent = scene.satellite + '. ' + scene.caption;
+      note.textContent = scene.caption;
     }
 
     // ---- Moving around ---------------------------------------------------
@@ -294,11 +300,23 @@
       root.hidden = false;
       title.focus({ preventScroll: true });
     }
-    function open() {
+    function open(start) {
+      const scene = start && start.date ? find(start.date) : null;
+      if (scene) return void show(scene.date);
       if (isOpen) return;
       reveal();
       render();
       measure();
+    }
+    function show(when) {
+      const scene = find(when);
+      if (!scene) return false;
+      pause();
+      reveal();
+      ready = null;
+      go(scene);
+      measure();
+      return true;
     }
     function close() {
       if (!isOpen) return;
@@ -314,18 +332,8 @@
     }
 
     return {
-      open, close, pause,
+      open, close, pause, show,
       play: start,
-      show(when) {
-        const scene = find(when);
-        if (!scene) return false;
-        pause();
-        reveal();
-        ready = null;
-        go(scene);
-        measure();
-        return true;
-      },
       compare(a, b) {
         const one = find(a), two = find(b);
         if (!one || !two || one === two) return false;
