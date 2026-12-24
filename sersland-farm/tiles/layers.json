@@ -218,7 +218,9 @@
    "via": "iowadnr",
    "flown": null,
    "tiles": 170,
-   "bytes": 4939020
+   "bytes": 4736866,
+   "accuracyFeet": 10,
+   "accuracyNote": "Most things in this photo sit within about 10 feet of where they are today. A few are off by 25 feet or more; the worst spot found is in the southeast."
   },
   {
    "id": "photo_1960s",
@@ -230,7 +232,9 @@
    "via": "iowadnr",
    "flown": null,
    "tiles": 170,
-   "bytes": 3870500
+   "bytes": 3795480,
+   "accuracyFeet": 20,
+   "accuracyNote": "Most things in this photo sit within about 20 feet of where they are today. A few are off by 40 feet or more; the worst spot found is in the north."
   },
   {
    "id": "photo_1950s",
@@ -242,7 +246,9 @@
    "via": "iowadnr",
    "flown": null,
    "tiles": 170,
-   "bytes": 4824526
+   "bytes": 4668320,
+   "accuracyFeet": 15,
+   "accuracyNote": "Most things in this photo sit within about 15 feet of where they are today. A few are off by 35 feet or more; the worst spot found is in the northwest."
   },
   {
    "id": "photo_1930s",
@@ -254,7 +260,9 @@
    "via": "iowadnr",
    "flown": null,
    "tiles": 170,
-   "bytes": 3949586
+   "bytes": 3883144,
+   "accuracyFeet": 15,
+   "accuracyNote": "Most things in this photo sit within about 15 feet of where they are today. A few are off by 40 feet or more; the worst spot found is in the north."
   },
   {
    "id": "lidar_trails_50cm",
@@ -321,7 +329,9 @@
    "minZoom": 13,
    "via": "usgs",
    "tiles": 170,
-   "bytes": 2842376
+   "bytes": 2840632,
+   "accuracyFeet": 15,
+   "accuracyNote": "Most roads on this map sit within about 15 feet of where they are today. Houses are drawn as symbols, not to size."
   },
   {
    "id": "topo_1906",
@@ -332,7 +342,9 @@
    "minZoom": 13,
    "via": "usgs",
    "tiles": 170,
-   "bytes": 1848170
+   "bytes": 1848170,
+   "accuracyFeet": null,
+   "accuracyNote": "This map was drawn at a small scale. Roads and houses on it can be 100 feet or more from their true places, and in spots over 300 feet."
   },
   {
    "id": "topo_1975",
@@ -344,7 +356,9 @@
    "minZoom": 13,
    "via": "usgs",
    "tiles": 170,
-   "bytes": 5672826
+   "bytes": 5652392,
+   "accuracyFeet": 20,
+   "accuracyNote": "Most things in this photo sit within about 20 feet of where they are today. A few are off by 35 feet or more; the worst spot found is in the northeast."
   },
   {
    "id": "glo_survey",
