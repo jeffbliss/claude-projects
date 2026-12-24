@@ -276,7 +276,8 @@ FarmUI.start((on, setup) => {
       const pitch = level ? (up ? PITCH : 0) : map.getPitch(), tilted = pitch > 20;
       // Tilted ground looks shorter from front to back, and its near side wider, so more of the screen's height can be used.
       const wide = (innerWidth - pad.left - pad.right) * (tilted ? 0.78 : 1), high = (innerHeight - pad.top - pad.bottom) * (tilted ? 1.35 : 1);
-      const zoom = Math.min(map.getMaxZoom(), Math.log2(Math.min(wide / (b.x - a.x), high / (b.y - a.y)) / 512));
+      // A tilted view is only roughly a rectangle, so step back a little to keep every corner in sight.
+      const zoom = Math.min(map.getMaxZoom(), Math.log2(Math.min(wide / (b.x - a.x), high / (b.y - a.y)) / 512) - (tilted ? 0.45 : 0));
       const to = { center: new maplibregl.MercatorCoordinate((a.x + b.x) / 2, (a.y + b.y) / 2).toLngLat(), zoom, pitch, bearing: level ? 0 : map.getBearing(), offset: offset(pad) };
       if (animate) map.flyTo({ ...to, duration: 1200 }); else map.easeTo({ ...to, duration: 0 });
     },
