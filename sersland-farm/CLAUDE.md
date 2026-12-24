@@ -56,3 +56,19 @@ Not approved to build; kept for later.
 
 - **What the State Missed.** Printable pocket cards for a dozen pits, benches and lanes that the laser survey shows but the state sinkhole inventory does not list, each with "Go and look. What is it?" and tick boxes. Built from closed hollows in the 0.5 m ground model minus the inventoried sinkholes, hand-picked. Call them "unexplained", never "sinkholes": some will be ponds, culverts or laser flaws.
 - **Farm history and oral history archive.** A private, location-based way to keep the land's history. Pin a memory to a spot on the map, with a place and a date; record spoken stories on a phone or tablet, with optional transcription; add written recollections and old photographs. Subjects: what former buildings were for, past farming practices and equipment and how they changed, the history of individual fields, who planted which groves, how and why trails were built, major weather, former roads, bridges, fences and crossings, ownership timelines where appropriate, and explanations of odd features found in the laser survey and old photos. Takes contributions from several generations, and offers a chronological browser, export in open portable formats, long-term backups, and possibly a printable history book of stories, photos and maps. Storage must be private, local-first or access-controlled: recordings, photographs and private stories must never be committed to a public repository.
+
+### Farmer ideas, not yet decided
+
+From a research round on what someone who farms this land would use. None is approved; each needs a yes or no. (Crop history by field, from the same list, is built.)
+
+1. **Keep-back lines.** Setback zones around sinkholes and streams for manure and spray, plus the ground that drains into each sinkhole.
+2. **Where gullies want to start.** Lines in crop fields where runoff gathers on steep ground.
+3. **Flood depth in the bottoms.** For the 2- to 500-year floods, from Iowa DNR depth grids (they exist here).
+4. **Water arriving at each crossing.** Acres drained and peak flow, for sizing a culvert.
+5. **Wet ground and frost pockets.** Ground that stays wet, and cold-air hollows where frost comes first.
+6. **Steep-sidehill map.** For tractor safety, with the slope shown under the GPS dot.
+7. **Frost and planting odds.** Plus "what kind of year it was" for each photo year. Needs weather and yield data.
+8. **Spots that come up short most years.** From satellite greenness. Large, and needs satellite data.
+9. **Rent and land-value yardstick.** By soil rating.
+10. **Timber map.** Stands and access, brush thickness, trees that died between 2023 and 2025, trees creeping into field edges (partly covered by "Where woods changed").
+11. **Field tools on a phone.** Sinkhole warning as you move, a go-to arrow, nearest property corner, a fence-check log, fact cards that open when you reach a spot, creek level before crossing.

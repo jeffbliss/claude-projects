@@ -221,6 +221,12 @@ a.button { display: inline-flex; align-items: center; justify-self: start; min-h
   .paneled .legend-note { display: block; }
   summary { min-height: 44px; }
 }
+/* Shorter still (a small laptop): the four folded groups stand two by two, and an open one takes the full width. */
+@media (min-width: 1024px) and (max-height: 820px) {
+  #groups { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; }
+  #groups details[open] { grid-column: 1 / -1; }
+  #groups summary { font-size: .95rem; }
+}
 /* A tablet: the menu can be put away, and everything is a little larger for fingers. */
 @media (min-width: 768px) and (max-width: 1023px) and (min-height: 850px) {
   .chips button, .plain, summary, select, .check { min-height: 48px; }

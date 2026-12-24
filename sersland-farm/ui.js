@@ -385,12 +385,19 @@
       show();
       announce($('year').textContent + '. ' + (playing ? '' : $('note').textContent));
     }
-    // The other map opens on the same view, year, place and lines. Once "Where I am" has found the reader, the place is left out:
-    // the middle of the map may then be where they stand, and that never goes into an address.
+    // The other map opens on the same view, year, place and lines. Once "Where I am" has found the reader, the place is left out
+    // while the middle of the map is near where they stand: that never goes into an address.
+    // True when the middle of the map says nothing about where the reader stands: never located, or looking somewhere at least a third of a mile away.
+    function awayFromMe(c) {
+      if (!located) return true;
+      if (!lastFix) return false;
+      const dy = (c.lat - lastFix[0]) * 111320, dx = (c.lon - lastFix[1]) * 111320 * Math.cos(c.lat * Math.PI / 180);
+      return Math.hypot(dx, dy) > 500;
+    }
     function handOver() {
       const c = host.center(), photo = photos[index], zoom = Math.log2(40075016.7 * Math.cos(c.lat * Math.PI / 180) / c.scale) - 8;
       const pass = [!host.hills && 'hills', (view !== 'photo' || photo.id !== 'naip_2023_nc') && 'view=' + view + '&photo=' + photo.id,
-        !located && 'at=' + [c.lat.toFixed(5), c.lon.toFixed(5), zoom.toFixed(2)], $('parcels').checked && 'parcels', (ownRoute === null ? $('track').checked : ownRoute) && 'route'].filter(Boolean).join('&');
+        awayFromMe(c) && 'at=' + [c.lat.toFixed(5), c.lon.toFixed(5), zoom.toFixed(2)], $('parcels').checked && 'parcels', (ownRoute === null ? $('track').checked : ownRoute) && 'route'].filter(Boolean).join('&');
       $('swap').href = $('swap').getAttribute('href').split('#')[0] + (pass && '#' + pass);
     }
     for (const type of ['pointerdown', 'focus', 'click']) $('swap').addEventListener(type, handOver);
@@ -838,7 +845,7 @@
     }
 
     // ---- Where am I? The position stays in this page: nothing is stored or sent. -------------------------------------------
-    let watch = null, fix = null, found = false, clock = null, located = false;
+    let watch = null, fix = null, found = false, clock = null, located = false, lastFix = null;
     const circle = ([lat, lon], meters) => {
       const up = meters / 111132, across = meters / (111320 * Math.cos(lat * Math.PI / 180));
       return Array.from({ length: 65 }, (_, i) => [lon + across * Math.cos(i * Math.PI / 32), lat + up * Math.sin(i * Math.PI / 32)]);
@@ -869,6 +876,7 @@
       clock = setInterval(tellHere, 5000);
       watch = navigator.geolocation.watchPosition(({ coords, timestamp }) => {
         located = true;
+        lastFix = [coords.latitude, coords.longitude];
         fix = { at: [coords.latitude, coords.longitude], accuracy: coords.accuracy, when: Math.min(Date.now(), timestamp || Date.now()) };
         tellHere();
         if (found || !inBox(limit, fix.at)) return;
