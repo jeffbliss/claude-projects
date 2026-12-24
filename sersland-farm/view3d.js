@@ -134,7 +134,7 @@ try {
 }
 
 // ---- Fly along the trails ------------------------------------------------
-// The camera follows a smoothed copy of the walked line, a little behind and above it.
+// The camera follows a smoothed copy of the trail, a little behind and above it.
 const flight = { on: false, paused: false, t: 0, path: null, miles: 0, heading: null, last: 0 };
 const marker = new THREE.Mesh(new THREE.SphereGeometry(6, 20, 14), new THREE.MeshBasicMaterial({ color: 0xffffff }));
 marker.visible = false;
@@ -179,7 +179,7 @@ function along(d) {
 function flyFrame(now) {
   const dt = Math.min(0.1, (now - flight.last) / 1000);
   flight.last = now;
-  if (!flight.paused) flight.t = Math.min(flight.total, flight.t + dt * flight.total / 200);   // the whole walk in 200 seconds
+  if (!flight.paused) flight.t = Math.min(flight.total, flight.t + dt * flight.total / 200);   // the whole trail in 200 seconds
   const here = along(flight.t), ahead = along(Math.min(flight.total, flight.t + 160));
   let dx = ahead.x - here.x, dz = ahead.z - here.z;
   const len = Math.hypot(dx, dz) || 1;

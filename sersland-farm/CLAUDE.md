@@ -7,6 +7,8 @@ A static site (GitHub Pages) showing one farm from the air. `index.html` + `app.
 - No owner or family names, no street address, no wells, no added labels for family places.
 - Nothing on any page says who the site is for or why it was made.
 - Property lines are outlines only; never publish parcel attributes.
+- The GPS track was driven in a side-by-side on June 13, 2021. Never describe the recording as a walk.
+- Text a visitor reads uses American spelling. Existing ids, keys and file names stay as they are.
 - Say only what the data supports, in plain words, and state a caveat in one sentence where one is needed.
 
 ## Estimating effort

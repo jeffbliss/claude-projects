@@ -359,7 +359,7 @@
   },
   {
    "id": "soil_colour",
-   "label": "Soil colours",
+   "label": "Soil colors",
    "kind": "soil",
    "year": 2020,
    "maxZoom": 16,
