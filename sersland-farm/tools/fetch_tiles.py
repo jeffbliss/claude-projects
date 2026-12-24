@@ -5,7 +5,7 @@ Source: Iowa Geographic Map Server (Iowa State University GIS Facility),
 https://ortho.gis.iastate.edu/ - free NAIP and other orthophotos.
 
 Usage:
-    python3 tools/fetch_tiles.py CACHE_DIR [--wait] [--only naip_2025_nc,...] [--source geoplatform]
+    python3 tools/fetch_tiles.py CACHE_DIR [--wait] [--only naip_2025_nc,...] [--source geoplatform|usda]
 
 Reads  sersland-farm.gpx
 Writes tiles/<layer>/<z>/<x>/<y>.webp and tiles/layers.json
@@ -28,13 +28,16 @@ TILE = 512
 BLOCK = 4            # tiles per side in one download (2048 px)
 BASE_Z = 16          # every layer covers the same whole tiles at this zoom
 MIN_Z = 13           # smallest overview zoom written
+# Flight date of the photo over the farm, from each service's catalog (quarter quad 4309143 SE).
+FLOWN = {2025: "2025-09-08", 2023: "2023-08-30", 2019: "2019-09-24", 2015: "2015-09-30", 2010: "2010-09-10"}
 MARGIN_M = 120       # ground margin around the track
 QUALITY = 82
 
-# id, label, kind, year, top tile zoom (18 = 0.22 m/px, 17 = 0.43, 16 = 0.87 at this latitude)
+# id, label, kind, year, top tile zoom (18 = 0.22 m/px, 17 = 0.43, 16 = 0.87 at this latitude).
+# Iowa NAIP is 30 cm in 2023, 60 cm in 2019, 2021 and 2025, and 1 m before that.
 LAYERS = [
-    ("naip_2025_nc", "2025", "nc", 2025, 18),
-    ("naip_2025_cir", "2025 infrared", "cir", 2025, 18),
+    ("naip_2025_nc", "2025", "nc", 2025, 17),
+    ("naip_2025_cir", "2025 infrared", "cir", 2025, 17),
     ("naip_2023_nc", "2023", "nc", 2023, 18),
     ("naip_2023_cir", "2023 infrared", "cir", 2023, 18),
     ("naip_2021_nc", "2021", "nc", 2021, 17),
@@ -86,14 +89,17 @@ def http_image(url, timeout=120):
 
 
 GEOPLATFORM = "https://imagery.geoplatform.gov/iipp/rest/services/NAIP/NAIP%s_CONUS/ImageServer/exportImage?"
-SOURCE = "iastate"   # or "geoplatform": the federal copy of NAIP, 2004-2023
+# USDA's own service: a single mosaic of the newest NAIP per state (2025 for Iowa).
+USDA = "https://apps.geo.fpac.usda.gov/geo-imagery/rest/services/naip/conus_naip/ImageServer/exportImage?"
+SOURCE = "iastate"   # or "geoplatform" (federal copy of NAIP, 2004-2023) or "usda" (newest year only)
 
 
 def export_urls(layer, bbox, px):
     b = ",".join("%.3f" % v for v in bbox)
-    if SOURCE == "geoplatform":
+    if SOURCE in ("geoplatform", "usda"):
         _, year, kind = layer.split("_")
-        return [("geoplatform", GEOPLATFORM % year + urllib.parse.urlencode({
+        base = USDA if SOURCE == "usda" else GEOPLATFORM % year
+        return [(SOURCE, base + urllib.parse.urlencode({
             "bbox": b, "bboxSR": 3857, "imageSR": 3857, "size": "%d,%d" % (px, px),
             "bandIds": "3,0,1" if kind == "cir" else "0,1,2", "format": "png",
             "interpolation": "RSP_BilinearInterpolation", "f": "image"}))]
@@ -255,7 +261,7 @@ def main():
         if info:
             have[lid] = {"id": lid, "label": label, "kind": kind, "year": year,
                          "maxZoom": top_z, "minZoom": MIN_Z,
-                         "via": METHOD.get(lid), **info}
+                         "via": METHOD.get(lid), "flown": FLOWN.get(year), **info}
     meta = {
         "source": "Iowa Geographic Map Server, Iowa State University GIS Facility (USDA NAIP)",
         "bounds": [[south, west], [north, east]],
