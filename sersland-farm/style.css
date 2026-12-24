@@ -98,3 +98,15 @@ details p { margin-bottom: 8px; }
 .leaflet-control-attribution { font-size: 11px; }
 .leaflet-control-scale-line { font-size: 13px; }
 .leaflet-touch .leaflet-bar a { width: 46px; height: 46px; line-height: 46px; font-size: 24px; }
+
+#here-row[hidden] { display: none; }
+#here-row { display: grid; gap: 4px; }
+button.plain {
+  justify-self: start; font: inherit; font-weight: 600; color: var(--accent); background: transparent; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 999px; padding: 6px 16px; min-height: 44px;
+}
+button.plain[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+#here-note { font-size: .95rem; }
+#here-note:empty { display: none; }
+#sink-row input { accent-color: #35e0ff; }
+.leaflet-popup-content { font-size: 1rem; margin: 12px 16px; }

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sersland Farm poster</title>
+<style>
+  @page { size: 18in 24in; margin: 0; }
+  * { box-sizing: border-box; }
+  html { background: #d9d6cf; }
+  body { margin: 0; font-family: Georgia, "Times New Roman", serif; color: #1d231f; }
+  .bar { font: 16px/1.4 system-ui, sans-serif; background: #17211d; color: #fff; padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
+  .bar a, .bar button { font: inherit; font-weight: 600; color: #17211d; background: #ffd23f; border: 0; border-radius: 999px; padding: 10px 18px; text-decoration: none; cursor: pointer; }
+  .bar a.quiet { background: transparent; color: #fff; text-decoration: underline; padding: 10px 0; }
+  .sheet { width: 18in; height: 24in; margin: 20px auto; background: #f7f4ec; padding: .5in; display: flex; flex-direction: column; box-shadow: 0 4px 30px rgba(0,0,0,.35); transform-origin: top center; }
+  .sheet img { display: block; width: 100%; }
+  .main { border: 1px solid #1d231f; }
+  h1 { font-size: .95in; font-weight: 400; letter-spacing: .06in; text-transform: uppercase; margin: .32in 0 .04in; text-align: center; line-height: 1; }
+  .where { text-align: center; font-size: .21in; letter-spacing: .03in; text-transform: uppercase; margin: 0 0 .28in; }
+  .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: .3in; padding: 0 2in; }
+  figure { margin: 0; }
+  figure img { border: 1px solid #1d231f; }
+  figcaption { font-size: .17in; text-align: center; margin-top: .08in; font-style: italic; }
+  .credit { margin-top: auto; text-align: center; font: .11in/1.4 system-ui, sans-serif; color: #5a625d; }
+  @media screen and (max-width: 19in) { .sheet { zoom: var(--fit, .5); } }
+  @media print { .bar { display: none; } html { background: none; } .sheet { margin: 0; box-shadow: none; zoom: 1; } }
+</style>
+</head>
+<body>
+<div class="bar">
+  <span>A poster of the farm, 18 × 24 inches.</span>
+  <a href="poster/sersland-farm-poster.pdf" download>Download to print (PDF)</a>
+  <button type="button" onclick="print()">Print this page</button>
+  <a class="quiet" href="./">Back to the map</a>
+</div>
+<div class="sheet">
+  <img class="main" src="poster/farm.jpg" alt="Sersland Farm from the air in 2023, with its trails in yellow">
+  <h1>Sersland Farm</h1>
+  <p class="where">Frankville Township · Winneshiek County, Iowa · From the air, August 30, 2023</p>
+  <div class="row">
+    <figure><img src="poster/1906.jpg" alt=""><figcaption>As mapped in 1906</figcaption></figure>
+    <figure><img src="poster/1930s.jpg" alt=""><figcaption>From the air in the 1930s</figcaption></figure>
+    <figure><img src="poster/ground.jpg" alt=""><figcaption>The ground beneath the trees</figcaption></figure>
+  </div>
+  <p class="credit">Trails in yellow, 12.2 miles, walked June 13, 2021. Photos: U.S. Department of Agriculture; Iowa Department of Natural Resources. Map and laser survey: U.S. Geological Survey.</p>
+</div>
+<script>
+  const fit = () => document.documentElement.style.setProperty('--fit', Math.min(1, (innerWidth - 24) / (18 * 96)));
+  fit(); addEventListener('resize', fit);
+</script>
+</body>
+</html>

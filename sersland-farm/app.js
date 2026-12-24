@@ -85,6 +85,10 @@
       note: () => 'How tall the trees and buildings stand. Pale green is about 6 feet; the darkest green is 100 feet or more.' },
     { id: 'surface', label: 'Treetops and roofs', layer: () => byId.lidar_surface,
       note: () => 'The top of everything: every treetop, roof and fencerow, as if the farm were carved in stone.' },
+    { id: 'map1981', label: '1981 map', layer: () => byId.topo_1981,
+      note: () => 'The government survey map printed in 1981. Green is woodland, brown lines are heights in feet, small black squares are buildings.' },
+    { id: 'map1906', label: '1906 map', layer: () => byId.topo_1906,
+      note: () => 'Surveyed in 1901–03, when the roads were dirt and the map-makers walked the land. Black squares are houses that stood then. It is a small-scale map, so places can be off by 100 feet or more. In places the yellow trail follows a road that was already there.' },
   ];
 
   let index = photos.findIndex((p) => p.year === 2023);
@@ -191,6 +195,67 @@
     $('place-list').append(b);
   }
 
+  // ---- Sinkholes (Iowa's inventory) -----------------------------------
+  const sinkGroup = L.layerGroup();
+  fetch('data/sinkholes.geojson').then((r) => (r.ok ? r.json() : null)).then((geo) => {
+    if (!geo) return;
+    map.createPane('marks').style.zIndex = 440;
+    let outlined = 0;
+    L.geoJSON(geo, {
+      pane: 'marks',
+      style: { color: '#35e0ff', weight: 2, fillColor: '#35e0ff', fillOpacity: 0.12 },
+      pointToLayer: (f, at) => L.circleMarker(at, { pane: 'marks', radius: 5, color: '#35e0ff', weight: 1.5, fillOpacity: 0, dashArray: '2 3' }),
+      onEachFeature: (f, layer) => {
+        const q = f.properties;
+        if (!q.historic) outlined++;
+        layer.bindPopup(q.historic
+          ? 'A sinkhole was mapped here in the past. It may have been filled in.'
+          : 'Sinkhole, about ' + q.acrossFt + ' feet across' + (q.depthFt >= 1 ? ' and ' + Math.round(q.depthFt) + ' feet deep.' : '.'));
+      },
+    }).addTo(sinkGroup);
+    $('sink-label').textContent = 'Sinkholes (' + outlined + ' mapped by the state)';
+    $('sink-row').hidden = false;
+  }).catch(() => {});
+  $('sinks').addEventListener('change', (e) => {
+    if (e.target.checked) sinkGroup.addTo(map); else sinkGroup.remove();
+  });
+
+  // ---- Where am I? ---------------------------------------------------
+  // For standing on the land with a phone: a blue dot that follows you.
+  let here = null, ring = null, watching = false, followed = false;
+  function located(e) {
+    const at = e.latlng;
+    if (!limit.contains(at)) {
+      const miles = at.distanceTo(bounds.getCenter()) / 1609.344;
+      $('here-note').textContent = 'You are about ' + (miles < 10 ? miles.toFixed(1) : Math.round(miles)) + ' miles from the farm. The dot appears when you are there.';
+      return;
+    }
+    $('here-note').textContent = 'The blue dot is you, give or take ' + Math.round(e.accuracy * 3.28084) + ' feet.';
+    if (!here) {
+      ring = L.circle(at, { radius: e.accuracy, pane: 'track', color: '#1a73e8', weight: 1, fillOpacity: 0.12, interactive: false }).addTo(map);
+      here = L.circleMarker(at, { radius: 9, pane: 'track', color: '#fff', weight: 3, fillColor: '#1a73e8', fillOpacity: 1, interactive: false }).addTo(map);
+    }
+    here.setLatLng(at);
+    ring.setLatLng(at).setRadius(e.accuracy);
+    if (!followed) { followed = true; map.flyTo(at, Math.max(map.getZoom(), 17.5), { duration: 1.2 }); }
+  }
+  map.on('locationfound', located);
+  map.on('locationerror', () => {
+    $('here-note').textContent = 'Could not find your location. Check that location is turned on for this page.';
+    setHere(false);
+  });
+  function setHere(on) {
+    watching = on;
+    $('here').setAttribute('aria-pressed', String(on));
+    $('here').textContent = on ? 'Stop showing where I am' : 'Show where I am';
+    if (on) { followed = false; $('here-note').textContent = 'Finding you…'; map.locate({ watch: true, enableHighAccuracy: true }); }
+    else { map.stopLocate(); if (here) { here.remove(); ring.remove(); here = ring = null; } }
+  }
+  if ('geolocation' in navigator) {
+    $('here-row').hidden = false;
+    $('here').addEventListener('click', () => { setHere(!watching); if (!watching) $('here-note').textContent = ''; });
+  }
+
   // ---- Then and now ----------------------------------------------------
   const leftLabel = Object.assign(document.createElement('div'), { className: 'side-label', hidden: true });
   const rightLabel = Object.assign(document.createElement('div'), { className: 'side-label', hidden: true });
@@ -263,7 +328,6 @@
     else map.fitBounds(trackBounds || bounds, options);
   }
 
-  $('poster').hidden = !meta.poster;
 
   $('status').hidden = true;
   $('time').hidden = $('views').hidden = $('places').hidden = false;
