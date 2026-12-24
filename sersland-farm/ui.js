@@ -300,7 +300,8 @@
 
     // ---- Messages ----------------------------------------------------------------
     const words = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; $(id).hidden = !text; };
-    const announce = (text) => { $('said').textContent = text; };
+    // While a card is open it speaks for itself, so the photo's own line keeps quiet.
+    const announce = (text) => { if ($('tour').hidden) $('said').textContent = text; };
     let tryAgain = null;
     function trouble(text, again) {
       words('trouble-text', text || '');
@@ -816,8 +817,8 @@
         return b;
       }));
       $('tour-more').lastElementChild.replaceChildren(...c.details.map((t) => el('p', { textContent: t })),
-        el('ul', {}, ...c.links.map(([text, href, about]) => el('li', {}, el('a', { href, target: '_blank', rel: 'noopener', textContent: text }), about && el('span', { textContent: about })))),
-        el('p', { textContent: 'These links open in a new tab and need an internet connection.' }));
+        el('p', { textContent: 'These links open in a new tab and need an internet connection.' }),
+        el('ul', {}, ...c.links.map(([text, href, about]) => el('li', {}, el('a', { href, target: '_blank', rel: 'noopener', textContent: text }), about && el('span', { textContent: about })))));
       if (c.place) setPlace(c.place);
     }
     function cards(deck, title, menu) {
@@ -834,7 +835,8 @@
         clearOffers();
         dress(c);
         for (const b of $('tour-picks').children) b.setAttribute('aria-pressed', String(b.textContent === c.name + c.date));
-        $('tour-text').textContent = c.text;
+        // A story's name and date are read out with its paragraph; they are on screen in the heading already.
+        $('tour-text').replaceChildren(...(c.title ? [el('span', { className: 'heard', textContent: c.title + ', ' + c.when + '. ' })] : []), c.text);
         $('tour-count').textContent = (i + 1) + ' of ' + deck.length;
         $('tour-back').disabled = i === 0;
         $('tour-next').textContent = i === deck.length - 1 ? 'Done' : 'Next';

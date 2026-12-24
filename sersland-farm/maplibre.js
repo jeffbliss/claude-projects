@@ -41,7 +41,7 @@ FarmUI.start((on, setup) => {
       { id: 'sink-fill', type: 'fill', source: 'sinks', filter: notSpot, paint: { 'fill-color': '#35e0ff', 'fill-opacity': 0.12 } },
       line('sink-shadow', 'sinks', '#101010', 4, { 'line-opacity': 0.4 }), line('sink-line', 'sinks', '#35e0ff', 2),
       line('parcel-shadow', 'parcels', '#101010', 4, { 'line-opacity': 0.5 }), line('parcel-line', 'parcels', '#ffffff', 1.5, { 'line-dasharray': [4, 3] }),
-      line('tornado-shadow', 'tornado', '#101010', 7, { 'line-opacity': 0.45 }), line('tornado-line', 'tornado', '#ff5a3c', 3.5, { 'line-dasharray': [2.9, 2.3] }),
+      line('tornado-shadow', 'tornado', '#101010', 7, { 'line-opacity': 0.8 }), line('tornado-line', 'tornado', '#ff5a3c', 3.5, { 'line-dasharray': [2.9, 2.3] }),
       line('drop-shadow', 'drops', '#101010', 7, { 'line-opacity': 0.45 }), line('drop-line', 'drops', '#bfe6ff', 4, { 'line-opacity': 0.95 }),
       // Close in, a heavy line hides the very path it marks, so thin it and let the picture show through.
       line('track-shadow', 'track', '#101010', closeUp(6, 4), { 'line-opacity': closeUp(0.55, 0.25) }), line('track-line', 'track', '#ffd23f', closeUp(3, 2), { 'line-opacity': closeUp(1, 0.75) }),

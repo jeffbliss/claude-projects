@@ -38,13 +38,13 @@
   <span id="wait" role="status"></span>
 </div>
 <div class="sheet">
-  <img class="main" src="poster/farm_screen.webp?v=20261225a" width="1700" height="1700" alt="Sersland Farm from the air in 2023, with its trails in yellow">
+  <img class="main" src="poster/farm_screen.webp?v=20261225b" width="1700" height="1700" alt="Sersland Farm from the air in 2023, with its trails in yellow">
   <h1>Sersland Farm</h1>
   <p class="where">Frankville Township · Winneshiek County, Iowa · From the air, August 30, 2023</p>
   <div class="row">
-    <figure><img src="poster/1906.jpg?v=20261225a" alt=""><figcaption>As mapped in 1906</figcaption></figure>
-    <figure><img src="poster/1930s.jpg?v=20261225a" alt=""><figcaption>From the air in the 1930s</figcaption></figure>
-    <figure><img src="poster/ground.jpg?v=20261225a" alt=""><figcaption>The ground beneath the trees</figcaption></figure>
+    <figure><img src="poster/1906.jpg?v=20261225b" alt=""><figcaption>As mapped in 1906</figcaption></figure>
+    <figure><img src="poster/1930s.jpg?v=20261225b" alt=""><figcaption>From the air in the 1930s</figcaption></figure>
+    <figure><img src="poster/ground.jpg?v=20261225b" alt=""><figcaption>The ground beneath the trees</figcaption></figure>
   </div>
   <p class="credit">Trails in yellow, <span id="miles">12.2</span> miles, recorded June 13, 2021. Photos: U.S. Department of Agriculture; Iowa Department of Natural Resources. Map and laser survey: U.S. Geological Survey.</p>
 </div>
@@ -56,7 +56,7 @@
   document.getElementById('print').addEventListener('click', async () => {
     wait.textContent = 'Getting the full photo\u2026';
     try {
-      const full = Object.assign(new Image(), { src: 'poster/farm.jpg?v=20261225a' });
+      const full = Object.assign(new Image(), { src: 'poster/farm.jpg?v=20261225b' });
       await full.decode();
       photo.src = full.src;
       await photo.decode();
@@ -64,7 +64,7 @@
       print();
     } catch (e) { wait.textContent = 'The full photo did not load. Check your connection, then try again.'; }
   });
-  fetch('data/stats.json?v=20261225a').then((r) => r.json()).then((s) => { document.getElementById('miles').textContent = s.trail.miles.toFixed(1); }).catch(() => {});
+  fetch('data/stats.json?v=20261225b').then((r) => r.json()).then((s) => { document.getElementById('miles').textContent = s.trail.miles.toFixed(1); }).catch(() => {});
 </script>
 </body>
 </html>

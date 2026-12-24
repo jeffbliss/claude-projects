@@ -71,7 +71,7 @@ FarmUI.start((on, setup) => {
     track: () => [{ color: '#101010', weight: near() ? 4 : 6, opacity: near() ? 0.25 : 0.55 }, { color: '#ffd23f', weight: near() ? 2 : 3, opacity: near() ? 0.75 : 1 }],
     parcels: () => [{ color: '#101010', weight: 4, opacity: 0.5, fill: false }, { color: '#ffffff', weight: 1.5, opacity: 0.95, fill: false, dashArray: '6 5' }],
     sinks: () => [{ color: '#101010', weight: 4, opacity: 0.4, fill: false }, { color: '#35e0ff', weight: 2, fillColor: '#35e0ff', fillOpacity: 0.12 }],
-    tornado: () => [{ color: '#101010', weight: 7, opacity: 0.45 }, { color: '#ff5a3c', weight: 3.5, dashArray: '10 8' }],
+    tornado: () => [{ color: '#101010', weight: 7, opacity: 0.8 }, { color: '#ff5a3c', weight: 3.5, dashArray: '10 8' }],
     drops: () => [{ color: '#101010', weight: 7, opacity: 0.45 }, { color: '#bfe6ff', weight: 4, opacity: 0.95 }],
     ring: () => [{ color: '#fff', weight: 4, opacity: 0.6, fill: false }, { color: '#1a73e8', weight: 2, fillColor: '#1a73e8', fillOpacity: 0.12 }],
   };

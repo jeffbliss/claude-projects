@@ -314,3 +314,6 @@ a.button { display: inline-flex; align-items: center; justify-self: start; min-h
 .low .fc-docked { width: min(34rem, 56vw); }
 .low .leaflet-bottom.leaflet-right, .low .maplibregl-ctrl-bottom-right { right: var(--right); max-width: calc(100vw - var(--right)); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* Read out, not shown. */
+.heard { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
