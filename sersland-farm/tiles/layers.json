@@ -209,6 +209,102 @@
    "bytes": 4425054
   },
   {
+   "id": "naip_2007_nc",
+   "label": "2007",
+   "kind": "nc",
+   "year": 2007,
+   "maxZoom": 15,
+   "minZoom": 13,
+   "via": "import",
+   "flown": "2007-08-25",
+   "tiles": 53,
+   "bytes": 1487892,
+   "source": "USDA Farm Service Agency, National Agriculture Imagery Program",
+   "inputs": [
+    {
+     "file": "naip_1-1_2n_s_ia191_2007_1.tif",
+     "sha256": "907d757a3c5bd5c2159cf34c423305662e9cec3275849648519ccb768cf20c4e"
+    }
+   ],
+   "original": {
+    "file": "naip_1-1_2n_s_ia191_2007_1.zip",
+    "sha256": "dadc5d979b63c617cf4717876e77a5a88ca87d6f9a7d57b5619d1cfbeee633fd",
+    "from": "https://nrcs.app.box.com/v/naip"
+   }
+  },
+  {
+   "id": "naip_2006_nc",
+   "label": "2006",
+   "kind": "nc",
+   "year": 2006,
+   "maxZoom": 16,
+   "minZoom": 13,
+   "via": "import",
+   "flown": "2006-07-18",
+   "tiles": 170,
+   "bytes": 5443512,
+   "source": "USDA Farm Service Agency, National Agriculture Imagery Program",
+   "inputs": [
+    {
+     "file": "ortho_1-1_1n_s_ia191_2006_1.tif",
+     "sha256": "3d55f704db2b49411950b02b1921e50eb93b94e4d52634ee048b62d5b393f328"
+    }
+   ],
+   "original": {
+    "file": "ortho_1-1_1n_s_ia191_2006_1.zip",
+    "sha256": "09513a358e93655a1216b1722aaa57b26a2b7bc06be2c7590710ac613da4e048",
+    "from": "https://nrcs.app.box.com/v/naip"
+   }
+  },
+  {
+   "id": "naip_2005_nc",
+   "label": "2005",
+   "kind": "nc",
+   "year": 2005,
+   "maxZoom": 15,
+   "minZoom": 13,
+   "via": "import",
+   "flown": "2005-07-10",
+   "tiles": 53,
+   "bytes": 1269502,
+   "source": "USDA Farm Service Agency, National Agriculture Imagery Program",
+   "inputs": [
+    {
+     "file": "naip_1-1_2n_s_ia191_2005_1.tif",
+     "sha256": "991cd1436a6097eef50c2ac0d4c9bae2e7113032cc0d7ebb5ecd22d0b93bc4e2"
+    }
+   ],
+   "original": {
+    "file": "naip_1-1_2n_s_ia191_2005_1.zip",
+    "sha256": "459567edbc6b3a23b92677ffe4c111c2f215fe40b1bfd6e882c39137da27bee4",
+    "from": "https://nrcs.app.box.com/v/naip"
+   }
+  },
+  {
+   "id": "naip_2004_nc",
+   "label": "2004",
+   "kind": "nc",
+   "year": 2004,
+   "maxZoom": 15,
+   "minZoom": 13,
+   "via": "import",
+   "flown": "2004-08-13",
+   "tiles": 53,
+   "bytes": 979982,
+   "source": "USDA Farm Service Agency, National Agriculture Imagery Program",
+   "inputs": [
+    {
+     "file": "naip_1-1_2n_s_ia191_2004_1.tif",
+     "sha256": "c4aa44575af8901e234e399cdc08f652d8c4417e0ae0078a672c742c31a59216"
+    }
+   ],
+   "original": {
+    "file": "naip_1-1_2n_s_ia191_2004_1.zip",
+    "sha256": "3dac4c0ec912f267e0143bdf5eb2c057063812c7c535a3726bc14efecb1139d4",
+    "from": "https://nrcs.app.box.com/v/naip"
+   }
+  },
+  {
    "id": "photo_1970s",
    "label": "1970s",
    "kind": "bw",

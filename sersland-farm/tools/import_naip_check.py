@@ -1,5 +1,6 @@
 """Checks import_naip.py makes on a finished mosaic: coverage of the farm, and position against a newer photo."""
 import json, math, os, re
+from functools import lru_cache
 from pathlib import Path
 import numpy as np
 from PIL import Image
@@ -62,6 +63,7 @@ def grey(img):
     return np.asarray(img.convert("RGB"), np.float32) @ np.array([0.299, 0.587, 0.114], np.float32)
 
 
+@lru_cache(32)
 def published(site, layer, extent):
     """A published layer over the whole map at CHECK_Z, as an RGB picture."""
     tx0, ty0, tx1, ty1 = extent
@@ -82,11 +84,20 @@ def detail(a):
     return ndimage.gaussian_filter(a, 1) - ndimage.gaussian_filter(a, 8)
 
 
+def fingerprint(img):
+    """The detail of a picture at half size, for telling whether two are the same photo."""
+    return detail(ndimage.uniform_filter(grey(img), 2)[::2, ::2])
+
+
+@lru_cache(32)
+def published_fingerprint(site, layer, extent):
+    return fingerprint(published(site, layer, extent))
+
+
 def likeness(a, b, have):
-    """0 to 1: how nearly two pictures are the same photo, compared at half size."""
-    a, b, have = (p[::2, ::2] for p in (ndimage.uniform_filter(a, 2), ndimage.uniform_filter(b, 2), have))
-    a, b = detail(a)[have], detail(b)[have]
-    return float(np.corrcoef(a, b)[0, 1])
+    """0 to 1: how nearly two fingerprints are the same photo."""
+    have = have[::2, ::2]
+    return float(np.corrcoef(a[have], b[have])[0, 1])
 
 
 def shift(a, b):
