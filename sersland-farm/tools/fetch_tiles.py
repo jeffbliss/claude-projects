@@ -58,7 +58,6 @@ LAYERS = [
     ("photo_1960s", "1960s", "bw", 1965, 16),
     ("photo_1950s", "1950s", "bw", 1955, 16),
     ("photo_1930s", "1930s", "bw", 1935, 16),
-    ("naip_2004_nc", "2004", "nc", 2004, 16),
 ]
 
 
@@ -379,7 +378,8 @@ def main():
         "track": [[track[0], track[1]], [track[2], track[3]]],
         "tileSize": TILE,
         "layers": [have[l[0]] for l in LAYERS if l[0] in have]
-                  + [l for l in meta["layers"] if l["id"].startswith(("lidar_", "topo_", "soil_", "glo_"))],
+                  + [l for l in meta["layers"] if l.get("via") == "import"
+                     or l["id"].startswith(("lidar_", "topo_", "soil_", "glo_"))],
     }
     os.makedirs(os.path.dirname(meta_path), exist_ok=True)
     json.dump(meta, open(meta_path, "w"), indent=1)

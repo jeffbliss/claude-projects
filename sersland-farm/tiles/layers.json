@@ -209,6 +209,104 @@
    "bytes": 4425054
   },
   {
+   "id": "naip_2007_nc",
+   "label": "2007",
+   "kind": "nc",
+   "year": 2007,
+   "maxZoom": 15,
+   "minZoom": 13,
+   "via": "import",
+   "flown": "2007-08-25",
+   "tiles": 53,
+   "bytes": 1487892,
+   "source": "USDA Farm Service Agency, National Agriculture Imagery Program",
+   "inputs": [
+    {
+     "file": "naip_1-1_2n_s_ia191_2007_1.tif",
+     "sha256": "907d757a3c5bd5c2159cf34c423305662e9cec3275849648519ccb768cf20c4e"
+    }
+   ],
+   "original": {
+    "file": "naip_1-1_2n_s_ia191_2007_1.zip",
+    "sha256": "dadc5d979b63c617cf4717876e77a5a88ca87d6f9a7d57b5619d1cfbeee633fd",
+    "from": "https://nrcs.app.box.com/v/naip"
+   },
+   "flownNote": "The western edge of the map, including a small part of the farm, was taken September 4."
+  },
+  {
+   "id": "naip_2006_nc",
+   "label": "2006",
+   "kind": "nc",
+   "year": 2006,
+   "maxZoom": 16,
+   "minZoom": 13,
+   "via": "import",
+   "flown": "2006-07-18",
+   "tiles": 170,
+   "bytes": 5443512,
+   "source": "USDA Farm Service Agency, National Agriculture Imagery Program",
+   "inputs": [
+    {
+     "file": "ortho_1-1_1n_s_ia191_2006_1.tif",
+     "sha256": "3d55f704db2b49411950b02b1921e50eb93b94e4d52634ee048b62d5b393f328"
+    }
+   ],
+   "original": {
+    "file": "ortho_1-1_1n_s_ia191_2006_1.zip",
+    "sha256": "09513a358e93655a1216b1722aaa57b26a2b7bc06be2c7590710ac613da4e048",
+    "from": "https://nrcs.app.box.com/v/naip"
+   }
+  },
+  {
+   "id": "naip_2005_nc",
+   "label": "2005",
+   "kind": "nc",
+   "year": 2005,
+   "maxZoom": 15,
+   "minZoom": 13,
+   "via": "import",
+   "flown": "2005-07-13",
+   "tiles": 53,
+   "bytes": 1269502,
+   "source": "USDA Farm Service Agency, National Agriculture Imagery Program",
+   "inputs": [
+    {
+     "file": "naip_1-1_2n_s_ia191_2005_1.tif",
+     "sha256": "991cd1436a6097eef50c2ac0d4c9bae2e7113032cc0d7ebb5ecd22d0b93bc4e2"
+    }
+   ],
+   "original": {
+    "file": "naip_1-1_2n_s_ia191_2005_1.zip",
+    "sha256": "459567edbc6b3a23b92677ffe4c111c2f215fe40b1bfd6e882c39137da27bee4",
+    "from": "https://nrcs.app.box.com/v/naip"
+   },
+   "flownNote": "USDA's own records give this sheet's flight roll as July 13; its sheet index stamps the whole county July 10. The western edge of the map is from July 10."
+  },
+  {
+   "id": "naip_2004_nc",
+   "label": "2004",
+   "kind": "nc",
+   "year": 2004,
+   "maxZoom": 15,
+   "minZoom": 13,
+   "via": "import",
+   "flown": "2004-08-13",
+   "tiles": 53,
+   "bytes": 979982,
+   "source": "USDA Farm Service Agency, National Agriculture Imagery Program",
+   "inputs": [
+    {
+     "file": "naip_1-1_2n_s_ia191_2004_1.tif",
+     "sha256": "c4aa44575af8901e234e399cdc08f652d8c4417e0ae0078a672c742c31a59216"
+    }
+   ],
+   "original": {
+    "file": "naip_1-1_2n_s_ia191_2004_1.zip",
+    "sha256": "3dac4c0ec912f267e0143bdf5eb2c057063812c7c535a3726bc14efecb1139d4",
+    "from": "https://nrcs.app.box.com/v/naip"
+   }
+  },
+  {
    "id": "photo_1970s",
    "label": "1970s",
    "kind": "bw",
@@ -218,7 +316,9 @@
    "via": "iowadnr",
    "flown": null,
    "tiles": 170,
-   "bytes": 4939020
+   "bytes": 4736866,
+   "accuracyFeet": 10,
+   "accuracyNote": "Most things in this photo sit within about 10 feet of where they are today. A few are off by 25 feet or more; the worst spot found is in the southeast."
   },
   {
    "id": "photo_1960s",
@@ -230,7 +330,9 @@
    "via": "iowadnr",
    "flown": null,
    "tiles": 170,
-   "bytes": 3870500
+   "bytes": 3795480,
+   "accuracyFeet": 20,
+   "accuracyNote": "Most things in this photo sit within about 20 feet of where they are today. A few are off by 40 feet or more; the worst spot found is in the north."
   },
   {
    "id": "photo_1950s",
@@ -242,7 +344,9 @@
    "via": "iowadnr",
    "flown": null,
    "tiles": 170,
-   "bytes": 4824526
+   "bytes": 4668320,
+   "accuracyFeet": 15,
+   "accuracyNote": "Most things in this photo sit within about 15 feet of where they are today. A few are off by 35 feet or more; the worst spot found is in the northwest."
   },
   {
    "id": "photo_1930s",
@@ -254,7 +358,9 @@
    "via": "iowadnr",
    "flown": null,
    "tiles": 170,
-   "bytes": 3949586
+   "bytes": 3883144,
+   "accuracyFeet": 15,
+   "accuracyNote": "Most things in this photo sit within about 15 feet of where they are today. A few are off by 40 feet or more; the worst spot found is in the north."
   },
   {
    "id": "lidar_trails_50cm",
@@ -321,7 +427,9 @@
    "minZoom": 13,
    "via": "usgs",
    "tiles": 170,
-   "bytes": 2842376
+   "bytes": 2840632,
+   "accuracyFeet": 15,
+   "accuracyNote": "Most roads on this map sit within about 15 feet of where they are today. Houses are drawn as symbols, not to size."
   },
   {
    "id": "topo_1906",
@@ -332,7 +440,9 @@
    "minZoom": 13,
    "via": "usgs",
    "tiles": 170,
-   "bytes": 1848170
+   "bytes": 1848170,
+   "accuracyFeet": null,
+   "accuracyNote": "This map was drawn at a small scale. Roads and houses on it can be 100 feet or more from their true places, and in spots over 300 feet."
   },
   {
    "id": "topo_1975",
@@ -344,7 +454,9 @@
    "minZoom": 13,
    "via": "usgs",
    "tiles": 170,
-   "bytes": 5672826
+   "bytes": 5652392,
+   "accuracyFeet": 20,
+   "accuracyNote": "Most things in this photo sit within about 20 feet of where they are today. A few are off by 35 feet or more; the worst spot found is in the northeast."
   },
   {
    "id": "glo_survey",

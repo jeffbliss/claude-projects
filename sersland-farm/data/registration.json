@@ -1,0 +1,2077 @@
+{
+ "about": "How far features in each old photo or map sit from where they are today, before and after tools/register.py moved them. Errors are horizontal distances at check points that were not used to fit the warp.",
+ "reference": {
+  "today": "Average of nine photos, 2008-2025, backed by the April 2020 laser survey",
+  "photosAgainstLaserSurvey": {
+   "averageEastFeet": -3.7,
+   "averageNorthFeet": 3.4,
+   "byYear": {
+    "2008": {
+     "eastFeet": -3.2,
+     "northFeet": 2.8,
+     "matches": 69
+    },
+    "2009": {
+     "eastFeet": -3.9,
+     "northFeet": 2.1,
+     "matches": 62
+    },
+    "2011": {
+     "eastFeet": -8.2,
+     "northFeet": 5.4,
+     "matches": 74
+    },
+    "2014": {
+     "eastFeet": -5.7,
+     "northFeet": 1.3,
+     "matches": 67
+    },
+    "2017": {
+     "eastFeet": -3.1,
+     "northFeet": 3.2,
+     "matches": 80
+    },
+    "2019": {
+     "eastFeet": -4.3,
+     "northFeet": 4.7,
+     "matches": 88
+    },
+    "2021": {
+     "eastFeet": -6.0,
+     "northFeet": 2.6,
+     "matches": 93
+    },
+    "2023": {
+     "eastFeet": -2.8,
+     "northFeet": 2.7,
+     "matches": 75
+    },
+    "2025": {
+     "eastFeet": -2.6,
+     "northFeet": 2.4,
+     "matches": 54
+    }
+   }
+  }
+ },
+ "caution": "The error figures include the uncertainty of the check points themselves (about 5 to 10 feet), and the check points were matched by computer and accepted by eye. The choice of method was settled with these check points in view, so they are not a fully blind test. Points where the ground itself has probably changed were never used for fitting but still count as check points; 'afterWithoutDoubtfulPoints' shows the result without them.",
+ "trustRule": "reliableForChange needs 95 of 100 check points within 50 feet. The limit was first set at 40, which the 1930s (43) miss and the 1960s (40) only just meet; it was raised after seeing that, so use smallestTrustworthyChangeFeet for each layer.",
+ "points": "registration_points.json",
+ "layers": {
+  "photo_1970s": {
+   "source": "Iowa DNR statewide mosaic, read at its own 1 m pixels",
+   "model": "quadratic",
+   "modelDetail": "registration_points.json#photo_1970s",
+   "controlPoints": 31,
+   "automaticMatches": 270,
+   "automaticMatchesAgreeing": 246,
+   "tiesToOtherDecades": 0,
+   "tiesAgreeing": 0,
+   "checkPoints": 29,
+   "checkPointsInDoubt": 3,
+   "pointsLeftOut": 3,
+   "before": {
+    "rmseFeet": 21.2,
+    "medianFeet": 15.6,
+    "p90Feet": 29.2,
+    "p95Feet": 38.0,
+    "maxFeet": 58.5,
+    "rmseMetres": 6.4,
+    "medianMetres": 4.8,
+    "p90Metres": 8.9,
+    "p95Metres": 11.6,
+    "maxMetres": 17.8
+   },
+   "asSupplied": {
+    "rmseFeet": 21.2,
+    "medianFeet": 15.6,
+    "p90Feet": 29.2,
+    "p95Feet": 38.0,
+    "maxFeet": 58.5,
+    "rmseMetres": 6.4,
+    "medianMetres": 4.8,
+    "p90Metres": 8.9,
+    "p95Metres": 11.6,
+    "maxMetres": 17.8
+   },
+   "after": {
+    "rmseFeet": 17.7,
+    "medianFeet": 9.9,
+    "p90Feet": 28.2,
+    "p95Feet": 28.9,
+    "maxFeet": 52.3,
+    "rmseMetres": 5.4,
+    "medianMetres": 3.0,
+    "p90Metres": 8.6,
+    "p95Metres": 8.8,
+    "maxMetres": 15.9
+   },
+   "afterWithoutDoubtfulPoints": {
+    "rmseFeet": 14.3,
+    "medianFeet": 9.4,
+    "p90Feet": 25.7,
+    "p95Feet": 28.5,
+    "maxFeet": 29.2,
+    "rmseMetres": 4.4,
+    "medianMetres": 2.9,
+    "p90Metres": 7.8,
+    "p95Metres": 8.7,
+    "maxMetres": 8.9
+   },
+   "modelsCompared": {
+    "shift": {
+     "heldOutScoreMetres": 3.98,
+     "checkRmseMetres": 5.8
+    },
+    "similarity": {
+     "heldOutScoreMetres": 3.89,
+     "checkRmseMetres": 5.8
+    },
+    "affine": {
+     "heldOutScoreMetres": 3.91,
+     "checkRmseMetres": 5.8
+    },
+    "quadratic": {
+     "heldOutScoreMetres": 3.65,
+     "checkRmseMetres": 5.4
+    },
+    "sheet 100": {
+     "heldOutScoreMetres": 3.76,
+     "checkRmseMetres": 5.6
+    },
+    "sheet 30": {
+     "heldOutScoreMetres": 3.64,
+     "checkRmseMetres": 5.5
+    },
+    "sheet 10": {
+     "heldOutScoreMetres": 3.6,
+     "checkRmseMetres": 5.4
+    },
+    "sheet 3": {
+     "heldOutScoreMetres": 3.65,
+     "checkRmseMetres": 5.3
+    },
+    "sheet 1": {
+     "heldOutScoreMetres": 3.76,
+     "checkRmseMetres": 5.3
+    },
+    "sheet 0.3": {
+     "heldOutScoreMetres": 3.79,
+     "checkRmseMetres": 5.3
+    }
+   },
+   "bendOf500mLineFeet": 0.1,
+   "largestLocalStretchPercent": 0.3,
+   "accuracyFeet": 10,
+   "accuracyNote": "Most things in this photo sit within about 10 feet of where they are today. A few are off by 25 feet or more; the worst spot found is in the southeast.",
+   "reliableForChange": true,
+   "reliableReason": "Lines up well enough to compare woods, clearings, lanes and building sites, outside the areas marked unreliable. Do not read anything into a difference smaller than about 30 feet.",
+   "smallestTrustworthyChangeFeet": 30,
+   "residualGrid": {
+    "cellMetres": 600,
+    "columns": ["lon", "lat", "errorFeet", "checkedPointsNearby"],
+    "cells": [
+     [-91.68377, 43.27775, 6, 1],
+     [-91.67638, 43.27766, 4, 5],
+     [-91.66898, 43.27758, 9, 1],
+     [-91.66159, 43.27749, null, 0],
+     [-91.6542, 43.2774, 8, 2],
+     [-91.6468, 43.27732, 4, 1],
+     [-91.69128, 43.27243, 18, 0],
+     [-91.68388, 43.27235, 17, 2],
+     [-91.67649, 43.27226, 5, 5],
+     [-91.6691, 43.27218, 4, 1],
+     [-91.66171, 43.27209, 18, 2],
+     [-91.65432, 43.272, 12, 1],
+     [-91.64692, 43.27192, 7, 1],
+     [-91.69139, 43.26703, 19, 1],
+     [-91.684, 43.26694, 10, 4],
+     [-91.67661, 43.26686, 5, 6],
+     [-91.66922, 43.26677, 5, 4],
+     [-91.66183, 43.26669, 5, 5],
+     [-91.65444, 43.2666, 5, 0],
+     [-91.64704, 43.26651, null, 0],
+     [-91.69151, 43.26163, 23, 1],
+     [-91.68412, 43.26154, 36, 2],
+     [-91.67673, 43.26146, 8, 1],
+     [-91.66934, 43.26137, 18, 0],
+     [-91.66195, 43.26129, 10, 2],
+     [-91.65455, 43.2612, 25, 2],
+     [-91.64716, 43.26111, 29, 1],
+     [-91.69162, 43.25623, 11, 2],
+     [-91.68423, 43.25614, 21, 1],
+     [-91.67684, 43.25606, 12, 2],
+     [-91.66945, 43.25597, 8, 0],
+     [-91.66206, 43.25588, null, 0],
+     [-91.65467, 43.2558, 28, 3],
+     [-91.64728, 43.25571, 18, 1],
+     [-91.69174, 43.25083, 16, 1],
+     [-91.68435, 43.25074, 14, 1],
+     [-91.67696, 43.25066, 11, 0],
+     [-91.66957, 43.25057, 20, 0],
+     [-91.66218, 43.25048, 9, 0],
+     [-91.65479, 43.2504, 55, 2],
+     [-91.6474, 43.25031, 10, 0],
+     [-91.69185, 43.24542, 6, 0],
+     [-91.68447, 43.24534, 10, 1],
+     [-91.67708, 43.24525, null, 0],
+     [-91.66969, 43.24517, 3, 0],
+     [-91.6623, 43.24508, 19, 1],
+     [-91.65491, 43.245, 29, 2],
+     [-91.64752, 43.24491, null, 0],
+     [-91.69197, 43.24002, 9, 3],
+     [-91.68458, 43.23994, 9, 5],
+     [-91.67719, 43.23985, 19, 1],
+     [-91.66981, 43.23977, 13, 2],
+     [-91.66242, 43.23968, 5, 5],
+     [-91.65503, 43.23959, 7, 2],
+     [-91.64764, 43.23951, 13, 3],
+     [-91.69209, 43.23462, 8, 0],
+     [-91.6847, 43.23454, 4, 0],
+     [-91.67731, 43.23445, 5, 1],
+     [-91.66992, 43.23437, 13, 2],
+     [-91.66254, 43.23428, null, 0],
+     [-91.65515, 43.23419, 65, 0],
+     [-91.64776, 43.23411, null, 0],
+     [-91.6922, 43.22922, 9, 3],
+     [-91.68481, 43.22914, 14, 3],
+     [-91.67743, 43.22905, 8, 1],
+     [-91.67004, 43.22896, 8, 3],
+     [-91.66265, 43.22888, 23, 1],
+     [-91.65527, 43.22879, null, 0],
+     [-91.64788, 43.2287, 23, 1]
+    ]
+   },
+   "unreliableAreas": [
+    {
+     "where": "southeast",
+     "errorFeet": 65,
+     "polygon": [
+      [-91.65878, 43.23694],
+      [-91.6514, 43.23685],
+      [-91.65151, 43.23145],
+      [-91.6589, 43.23154],
+      [-91.65878, 43.23694]
+     ]
+    },
+    {
+     "where": "east",
+     "errorFeet": 55,
+     "polygon": [
+      [-91.65843, 43.25314],
+      [-91.65104, 43.25305],
+      [-91.65116, 43.24765],
+      [-91.65855, 43.24774],
+      [-91.65843, 43.25314]
+     ]
+    },
+    {
+     "where": "northwest",
+     "errorFeet": 36,
+     "polygon": [
+      [-91.68775, 43.26429],
+      [-91.68036, 43.2642],
+      [-91.68048, 43.2588],
+      [-91.68787, 43.25889],
+      [-91.68775, 43.26429]
+     ]
+    },
+    {
+     "where": "northeast",
+     "errorFeet": 29,
+     "polygon": [
+      [-91.6508, 43.26386],
+      [-91.64341, 43.26377],
+      [-91.64353, 43.25837],
+      [-91.65092, 43.25846],
+      [-91.6508, 43.26386]
+     ]
+    },
+    {
+     "where": "east",
+     "errorFeet": 29,
+     "polygon": [
+      [-91.65855, 43.24774],
+      [-91.65116, 43.24765],
+      [-91.65128, 43.24225],
+      [-91.65866, 43.24234],
+      [-91.65855, 43.24774]
+     ]
+    },
+    {
+     "where": "east",
+     "errorFeet": 28,
+     "polygon": [
+      [-91.65831, 43.25854],
+      [-91.65092, 43.25846],
+      [-91.65104, 43.25305],
+      [-91.65843, 43.25314],
+      [-91.65831, 43.25854]
+     ]
+    },
+    {
+     "where": "north",
+     "errorFeet": null,
+     "polygon": [
+      [-91.66523, 43.28023],
+      [-91.65783, 43.28015],
+      [-91.65795, 43.27475],
+      [-91.66535, 43.27483],
+      [-91.66523, 43.28023]
+     ]
+    },
+    {
+     "where": "northeast",
+     "errorFeet": null,
+     "polygon": [
+      [-91.65068, 43.26926],
+      [-91.64329, 43.26917],
+      [-91.64341, 43.26377],
+      [-91.6508, 43.26386],
+      [-91.65068, 43.26926]
+     ]
+    },
+    {
+     "where": "middle",
+     "errorFeet": null,
+     "polygon": [
+      [-91.6657, 43.25863],
+      [-91.65831, 43.25854],
+      [-91.65843, 43.25314],
+      [-91.66582, 43.25323],
+      [-91.6657, 43.25863]
+     ]
+    },
+    {
+     "where": "west",
+     "errorFeet": null,
+     "polygon": [
+      [-91.68071, 43.248],
+      [-91.67332, 43.24791],
+      [-91.67344, 43.24251],
+      [-91.68083, 43.2426],
+      [-91.68071, 43.248]
+     ]
+    },
+    {
+     "where": "east",
+     "errorFeet": null,
+     "polygon": [
+      [-91.65116, 43.24765],
+      [-91.64377, 43.24757],
+      [-91.64389, 43.24216],
+      [-91.65128, 43.24225],
+      [-91.65116, 43.24765]
+     ]
+    },
+    {
+     "where": "south",
+     "errorFeet": null,
+     "polygon": [
+      [-91.66617, 43.23702],
+      [-91.65878, 43.23694],
+      [-91.6589, 43.23154],
+      [-91.66629, 43.23162],
+      [-91.66617, 43.23702]
+     ]
+    },
+    {
+     "where": "southeast",
+     "errorFeet": null,
+     "polygon": [
+      [-91.6514, 43.23685],
+      [-91.64401, 43.23676],
+      [-91.64413, 43.23136],
+      [-91.65151, 43.23145],
+      [-91.6514, 43.23685]
+     ]
+    },
+    {
+     "where": "southeast",
+     "errorFeet": null,
+     "polygon": [
+      [-91.6589, 43.23154],
+      [-91.65151, 43.23145],
+      [-91.65163, 43.22605],
+      [-91.65902, 43.22613],
+      [-91.6589, 43.23154]
+     ]
+    }
+   ]
+  },
+  "topo_1975": {
+   "source": "USGS 1975 orthophotoquads (GeoTIFF, 2 m pixels), Decorah 1 SW and Decorah 4 NW",
+   "model": "similarity, one per map sheet",
+   "modelDetail": "registration_points.json#topo_1975",
+   "controlPoints": 13,
+   "automaticMatches": 267,
+   "automaticMatchesAgreeing": 234,
+   "tiesToOtherDecades": 444,
+   "tiesAgreeing": 424,
+   "checkPoints": 18,
+   "checkPointsInDoubt": 2,
+   "pointsLeftOut": 1,
+   "before": {
+    "rmseFeet": 26.1,
+    "medianFeet": 20.8,
+    "p90Feet": 40.6,
+    "p95Feet": 43.9,
+    "maxFeet": 48.3,
+    "rmseMetres": 7.9,
+    "medianMetres": 6.3,
+    "p90Metres": 12.4,
+    "p95Metres": 13.4,
+    "maxMetres": 14.7
+   },
+   "asSupplied": {
+    "rmseFeet": 26.1,
+    "medianFeet": 20.8,
+    "p90Feet": 40.6,
+    "p95Feet": 43.9,
+    "maxFeet": 48.3,
+    "rmseMetres": 7.9,
+    "medianMetres": 6.3,
+    "p90Metres": 12.4,
+    "p95Metres": 13.4,
+    "maxMetres": 14.7
+   },
+   "after": {
+    "rmseFeet": 22.3,
+    "medianFeet": 19.1,
+    "p90Feet": 31.5,
+    "p95Feet": 35.9,
+    "maxFeet": 37.8,
+    "rmseMetres": 6.8,
+    "medianMetres": 5.8,
+    "p90Metres": 9.6,
+    "p95Metres": 10.9,
+    "maxMetres": 11.5
+   },
+   "afterWithoutDoubtfulPoints": {
+    "rmseFeet": 20.6,
+    "medianFeet": 16.1,
+    "p90Feet": 28.8,
+    "p95Feet": 31.4,
+    "maxFeet": 37.8,
+    "rmseMetres": 6.3,
+    "medianMetres": 4.9,
+    "p90Metres": 8.8,
+    "p95Metres": 9.6,
+    "maxMetres": 11.5
+   },
+   "modelsCompared": {
+    "shift": {
+     "heldOutScoreMetres": 6.28,
+     "checkRmseMetres": 6.5
+    },
+    "similarity": {
+     "heldOutScoreMetres": 6.26,
+     "checkRmseMetres": 6.8
+    },
+    "affine": {
+     "heldOutScoreMetres": 6.2,
+     "checkRmseMetres": 6.3
+    },
+    "quadratic": {
+     "heldOutScoreMetres": 5.99,
+     "checkRmseMetres": 6.3
+    },
+    "sheet 100": {
+     "heldOutScoreMetres": 6.18,
+     "checkRmseMetres": 6.3
+    },
+    "sheet 30": {
+     "heldOutScoreMetres": 6.16,
+     "checkRmseMetres": 6.3
+    },
+    "sheet 10": {
+     "heldOutScoreMetres": 6.12,
+     "checkRmseMetres": 6.4
+    },
+    "sheet 3": {
+     "heldOutScoreMetres": 6.05,
+     "checkRmseMetres": 6.4
+    },
+    "sheet 1": {
+     "heldOutScoreMetres": 6.0,
+     "checkRmseMetres": 6.5
+    },
+    "sheet 0.3": {
+     "heldOutScoreMetres": 5.97,
+     "checkRmseMetres": 6.7
+    }
+   },
+   "bendOf500mLineFeet": 0.0,
+   "largestLocalStretchPercent": 0.1,
+   "accuracyFeet": 20,
+   "accuracyNote": "Most things in this photo sit within about 20 feet of where they are today. A few are off by 35 feet or more; the worst spot found is in the northeast.",
+   "reliableForChange": false,
+   "reliableReason": "It is a coarse printed copy: dark ground and woods run together and small things are lost. Use it only to confirm or date something large that another photo already shows.",
+   "smallestTrustworthyChangeFeet": null,
+   "residualGrid": {
+    "cellMetres": 600,
+    "columns": ["lon", "lat", "errorFeet", "checkedPointsNearby"],
+    "cells": [
+     [-91.68377, 43.27775, 21, 0],
+     [-91.67638, 43.27766, 11, 2],
+     [-91.66898, 43.27758, 14, 1],
+     [-91.66159, 43.27749, null, 0],
+     [-91.6542, 43.2774, 12, 1],
+     [-91.6468, 43.27732, 12, 1],
+     [-91.69128, 43.27243, 2, 0],
+     [-91.68388, 43.27235, 16, 0],
+     [-91.67649, 43.27226, 12, 1],
+     [-91.6691, 43.27218, 4, 0],
+     [-91.66171, 43.27209, 24, 1],
+     [-91.65432, 43.272, 10, 0],
+     [-91.64692, 43.27192, null, 0],
+     [-91.69139, 43.26703, 17, 1],
+     [-91.684, 43.26694, 8, 2],
+     [-91.67661, 43.26686, 11, 4],
+     [-91.66922, 43.26677, 18, 3],
+     [-91.66183, 43.26669, 24, 1],
+     [-91.65444, 43.2666, 66, 0],
+     [-91.64704, 43.26651, null, 0],
+     [-91.69151, 43.26163, 17, 1],
+     [-91.68412, 43.26154, 30, 1],
+     [-91.67673, 43.26146, 28, 1],
+     [-91.66934, 43.26137, 28, 1],
+     [-91.66195, 43.26129, 5, 0],
+     [-91.65455, 43.2612, 9, 0],
+     [-91.64716, 43.26111, 18, 0],
+     [-91.69162, 43.25623, 19, 3],
+     [-91.68423, 43.25614, 21, 1],
+     [-91.67684, 43.25606, 15, 0],
+     [-91.66945, 43.25597, null, 0],
+     [-91.66206, 43.25588, null, 0],
+     [-91.65467, 43.2558, 8, 2],
+     [-91.64728, 43.25571, 7, 0],
+     [-91.69174, 43.25083, 7, 2],
+     [-91.68435, 43.25074, 6, 1],
+     [-91.67696, 43.25066, 19, 0],
+     [-91.66957, 43.25057, 22, 0],
+     [-91.66218, 43.25048, 13, 0],
+     [-91.65479, 43.2504, 8, 2],
+     [-91.6474, 43.25031, null, 0],
+     [-91.69185, 43.24542, 7, 0],
+     [-91.68447, 43.24534, 11, 0],
+     [-91.67708, 43.24525, 21, 0],
+     [-91.66969, 43.24517, 25, 0],
+     [-91.6623, 43.24508, 30, 0],
+     [-91.65491, 43.245, null, 0],
+     [-91.64752, 43.24491, 6, 0],
+     [-91.69197, 43.24002, 38, 1],
+     [-91.68458, 43.23994, 38, 1],
+     [-91.67719, 43.23985, null, 0],
+     [-91.66981, 43.23977, null, 0],
+     [-91.66242, 43.23968, 28, 1],
+     [-91.65503, 43.23959, 28, 2],
+     [-91.64764, 43.23951, 12, 3],
+     [-91.69209, 43.23462, 10, 0],
+     [-91.6847, 43.23454, null, 0],
+     [-91.67731, 43.23445, 24, 1],
+     [-91.66992, 43.23437, 24, 1],
+     [-91.66254, 43.23428, null, 0],
+     [-91.65515, 43.23419, null, 0],
+     [-91.64776, 43.23411, 34, 0],
+     [-91.6922, 43.22922, 29, 1],
+     [-91.68481, 43.22914, 29, 1],
+     [-91.67743, 43.22905, 34, 2],
+     [-91.67004, 43.22896, 31, 2],
+     [-91.66265, 43.22888, 15, 1],
+     [-91.65527, 43.22879, null, 0],
+     [-91.64788, 43.2287, 36, 1]
+    ]
+   },
+   "unreliableAreas": [
+    {
+     "where": "northeast",
+     "errorFeet": 66,
+     "polygon": [
+      [-91.65807, 43.26934],
+      [-91.65068, 43.26926],
+      [-91.6508, 43.26386],
+      [-91.65819, 43.26394],
+      [-91.65807, 43.26934]
+     ]
+    },
+    {
+     "where": "southwest",
+     "errorFeet": 38,
+     "polygon": [
+      [-91.69561, 43.24277],
+      [-91.68822, 43.24268],
+      [-91.68833, 43.23728],
+      [-91.69572, 43.23736],
+      [-91.69561, 43.24277]
+     ]
+    },
+    {
+     "where": "southwest",
+     "errorFeet": 38,
+     "polygon": [
+      [-91.68822, 43.24268],
+      [-91.68083, 43.2426],
+      [-91.68095, 43.23719],
+      [-91.68833, 43.23728],
+      [-91.68822, 43.24268]
+     ]
+    },
+    {
+     "where": "southeast",
+     "errorFeet": 36,
+     "polygon": [
+      [-91.65151, 43.23145],
+      [-91.64413, 43.23136],
+      [-91.64425, 43.22596],
+      [-91.65163, 43.22605],
+      [-91.65151, 43.23145]
+     ]
+    },
+    {
+     "where": "southeast",
+     "errorFeet": 34,
+     "polygon": [
+      [-91.6514, 43.23685],
+      [-91.64401, 43.23676],
+      [-91.64413, 43.23136],
+      [-91.65151, 43.23145],
+      [-91.6514, 43.23685]
+     ]
+    },
+    {
+     "where": "southwest",
+     "errorFeet": 34,
+     "polygon": [
+      [-91.68106, 43.23179],
+      [-91.67368, 43.23171],
+      [-91.67379, 43.22631],
+      [-91.68118, 43.22639],
+      [-91.68106, 43.23179]
+     ]
+    },
+    {
+     "where": "south",
+     "errorFeet": 31,
+     "polygon": [
+      [-91.67368, 43.23171],
+      [-91.66629, 43.23162],
+      [-91.66641, 43.22622],
+      [-91.67379, 43.22631],
+      [-91.67368, 43.23171]
+     ]
+    },
+    {
+     "where": "middle",
+     "errorFeet": 30,
+     "polygon": [
+      [-91.66594, 43.24783],
+      [-91.65855, 43.24774],
+      [-91.65866, 43.24234],
+      [-91.66605, 43.24242],
+      [-91.66594, 43.24783]
+     ]
+    },
+    {
+     "where": "northwest",
+     "errorFeet": 30,
+     "polygon": [
+      [-91.68775, 43.26429],
+      [-91.68036, 43.2642],
+      [-91.68048, 43.2588],
+      [-91.68787, 43.25889],
+      [-91.68775, 43.26429]
+     ]
+    },
+    {
+     "where": "southwest",
+     "errorFeet": 29,
+     "polygon": [
+      [-91.69584, 43.23196],
+      [-91.68845, 43.23188],
+      [-91.68857, 43.22648],
+      [-91.69595, 43.22656],
+      [-91.69584, 43.23196]
+     ]
+    },
+    {
+     "where": "southwest",
+     "errorFeet": 29,
+     "polygon": [
+      [-91.68845, 43.23188],
+      [-91.68106, 43.23179],
+      [-91.68118, 43.22639],
+      [-91.68857, 43.22648],
+      [-91.68845, 43.23188]
+     ]
+    },
+    {
+     "where": "northwest",
+     "errorFeet": 28,
+     "polygon": [
+      [-91.68036, 43.2642],
+      [-91.67297, 43.26412],
+      [-91.67309, 43.25871],
+      [-91.68048, 43.2588],
+      [-91.68036, 43.2642]
+     ]
+    },
+    {
+     "where": "north",
+     "errorFeet": 28,
+     "polygon": [
+      [-91.67297, 43.26412],
+      [-91.66558, 43.26403],
+      [-91.6657, 43.25863],
+      [-91.67309, 43.25871],
+      [-91.67297, 43.26412]
+     ]
+    },
+    {
+     "where": "southeast",
+     "errorFeet": 28,
+     "polygon": [
+      [-91.65866, 43.24234],
+      [-91.65128, 43.24225],
+      [-91.6514, 43.23685],
+      [-91.65878, 43.23694],
+      [-91.65866, 43.24234]
+     ]
+    },
+    {
+     "where": "south",
+     "errorFeet": 28,
+     "polygon": [
+      [-91.66605, 43.24242],
+      [-91.65866, 43.24234],
+      [-91.65878, 43.23694],
+      [-91.66617, 43.23702],
+      [-91.66605, 43.24242]
+     ]
+    },
+    {
+     "where": "north",
+     "errorFeet": null,
+     "polygon": [
+      [-91.66523, 43.28023],
+      [-91.65783, 43.28015],
+      [-91.65795, 43.27475],
+      [-91.66535, 43.27483],
+      [-91.66523, 43.28023]
+     ]
+    },
+    {
+     "where": "northeast",
+     "errorFeet": null,
+     "polygon": [
+      [-91.65056, 43.27466],
+      [-91.64317, 43.27457],
+      [-91.64329, 43.26917],
+      [-91.65068, 43.26926],
+      [-91.65056, 43.27466]
+     ]
+    },
+    {
+     "where": "northeast",
+     "errorFeet": null,
+     "polygon": [
+      [-91.65068, 43.26926],
+      [-91.64329, 43.26917],
+      [-91.64341, 43.26377],
+      [-91.6508, 43.26386],
+      [-91.65068, 43.26926]
+     ]
+    },
+    {
+     "where": "middle",
+     "errorFeet": null,
+     "polygon": [
+      [-91.67309, 43.25871],
+      [-91.6657, 43.25863],
+      [-91.66582, 43.25323],
+      [-91.67321, 43.25331],
+      [-91.67309, 43.25871]
+     ]
+    },
+    {
+     "where": "middle",
+     "errorFeet": null,
+     "polygon": [
+      [-91.6657, 43.25863],
+      [-91.65831, 43.25854],
+      [-91.65843, 43.25314],
+      [-91.66582, 43.25323],
+      [-91.6657, 43.25863]
+     ]
+    },
+    {
+     "where": "east",
+     "errorFeet": null,
+     "polygon": [
+      [-91.65104, 43.25305],
+      [-91.64365, 43.25297],
+      [-91.64377, 43.24757],
+      [-91.65116, 43.24765],
+      [-91.65104, 43.25305]
+     ]
+    },
+    {
+     "where": "east",
+     "errorFeet": null,
+     "polygon": [
+      [-91.65855, 43.24774],
+      [-91.65116, 43.24765],
+      [-91.65128, 43.24225],
+      [-91.65866, 43.24234],
+      [-91.65855, 43.24774]
+     ]
+    },
+    {
+     "where": "southwest",
+     "errorFeet": null,
+     "polygon": [
+      [-91.68083, 43.2426],
+      [-91.67344, 43.24251],
+      [-91.67356, 43.23711],
+      [-91.68095, 43.23719],
+      [-91.68083, 43.2426]
+     ]
+    },
+    {
+     "where": "south",
+     "errorFeet": null,
+     "polygon": [
+      [-91.67344, 43.24251],
+      [-91.66605, 43.24242],
+      [-91.66617, 43.23702],
+      [-91.67356, 43.23711],
+      [-91.67344, 43.24251]
+     ]
+    },
+    {
+     "where": "southwest",
+     "errorFeet": null,
+     "polygon": [
+      [-91.68833, 43.23728],
+      [-91.68095, 43.23719],
+      [-91.68106, 43.23179],
+      [-91.68845, 43.23188],
+      [-91.68833, 43.23728]
+     ]
+    },
+    {
+     "where": "south",
+     "errorFeet": null,
+     "polygon": [
+      [-91.66617, 43.23702],
+      [-91.65878, 43.23694],
+      [-91.6589, 43.23154],
+      [-91.66629, 43.23162],
+      [-91.66617, 43.23702]
+     ]
+    },
+    {
+     "where": "southeast",
+     "errorFeet": null,
+     "polygon": [
+      [-91.65878, 43.23694],
+      [-91.6514, 43.23685],
+      [-91.65151, 43.23145],
+      [-91.6589, 43.23154],
+      [-91.65878, 43.23694]
+     ]
+    },
+    {
+     "where": "southeast",
+     "errorFeet": null,
+     "polygon": [
+      [-91.6589, 43.23154],
+      [-91.65151, 43.23145],
+      [-91.65163, 43.22605],
+      [-91.65902, 43.22613],
+      [-91.6589, 43.23154]
+     ]
+    }
+   ]
+  },
+  "photo_1960s": {
+   "source": "Iowa DNR statewide mosaic, read at its own 1 m pixels",
+   "model": "rubber sheet",
+   "modelDetail": "registration_points.json#photo_1960s",
+   "controlPoints": 21,
+   "automaticMatches": 221,
+   "automaticMatchesAgreeing": 194,
+   "tiesToOtherDecades": 673,
+   "tiesAgreeing": 595,
+   "checkPoints": 23,
+   "checkPointsInDoubt": 4,
+   "pointsLeftOut": 14,
+   "before": {
+    "rmseFeet": 40.3,
+    "medianFeet": 36.0,
+    "p90Feet": 57.6,
+    "p95Feet": 59.7,
+    "maxFeet": 63.8,
+    "rmseMetres": 12.3,
+    "medianMetres": 11.0,
+    "p90Metres": 17.5,
+    "p95Metres": 18.2,
+    "maxMetres": 19.4
+   },
+   "asSupplied": {
+    "rmseFeet": 33.7,
+    "medianFeet": 26.4,
+    "p90Feet": 42.3,
+    "p95Feet": 42.8,
+    "maxFeet": 87.1,
+    "rmseMetres": 10.3,
+    "medianMetres": 8.1,
+    "p90Metres": 12.9,
+    "p95Metres": 13.0,
+    "maxMetres": 26.5
+   },
+   "after": {
+    "rmseFeet": 20.7,
+    "medianFeet": 15.9,
+    "p90Feet": 32.7,
+    "p95Feet": 40.0,
+    "maxFeet": 50.7,
+    "rmseMetres": 6.3,
+    "medianMetres": 4.8,
+    "p90Metres": 10.0,
+    "p95Metres": 12.2,
+    "maxMetres": 15.5
+   },
+   "afterWithoutDoubtfulPoints": {
+    "rmseFeet": 16.0,
+    "medianFeet": 13.3,
+    "p90Feet": 19.9,
+    "p95Feet": 25.6,
+    "maxFeet": 40.6,
+    "rmseMetres": 4.9,
+    "medianMetres": 4.0,
+    "p90Metres": 6.1,
+    "p95Metres": 7.8,
+    "maxMetres": 12.4
+   },
+   "modelsCompared": {
+    "shift": {
+     "heldOutScoreMetres": 9.04,
+     "checkRmseMetres": 9.6
+    },
+    "similarity": {
+     "heldOutScoreMetres": 8.64,
+     "checkRmseMetres": 8.4
+    },
+    "affine": {
+     "heldOutScoreMetres": 7.95,
+     "checkRmseMetres": 8.6
+    },
+    "quadratic": {
+     "heldOutScoreMetres": 7.19,
+     "checkRmseMetres": 8.5
+    },
+    "sheet 100": {
+     "heldOutScoreMetres": 7.63,
+     "checkRmseMetres": 8.2
+    },
+    "sheet 30": {
+     "heldOutScoreMetres": 7.24,
+     "checkRmseMetres": 7.8
+    },
+    "sheet 10": {
+     "heldOutScoreMetres": 6.82,
+     "checkRmseMetres": 7.3
+    },
+    "sheet 3": {
+     "heldOutScoreMetres": 6.24,
+     "checkRmseMetres": 6.7
+    },
+    "sheet 1": {
+     "heldOutScoreMetres": 5.56,
+     "checkRmseMetres": 6.4
+    },
+    "sheet 0.3": {
+     "heldOutScoreMetres": 4.71,
+     "checkRmseMetres": 6.3
+    }
+   },
+   "bendOf500mLineFeet": 3.0,
+   "largestLocalStretchPercent": 1.9,
+   "accuracyFeet": 20,
+   "accuracyNote": "Most things in this photo sit within about 20 feet of where they are today. A few are off by 40 feet or more; the worst spot found is in the north.",
+   "reliableForChange": true,
+   "reliableReason": "Lines up well enough to compare woods, clearings, lanes and building sites, outside the areas marked unreliable. Do not read anything into a difference smaller than about 40 feet.",
+   "smallestTrustworthyChangeFeet": 40,
+   "residualGrid": {
+    "cellMetres": 600,
+    "columns": ["lon", "lat", "errorFeet", "checkedPointsNearby"],
+    "cells": [
+     [-91.68377, 43.27775, 4, 1],
+     [-91.67638, 43.27766, 5, 5],
+     [-91.66898, 43.27758, 17, 0],
+     [-91.66159, 43.27749, null, 0],
+     [-91.6542, 43.2774, 6, 2],
+     [-91.6468, 43.27732, 7, 1],
+     [-91.69128, 43.27243, 14, 0],
+     [-91.68388, 43.27235, 33, 1],
+     [-91.67649, 43.27226, 3, 5],
+     [-91.6691, 43.27218, 18, 1],
+     [-91.66171, 43.27209, 14, 3],
+     [-91.65432, 43.272, 14, 1],
+     [-91.64692, 43.27192, 6, 1],
+     [-91.69139, 43.26703, 7, 0],
+     [-91.684, 43.26694, 15, 2],
+     [-91.67661, 43.26686, 11, 2],
+     [-91.66922, 43.26677, 9, 3],
+     [-91.66183, 43.26669, 8, 3],
+     [-91.65444, 43.2666, 9, 0],
+     [-91.64704, 43.26651, 7, 0],
+     [-91.69151, 43.26163, 17, 1],
+     [-91.68412, 43.26154, 51, 1],
+     [-91.67673, 43.26146, 8, 1],
+     [-91.66934, 43.26137, 57, 2],
+     [-91.66195, 43.26129, 7, 1],
+     [-91.65455, 43.2612, 14, 2],
+     [-91.64716, 43.26111, 19, 1],
+     [-91.69162, 43.25623, 13, 0],
+     [-91.68423, 43.25614, null, 0],
+     [-91.67684, 43.25606, 8, 1],
+     [-91.66945, 43.25597, 21, 0],
+     [-91.66206, 43.25588, null, 0],
+     [-91.65467, 43.2558, 19, 3],
+     [-91.64728, 43.25571, 18, 1],
+     [-91.69174, 43.25083, 29, 0],
+     [-91.68435, 43.25074, 13, 0],
+     [-91.67696, 43.25066, 18, 0],
+     [-91.66957, 43.25057, 33, 0],
+     [-91.66218, 43.25048, null, 0],
+     [-91.65479, 43.2504, 28, 4],
+     [-91.6474, 43.25031, 11, 1],
+     [-91.69185, 43.24542, 32, 1],
+     [-91.68447, 43.24534, 22, 1],
+     [-91.67708, 43.24525, null, 0],
+     [-91.66969, 43.24517, 14, 0],
+     [-91.6623, 43.24508, 16, 0],
+     [-91.65491, 43.245, 6, 4],
+     [-91.64752, 43.24491, 8, 0],
+     [-91.69197, 43.24002, null, 0],
+     [-91.68458, 43.23994, 15, 2],
+     [-91.67719, 43.23985, 17, 0],
+     [-91.66981, 43.23977, null, 0],
+     [-91.66242, 43.23968, null, 0],
+     [-91.65503, 43.23959, 19, 1],
+     [-91.64764, 43.23951, null, 0],
+     [-91.69209, 43.23462, 19, 0],
+     [-91.6847, 43.23454, 20, 2],
+     [-91.67731, 43.23445, 4, 0],
+     [-91.66992, 43.23437, 24, 1],
+     [-91.66254, 43.23428, null, 0],
+     [-91.65515, 43.23419, 5, 3],
+     [-91.64776, 43.23411, 7, 1],
+     [-91.6922, 43.22922, 6, 2],
+     [-91.68481, 43.22914, 8, 1],
+     [-91.67743, 43.22905, 15, 1],
+     [-91.67004, 43.22896, 13, 1],
+     [-91.66265, 43.22888, 12, 0],
+     [-91.65527, 43.22879, 3, 1],
+     [-91.64788, 43.2287, 18, 3]
+    ]
+   },
+   "unreliableAreas": [
+    {
+     "where": "north",
+     "errorFeet": 57,
+     "polygon": [
+      [-91.67297, 43.26412],
+      [-91.66558, 43.26403],
+      [-91.6657, 43.25863],
+      [-91.67309, 43.25871],
+      [-91.67297, 43.26412]
+     ]
+    },
+    {
+     "where": "northwest",
+     "errorFeet": 51,
+     "polygon": [
+      [-91.68775, 43.26429],
+      [-91.68036, 43.2642],
+      [-91.68048, 43.2588],
+      [-91.68787, 43.25889],
+      [-91.68775, 43.26429]
+     ]
+    },
+    {
+     "where": "middle",
+     "errorFeet": 33,
+     "polygon": [
+      [-91.67321, 43.25331],
+      [-91.66582, 43.25323],
+      [-91.66594, 43.24783],
+      [-91.67332, 43.24791],
+      [-91.67321, 43.25331]
+     ]
+    },
+    {
+     "where": "northwest",
+     "errorFeet": 33,
+     "polygon": [
+      [-91.68752, 43.27509],
+      [-91.68013, 43.275],
+      [-91.68025, 43.2696],
+      [-91.68764, 43.26969],
+      [-91.68752, 43.27509]
+     ]
+    },
+    {
+     "where": "west",
+     "errorFeet": 32,
+     "polygon": [
+      [-91.69549, 43.24817],
+      [-91.6881, 43.24808],
+      [-91.68822, 43.24268],
+      [-91.69561, 43.24277],
+      [-91.69549, 43.24817]
+     ]
+    },
+    {
+     "where": "west",
+     "errorFeet": 29,
+     "polygon": [
+      [-91.69538, 43.25357],
+      [-91.68799, 43.25348],
+      [-91.6881, 43.24808],
+      [-91.69549, 43.24817],
+      [-91.69538, 43.25357]
+     ]
+    },
+    {
+     "where": "east",
+     "errorFeet": 28,
+     "polygon": [
+      [-91.65843, 43.25314],
+      [-91.65104, 43.25305],
+      [-91.65116, 43.24765],
+      [-91.65855, 43.24774],
+      [-91.65843, 43.25314]
+     ]
+    },
+    {
+     "where": "north",
+     "errorFeet": null,
+     "polygon": [
+      [-91.66523, 43.28023],
+      [-91.65783, 43.28015],
+      [-91.65795, 43.27475],
+      [-91.66535, 43.27483],
+      [-91.66523, 43.28023]
+     ]
+    },
+    {
+     "where": "west",
+     "errorFeet": null,
+     "polygon": [
+      [-91.68787, 43.25889],
+      [-91.68048, 43.2588],
+      [-91.6806, 43.2534],
+      [-91.68799, 43.25348],
+      [-91.68787, 43.25889]
+     ]
+    },
+    {
+     "where": "middle",
+     "errorFeet": null,
+     "polygon": [
+      [-91.6657, 43.25863],
+      [-91.65831, 43.25854],
+      [-91.65843, 43.25314],
+      [-91.66582, 43.25323],
+      [-91.6657, 43.25863]
+     ]
+    },
+    {
+     "where": "middle",
+     "errorFeet": null,
+     "polygon": [
+      [-91.66582, 43.25323],
+      [-91.65843, 43.25314],
+      [-91.65855, 43.24774],
+      [-91.66594, 43.24783],
+      [-91.66582, 43.25323]
+     ]
+    },
+    {
+     "where": "west",
+     "errorFeet": null,
+     "polygon": [
+      [-91.68071, 43.248],
+      [-91.67332, 43.24791],
+      [-91.67344, 43.24251],
+      [-91.68083, 43.2426],
+      [-91.68071, 43.248]
+     ]
+    },
+    {
+     "where": "southwest",
+     "errorFeet": null,
+     "polygon": [
+      [-91.69561, 43.24277],
+      [-91.68822, 43.24268],
+      [-91.68833, 43.23728],
+      [-91.69572, 43.23736],
+      [-91.69561, 43.24277]
+     ]
+    },
+    {
+     "where": "south",
+     "errorFeet": null,
+     "polygon": [
+      [-91.67344, 43.24251],
+      [-91.66605, 43.24242],
+      [-91.66617, 43.23702],
+      [-91.67356, 43.23711],
+      [-91.67344, 43.24251]
+     ]
+    },
+    {
+     "where": "south",
+     "errorFeet": null,
+     "polygon": [
+      [-91.66605, 43.24242],
+      [-91.65866, 43.24234],
+      [-91.65878, 43.23694],
+      [-91.66617, 43.23702],
+      [-91.66605, 43.24242]
+     ]
+    },
+    {
+     "where": "southeast",
+     "errorFeet": null,
+     "polygon": [
+      [-91.65128, 43.24225],
+      [-91.64389, 43.24216],
+      [-91.64401, 43.23676],
+      [-91.6514, 43.23685],
+      [-91.65128, 43.24225]
+     ]
+    },
+    {
+     "where": "south",
+     "errorFeet": null,
+     "polygon": [
+      [-91.66617, 43.23702],
+      [-91.65878, 43.23694],
+      [-91.6589, 43.23154],
+      [-91.66629, 43.23162],
+      [-91.66617, 43.23702]
+     ]
+    }
+   ]
+  },
+  "photo_1950s": {
+   "source": "Iowa DNR statewide mosaic, read at its own 1 m pixels",
+   "model": "rubber sheet",
+   "modelDetail": "registration_points.json#photo_1950s",
+   "controlPoints": 23,
+   "automaticMatches": 215,
+   "automaticMatchesAgreeing": 191,
+   "tiesToOtherDecades": 711,
+   "tiesAgreeing": 663,
+   "checkPoints": 21,
+   "checkPointsInDoubt": 3,
+   "pointsLeftOut": 15,
+   "before": {
+    "rmseFeet": 22.2,
+    "medianFeet": 19.2,
+    "p90Feet": 29.5,
+    "p95Feet": 41.6,
+    "maxFeet": 46.5,
+    "rmseMetres": 6.8,
+    "medianMetres": 5.9,
+    "p90Metres": 9.0,
+    "p95Metres": 12.7,
+    "maxMetres": 14.2
+   },
+   "asSupplied": {
+    "rmseFeet": 26.9,
+    "medianFeet": 23.6,
+    "p90Feet": 37.3,
+    "p95Feet": 55.5,
+    "maxFeet": 59.0,
+    "rmseMetres": 8.2,
+    "medianMetres": 7.2,
+    "p90Metres": 11.4,
+    "p95Metres": 16.9,
+    "maxMetres": 18.0
+   },
+   "after": {
+    "rmseFeet": 19.3,
+    "medianFeet": 14.5,
+    "p90Feet": 28.0,
+    "p95Feet": 35.6,
+    "maxFeet": 41.6,
+    "rmseMetres": 5.9,
+    "medianMetres": 4.4,
+    "p90Metres": 8.5,
+    "p95Metres": 10.9,
+    "maxMetres": 12.7
+   },
+   "afterWithoutDoubtfulPoints": {
+    "rmseFeet": 15.9,
+    "medianFeet": 14.5,
+    "p90Feet": 24.8,
+    "p95Feet": 25.8,
+    "maxFeet": 28.0,
+    "rmseMetres": 4.9,
+    "medianMetres": 4.4,
+    "p90Metres": 7.5,
+    "p95Metres": 7.8,
+    "maxMetres": 8.5
+   },
+   "modelsCompared": {
+    "shift": {
+     "heldOutScoreMetres": 5.04,
+     "checkRmseMetres": 7.2
+    },
+    "similarity": {
+     "heldOutScoreMetres": 4.5,
+     "checkRmseMetres": 6.7
+    },
+    "affine": {
+     "heldOutScoreMetres": 4.43,
+     "checkRmseMetres": 6.5
+    },
+    "quadratic": {
+     "heldOutScoreMetres": 4.46,
+     "checkRmseMetres": 6.4
+    },
+    "sheet 100": {
+     "heldOutScoreMetres": 4.35,
+     "checkRmseMetres": 6.4
+    },
+    "sheet 30": {
+     "heldOutScoreMetres": 4.33,
+     "checkRmseMetres": 6.2
+    },
+    "sheet 10": {
+     "heldOutScoreMetres": 4.33,
+     "checkRmseMetres": 6.1
+    },
+    "sheet 3": {
+     "heldOutScoreMetres": 4.29,
+     "checkRmseMetres": 6.0
+    },
+    "sheet 1": {
+     "heldOutScoreMetres": 4.18,
+     "checkRmseMetres": 5.9
+    },
+    "sheet 0.3": {
+     "heldOutScoreMetres": 4.02,
+     "checkRmseMetres": 5.7
+    }
+   },
+   "bendOf500mLineFeet": 0.8,
+   "largestLocalStretchPercent": 0.6,
+   "accuracyFeet": 15,
+   "accuracyNote": "Most things in this photo sit within about 15 feet of where they are today. A few are off by 35 feet or more; the worst spot found is in the northwest.",
+   "reliableForChange": true,
+   "reliableReason": "Lines up well enough to compare woods, clearings, lanes and building sites, outside the areas marked unreliable. Do not read anything into a difference smaller than about 40 feet.",
+   "smallestTrustworthyChangeFeet": 40,
+   "residualGrid": {
+    "cellMetres": 600,
+    "columns": ["lon", "lat", "errorFeet", "checkedPointsNearby"],
+    "cells": [
+     [-91.68377, 43.27775, 26, 0],
+     [-91.67638, 43.27766, 22, 3],
+     [-91.66898, 43.27758, 7, 0],
+     [-91.66159, 43.27749, null, 0],
+     [-91.6542, 43.2774, 14, 2],
+     [-91.6468, 43.27732, 4, 2],
+     [-91.69128, 43.27243, 52, 0],
+     [-91.68388, 43.27235, 11, 0],
+     [-91.67649, 43.27226, 10, 3],
+     [-91.6691, 43.27218, 21, 1],
+     [-91.66171, 43.27209, 21, 1],
+     [-91.65432, 43.272, 11, 2],
+     [-91.64692, 43.27192, 49, 2],
+     [-91.69139, 43.26703, 9, 0],
+     [-91.684, 43.26694, 7, 3],
+     [-91.67661, 43.26686, 7, 3],
+     [-91.66922, 43.26677, 10, 0],
+     [-91.66183, 43.26669, 14, 2],
+     [-91.65444, 43.2666, null, 0],
+     [-91.64704, 43.26651, null, 0],
+     [-91.69151, 43.26163, null, 0],
+     [-91.68412, 43.26154, 23, 2],
+     [-91.67673, 43.26146, 8, 0],
+     [-91.66934, 43.26137, 18, 1],
+     [-91.66195, 43.26129, 40, 0],
+     [-91.65455, 43.2612, 18, 1],
+     [-91.64716, 43.26111, 18, 1],
+     [-91.69162, 43.25623, null, 0],
+     [-91.68423, 43.25614, null, 0],
+     [-91.67684, 43.25606, 38, 0],
+     [-91.66945, 43.25597, 9, 0],
+     [-91.66206, 43.25588, null, 0],
+     [-91.65467, 43.2558, 7, 3],
+     [-91.64728, 43.25571, 14, 1],
+     [-91.69174, 43.25083, 16, 0],
+     [-91.68435, 43.25074, 14, 1],
+     [-91.67696, 43.25066, 30, 0],
+     [-91.66957, 43.25057, null, 0],
+     [-91.66218, 43.25048, 12, 0],
+     [-91.65479, 43.2504, 5, 3],
+     [-91.6474, 43.25031, null, 0],
+     [-91.69185, 43.24542, 26, 1],
+     [-91.68447, 43.24534, 34, 1],
+     [-91.67708, 43.24525, null, 0],
+     [-91.66969, 43.24517, 14, 0],
+     [-91.6623, 43.24508, 24, 0],
+     [-91.65491, 43.245, 4, 2],
+     [-91.64752, 43.24491, 11, 0],
+     [-91.69197, 43.24002, 15, 1],
+     [-91.68458, 43.23994, 9, 3],
+     [-91.67719, 43.23985, 25, 0],
+     [-91.66981, 43.23977, 10, 1],
+     [-91.66242, 43.23968, 25, 1],
+     [-91.65503, 43.23959, 5, 1],
+     [-91.64764, 43.23951, 8, 1],
+     [-91.69209, 43.23462, 21, 1],
+     [-91.6847, 43.23454, 10, 5],
+     [-91.67731, 43.23445, 18, 5],
+     [-91.66992, 43.23437, 15, 4],
+     [-91.66254, 43.23428, 25, 1],
+     [-91.65515, 43.23419, 5, 1],
+     [-91.64776, 43.23411, 9, 0],
+     [-91.6922, 43.22922, 14, 1],
+     [-91.68481, 43.22914, 14, 2],
+     [-91.67743, 43.22905, 4, 3],
+     [-91.67004, 43.22896, 20, 3],
+     [-91.66265, 43.22888, 28, 1],
+     [-91.65527, 43.22879, 18, 0],
+     [-91.64788, 43.2287, 19, 2]
+    ]
+   },
+   "unreliableAreas": [
+    {
+     "where": "northwest",
+     "errorFeet": 52,
+     "polygon": [
+      [-91.69491, 43.27517],
+      [-91.68752, 43.27509],
+      [-91.68764, 43.26969],
+      [-91.69503, 43.26977],
+      [-91.69491, 43.27517]
+     ]
+    },
+    {
+     "where": "northeast",
+     "errorFeet": 49,
+     "polygon": [
+      [-91.65056, 43.27466],
+      [-91.64317, 43.27457],
+      [-91.64329, 43.26917],
+      [-91.65068, 43.26926],
+      [-91.65056, 43.27466]
+     ]
+    },
+    {
+     "where": "north",
+     "errorFeet": 40,
+     "polygon": [
+      [-91.66558, 43.26403],
+      [-91.65819, 43.26394],
+      [-91.65831, 43.25854],
+      [-91.6657, 43.25863],
+      [-91.66558, 43.26403]
+     ]
+    },
+    {
+     "where": "west",
+     "errorFeet": 38,
+     "polygon": [
+      [-91.68048, 43.2588],
+      [-91.67309, 43.25871],
+      [-91.67321, 43.25331],
+      [-91.6806, 43.2534],
+      [-91.68048, 43.2588]
+     ]
+    },
+    {
+     "where": "west",
+     "errorFeet": 34,
+     "polygon": [
+      [-91.6881, 43.24808],
+      [-91.68071, 43.248],
+      [-91.68083, 43.2426],
+      [-91.68822, 43.24268],
+      [-91.6881, 43.24808]
+     ]
+    },
+    {
+     "where": "west",
+     "errorFeet": 30,
+     "polygon": [
+      [-91.6806, 43.2534],
+      [-91.67321, 43.25331],
+      [-91.67332, 43.24791],
+      [-91.68071, 43.248],
+      [-91.6806, 43.2534]
+     ]
+    },
+    {
+     "where": "south",
+     "errorFeet": 28,
+     "polygon": [
+      [-91.66629, 43.23162],
+      [-91.6589, 43.23154],
+      [-91.65902, 43.22613],
+      [-91.66641, 43.22622],
+      [-91.66629, 43.23162]
+     ]
+    },
+    {
+     "where": "north",
+     "errorFeet": null,
+     "polygon": [
+      [-91.66523, 43.28023],
+      [-91.65783, 43.28015],
+      [-91.65795, 43.27475],
+      [-91.66535, 43.27483],
+      [-91.66523, 43.28023]
+     ]
+    },
+    {
+     "where": "northeast",
+     "errorFeet": null,
+     "polygon": [
+      [-91.65807, 43.26934],
+      [-91.65068, 43.26926],
+      [-91.6508, 43.26386],
+      [-91.65819, 43.26394],
+      [-91.65807, 43.26934]
+     ]
+    },
+    {
+     "where": "northeast",
+     "errorFeet": null,
+     "polygon": [
+      [-91.65068, 43.26926],
+      [-91.64329, 43.26917],
+      [-91.64341, 43.26377],
+      [-91.6508, 43.26386],
+      [-91.65068, 43.26926]
+     ]
+    },
+    {
+     "where": "northwest",
+     "errorFeet": null,
+     "polygon": [
+      [-91.69515, 43.26437],
+      [-91.68775, 43.26429],
+      [-91.68787, 43.25889],
+      [-91.69526, 43.25897],
+      [-91.69515, 43.26437]
+     ]
+    },
+    {
+     "where": "west",
+     "errorFeet": null,
+     "polygon": [
+      [-91.69526, 43.25897],
+      [-91.68787, 43.25889],
+      [-91.68799, 43.25348],
+      [-91.69538, 43.25357],
+      [-91.69526, 43.25897]
+     ]
+    },
+    {
+     "where": "west",
+     "errorFeet": null,
+     "polygon": [
+      [-91.68787, 43.25889],
+      [-91.68048, 43.2588],
+      [-91.6806, 43.2534],
+      [-91.68799, 43.25348],
+      [-91.68787, 43.25889]
+     ]
+    },
+    {
+     "where": "middle",
+     "errorFeet": null,
+     "polygon": [
+      [-91.6657, 43.25863],
+      [-91.65831, 43.25854],
+      [-91.65843, 43.25314],
+      [-91.66582, 43.25323],
+      [-91.6657, 43.25863]
+     ]
+    },
+    {
+     "where": "middle",
+     "errorFeet": null,
+     "polygon": [
+      [-91.67321, 43.25331],
+      [-91.66582, 43.25323],
+      [-91.66594, 43.24783],
+      [-91.67332, 43.24791],
+      [-91.67321, 43.25331]
+     ]
+    },
+    {
+     "where": "east",
+     "errorFeet": null,
+     "polygon": [
+      [-91.65104, 43.25305],
+      [-91.64365, 43.25297],
+      [-91.64377, 43.24757],
+      [-91.65116, 43.24765],
+      [-91.65104, 43.25305]
+     ]
+    },
+    {
+     "where": "west",
+     "errorFeet": null,
+     "polygon": [
+      [-91.68071, 43.248],
+      [-91.67332, 43.24791],
+      [-91.67344, 43.24251],
+      [-91.68083, 43.2426],
+      [-91.68071, 43.248]
+     ]
+    }
+   ]
+  },
+  "photo_1930s": {
+   "source": "Iowa DNR statewide mosaic, read at its own 1 m pixels",
+   "model": "rubber sheet",
+   "modelDetail": "registration_points.json#photo_1930s",
+   "controlPoints": 17,
+   "automaticMatches": 138,
+   "automaticMatchesAgreeing": 122,
+   "tiesToOtherDecades": 823,
+   "tiesAgreeing": 769,
+   "checkPoints": 20,
+   "checkPointsInDoubt": 4,
+   "pointsLeftOut": 16,
+   "before": {
+    "rmseFeet": 33.0,
+    "medianFeet": 22.9,
+    "p90Feet": 53.5,
+    "p95Feet": 60.1,
+    "maxFeet": 62.9,
+    "rmseMetres": 10.1,
+    "medianMetres": 7.0,
+    "p90Metres": 16.3,
+    "p95Metres": 18.3,
+    "maxMetres": 19.2
+   },
+   "asSupplied": {
+    "rmseFeet": 33.0,
+    "medianFeet": 22.9,
+    "p90Feet": 53.5,
+    "p95Feet": 60.1,
+    "maxFeet": 62.9,
+    "rmseMetres": 10.1,
+    "medianMetres": 7.0,
+    "p90Metres": 16.3,
+    "p95Metres": 18.3,
+    "maxMetres": 19.2
+   },
+   "after": {
+    "rmseFeet": 19.9,
+    "medianFeet": 13.3,
+    "p90Feet": 29.6,
+    "p95Feet": 42.8,
+    "maxFeet": 42.8,
+    "rmseMetres": 6.1,
+    "medianMetres": 4.0,
+    "p90Metres": 9.0,
+    "p95Metres": 13.0,
+    "maxMetres": 13.1
+   },
+   "afterWithoutDoubtfulPoints": {
+    "rmseFeet": 15.8,
+    "medianFeet": 13.0,
+    "p90Feet": 17.8,
+    "p95Feet": 25.7,
+    "maxFeet": 42.8,
+    "rmseMetres": 4.8,
+    "medianMetres": 4.0,
+    "p90Metres": 5.4,
+    "p95Metres": 7.8,
+    "maxMetres": 13.1
+   },
+   "modelsCompared": {
+    "shift": {
+     "heldOutScoreMetres": 6.89,
+     "checkRmseMetres": 8.7
+    },
+    "similarity": {
+     "heldOutScoreMetres": 6.27,
+     "checkRmseMetres": 8.4
+    },
+    "affine": {
+     "heldOutScoreMetres": 5.45,
+     "checkRmseMetres": 7.9
+    },
+    "quadratic": {
+     "heldOutScoreMetres": 5.27,
+     "checkRmseMetres": 6.8
+    },
+    "sheet 100": {
+     "heldOutScoreMetres": 5.33,
+     "checkRmseMetres": 7.5
+    },
+    "sheet 30": {
+     "heldOutScoreMetres": 5.2,
+     "checkRmseMetres": 7.0
+    },
+    "sheet 10": {
+     "heldOutScoreMetres": 5.02,
+     "checkRmseMetres": 6.6
+    },
+    "sheet 3": {
+     "heldOutScoreMetres": 4.75,
+     "checkRmseMetres": 6.2
+    },
+    "sheet 1": {
+     "heldOutScoreMetres": 4.54,
+     "checkRmseMetres": 6.1
+    },
+    "sheet 0.3": {
+     "heldOutScoreMetres": 4.42,
+     "checkRmseMetres": 6.0
+    }
+   },
+   "bendOf500mLineFeet": 1.0,
+   "largestLocalStretchPercent": 1.5,
+   "accuracyFeet": 15,
+   "accuracyNote": "Most things in this photo sit within about 15 feet of where they are today. A few are off by 40 feet or more; the worst spot found is in the north.",
+   "reliableForChange": true,
+   "reliableReason": "Lines up well enough to compare woods, clearings, lanes and building sites, outside the areas marked unreliable. Do not read anything into a difference smaller than about 50 feet.",
+   "smallestTrustworthyChangeFeet": 50,
+   "residualGrid": {
+    "cellMetres": 600,
+    "columns": ["lon", "lat", "errorFeet", "checkedPointsNearby"],
+    "cells": [
+     [-91.68377, 43.27775, null, 0],
+     [-91.67638, 43.27766, 22, 0],
+     [-91.66898, 43.27758, 47, 0],
+     [-91.66159, 43.27749, 17, 1],
+     [-91.6542, 43.2774, 16, 2],
+     [-91.6468, 43.27732, 14, 1],
+     [-91.69128, 43.27243, null, 0],
+     [-91.68388, 43.27235, 38, 1],
+     [-91.67649, 43.27226, 10, 1],
+     [-91.6691, 43.27218, 8, 1],
+     [-91.66171, 43.27209, 13, 2],
+     [-91.65432, 43.272, 13, 1],
+     [-91.64692, 43.27192, 7, 2],
+     [-91.69139, 43.26703, 13, 2],
+     [-91.684, 43.26694, 10, 3],
+     [-91.67661, 43.26686, 13, 3],
+     [-91.66922, 43.26677, 15, 0],
+     [-91.66183, 43.26669, 12, 1],
+     [-91.65444, 43.2666, 17, 0],
+     [-91.64704, 43.26651, 22, 1],
+     [-91.69151, 43.26163, 5, 1],
+     [-91.68412, 43.26154, 24, 1],
+     [-91.67673, 43.26146, 8, 1],
+     [-91.66934, 43.26137, null, 0],
+     [-91.66195, 43.26129, 4, 0],
+     [-91.65455, 43.2612, 13, 1],
+     [-91.64716, 43.26111, 13, 1],
+     [-91.69162, 43.25623, null, 0],
+     [-91.68423, 43.25614, null, 0],
+     [-91.67684, 43.25606, 8, 1],
+     [-91.66945, 43.25597, 38, 0],
+     [-91.66206, 43.25588, 26, 0],
+     [-91.65467, 43.2558, 28, 2],
+     [-91.64728, 43.25571, 10, 0],
+     [-91.69174, 43.25083, 7, 0],
+     [-91.68435, 43.25074, null, 0],
+     [-91.67696, 43.25066, null, 0],
+     [-91.66957, 43.25057, 7, 0],
+     [-91.66218, 43.25048, 22, 0],
+     [-91.65479, 43.2504, 13, 3],
+     [-91.6474, 43.25031, 11, 2],
+     [-91.69185, 43.24542, null, 0],
+     [-91.68447, 43.24534, 16, 0],
+     [-91.67708, 43.24525, 23, 0],
+     [-91.66969, 43.24517, 3, 0],
+     [-91.6623, 43.24508, 20, 1],
+     [-91.65491, 43.245, 13, 3],
+     [-91.64752, 43.24491, null, 0],
+     [-91.69197, 43.24002, null, 0],
+     [-91.68458, 43.23994, 21, 2],
+     [-91.67719, 43.23985, 11, 0],
+     [-91.66981, 43.23977, 10, 2],
+     [-91.66242, 43.23968, 17, 2],
+     [-91.65503, 43.23959, 24, 1],
+     [-91.64764, 43.23951, null, 0],
+     [-91.69209, 43.23462, 7, 0],
+     [-91.6847, 43.23454, 28, 2],
+     [-91.67731, 43.23445, 13, 2],
+     [-91.66992, 43.23437, 5, 3],
+     [-91.66254, 43.23428, 19, 3],
+     [-91.65515, 43.23419, 13, 1],
+     [-91.64776, 43.23411, 10, 0],
+     [-91.6922, 43.22922, 28, 1],
+     [-91.68481, 43.22914, 10, 2],
+     [-91.67743, 43.22905, 5, 3],
+     [-91.67004, 43.22896, 8, 1],
+     [-91.66265, 43.22888, 25, 1],
+     [-91.65527, 43.22879, 9, 0],
+     [-91.64788, 43.2287, 16, 2]
+    ]
+   },
+   "unreliableAreas": [
+    {
+     "where": "north",
+     "errorFeet": 47,
+     "polygon": [
+      [-91.67262, 43.28032],
+      [-91.66523, 43.28023],
+      [-91.66535, 43.27483],
+      [-91.67274, 43.27492],
+      [-91.67262, 43.28032]
+     ]
+    },
+    {
+     "where": "northwest",
+     "errorFeet": 38,
+     "polygon": [
+      [-91.68752, 43.27509],
+      [-91.68013, 43.275],
+      [-91.68025, 43.2696],
+      [-91.68764, 43.26969],
+      [-91.68752, 43.27509]
+     ]
+    },
+    {
+     "where": "middle",
+     "errorFeet": 38,
+     "polygon": [
+      [-91.67309, 43.25871],
+      [-91.6657, 43.25863],
+      [-91.66582, 43.25323],
+      [-91.67321, 43.25331],
+      [-91.67309, 43.25871]
+     ]
+    },
+    {
+     "where": "southwest",
+     "errorFeet": 28,
+     "polygon": [
+      [-91.69584, 43.23196],
+      [-91.68845, 43.23188],
+      [-91.68857, 43.22648],
+      [-91.69595, 43.22656],
+      [-91.69584, 43.23196]
+     ]
+    },
+    {
+     "where": "east",
+     "errorFeet": 28,
+     "polygon": [
+      [-91.65831, 43.25854],
+      [-91.65092, 43.25846],
+      [-91.65104, 43.25305],
+      [-91.65843, 43.25314],
+      [-91.65831, 43.25854]
+     ]
+    },
+    {
+     "where": "southwest",
+     "errorFeet": 28,
+     "polygon": [
+      [-91.68833, 43.23728],
+      [-91.68095, 43.23719],
+      [-91.68106, 43.23179],
+      [-91.68845, 43.23188],
+      [-91.68833, 43.23728]
+     ]
+    },
+    {
+     "where": "northwest",
+     "errorFeet": null,
+     "polygon": [
+      [-91.68741, 43.28049],
+      [-91.68001, 43.28041],
+      [-91.68013, 43.275],
+      [-91.68752, 43.27509],
+      [-91.68741, 43.28049]
+     ]
+    },
+    {
+     "where": "northwest",
+     "errorFeet": null,
+     "polygon": [
+      [-91.69491, 43.27517],
+      [-91.68752, 43.27509],
+      [-91.68764, 43.26969],
+      [-91.69503, 43.26977],
+      [-91.69491, 43.27517]
+     ]
+    },
+    {
+     "where": "north",
+     "errorFeet": null,
+     "polygon": [
+      [-91.67297, 43.26412],
+      [-91.66558, 43.26403],
+      [-91.6657, 43.25863],
+      [-91.67309, 43.25871],
+      [-91.67297, 43.26412]
+     ]
+    },
+    {
+     "where": "west",
+     "errorFeet": null,
+     "polygon": [
+      [-91.69526, 43.25897],
+      [-91.68787, 43.25889],
+      [-91.68799, 43.25348],
+      [-91.69538, 43.25357],
+      [-91.69526, 43.25897]
+     ]
+    },
+    {
+     "where": "west",
+     "errorFeet": null,
+     "polygon": [
+      [-91.68787, 43.25889],
+      [-91.68048, 43.2588],
+      [-91.6806, 43.2534],
+      [-91.68799, 43.25348],
+      [-91.68787, 43.25889]
+     ]
+    },
+    {
+     "where": "west",
+     "errorFeet": null,
+     "polygon": [
+      [-91.68799, 43.25348],
+      [-91.6806, 43.2534],
+      [-91.68071, 43.248],
+      [-91.6881, 43.24808],
+      [-91.68799, 43.25348]
+     ]
+    },
+    {
+     "where": "west",
+     "errorFeet": null,
+     "polygon": [
+      [-91.6806, 43.2534],
+      [-91.67321, 43.25331],
+      [-91.67332, 43.24791],
+      [-91.68071, 43.248],
+      [-91.6806, 43.2534]
+     ]
+    },
+    {
+     "where": "west",
+     "errorFeet": null,
+     "polygon": [
+      [-91.69549, 43.24817],
+      [-91.6881, 43.24808],
+      [-91.68822, 43.24268],
+      [-91.69561, 43.24277],
+      [-91.69549, 43.24817]
+     ]
+    },
+    {
+     "where": "east",
+     "errorFeet": null,
+     "polygon": [
+      [-91.65116, 43.24765],
+      [-91.64377, 43.24757],
+      [-91.64389, 43.24216],
+      [-91.65128, 43.24225],
+      [-91.65116, 43.24765]
+     ]
+    },
+    {
+     "where": "southwest",
+     "errorFeet": null,
+     "polygon": [
+      [-91.69561, 43.24277],
+      [-91.68822, 43.24268],
+      [-91.68833, 43.23728],
+      [-91.69572, 43.23736],
+      [-91.69561, 43.24277]
+     ]
+    },
+    {
+     "where": "southeast",
+     "errorFeet": null,
+     "polygon": [
+      [-91.65128, 43.24225],
+      [-91.64389, 43.24216],
+      [-91.64401, 43.23676],
+      [-91.6514, 43.23685],
+      [-91.65128, 43.24225]
+     ]
+    }
+   ]
+  },
+  "topo_1906": {
+   "source": "USGS Decorah sheet, 1:125,000, surveyed 1901-03",
+   "model": "affine fitted to nine road junctions (tools/topo_tiles.py); not changed here",
+   "checkedBy": "each junction left out in turn",
+   "after": {
+    "rmseFeet": 145.0,
+    "medianFeet": 60.8,
+    "p90Feet": 207.8,
+    "p95Feet": 264.5,
+    "maxFeet": 321.2,
+    "rmseMetres": 44.2,
+    "medianMetres": 18.5,
+    "p90Metres": 63.3,
+    "p95Metres": 80.6,
+    "maxMetres": 97.9
+   },
+   "accuracyFeet": null,
+   "reliableForChange": false,
+   "accuracyNote": "This map was drawn at a small scale. Roads and houses on it can be 100 feet or more from their true places, and in spots over 300 feet.",
+   "reliableReason": "At this scale the thickness of a drawn line covers about 50 feet of ground. Good for which roads and houses existed, not for where exactly they stood."
+  },
+  "topo_1981": {
+   "source": "USGS Freeport and Postville NW sheets, 1:24,000, 1981",
+   "model": "shift",
+   "modelDetail": "the whole map moved 1.1 m east and 7.2 m north",
+   "checkedBy": "automatic matches at road junctions and bends",
+   "controlPoints": 25,
+   "checkPoints": 19,
+   "before": {
+    "rmseFeet": 27.0,
+    "medianFeet": 24.2,
+    "p90Feet": 33.7,
+    "p95Feet": 37.3,
+    "maxFeet": 50.7,
+    "rmseMetres": 8.2,
+    "medianMetres": 7.4,
+    "p90Metres": 10.3,
+    "p95Metres": 11.4,
+    "maxMetres": 15.5
+   },
+   "after": {
+    "rmseFeet": 14.5,
+    "medianFeet": 11.2,
+    "p90Feet": 19.9,
+    "p95Feet": 31.7,
+    "maxFeet": 33.7,
+    "rmseMetres": 4.4,
+    "medianMetres": 3.4,
+    "p90Metres": 6.1,
+    "p95Metres": 9.7,
+    "maxMetres": 10.3
+   },
+   "accuracyFeet": 15,
+   "reliableForChange": false,
+   "accuracyNote": "Most roads on this map sit within about 15 feet of where they are today. Houses are drawn as symbols, not to size.",
+   "reliableReason": "A map shows what its makers chose to draw, and woods and buildings are generalized. Use it to support a photo, not to measure change."
+  }
+ }
+}

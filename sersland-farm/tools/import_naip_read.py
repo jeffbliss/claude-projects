@@ -23,7 +23,8 @@ If it is inside a zip, unzip it first. Convert it once with either of these free
   1. mrsidgeodecode, from the free "MrSID Decode SDK" published by Extensis (formerly LizardTech):
        mrsidgeodecode -i COUNTY.sid -o COUNTY.tif -of tifg
   2. OSGeo4W for Windows (the installer that comes with QGIS) with its "gdal-mrsid" package:
-       gdal_translate -of GTiff -a_srs EPSG:26915 COUNTY.sid COUNTY.tif
+       gdal_translate -of GTiff -a_srs EPSG:26915 -projwin 605900 4792800 611000 4786200 COUNTY.sid COUNTY.tif
+     (-projwin keeps only the land around the farm, so the result is small)
 Or fetch the quarter-quad GeoTIFFs instead, which need no conversion.
 File: %s"""
 
@@ -167,17 +168,20 @@ def inspect(path, crs, bands):
     except rasterio.errors.RasterioIOError as e:
         raise Stop("This file will not open as %s: %s\n  %s" % (driver, path, e))
     with src:
-        if src.crs is None and not crs:
+        named = CRS.from_user_input(src.crs) if src.crs else None
+        if named is not None and not (named.is_projected or named.is_geographic):
+            named = None            # MrSID converters often write "unnamed" in place of the grid
+        if named is None and not crs:
             raise Stop("%s does not say which map grid it is on. Iowa's USDA photos use NAD83 / UTM zone 15N.\n"
                        "If its paperwork agrees, run again with --crs EPSG:26915" % path)
-        grid = CRS.from_user_input(src.crs or crs)
+        grid = CRS.from_user_input(crs) if crs else named
         if src.transform.is_identity:
             raise Stop("%s has no position in it. Put its world file (.tfw or .j2w) beside it." % path)
         if any(t != "uint8" for t in src.dtypes):
             raise Stop("%s stores %s values. The originals are 8-bit." % (path, src.dtypes[0]))
         colours, infrared, mask, notes = pick_bands(src, bands)
-        if src.crs is None:
-            notes.append("map grid given by hand")
+        if crs:
+            notes.append("map grid given by hand" + (", in place of the file's own %s" % named.name if named is not None and named != grid else ""))
         # Real pixel size on the ground, whatever units the file uses.
         to_utm = Transformer.from_crs(grid, FARM_CRS, always_xy=True)
         r, c = src.height // 2, src.width // 2
@@ -193,11 +197,12 @@ def inspect(path, crs, bands):
                      src.nodata, day, day_from, year, notes)
 
 
-def blank(bands, valid):
+def blank(bands, valid, nodata):
     """Pixels with no photo in them: outside the file's mask, or part of a solid black or white patch.
-    Small pure-black or pure-white spots are real shadow and glare, and stay."""
+    Small pure-black or pure-white spots are real shadow and glare, and stay, even when the file
+    names that colour as its "no data" value."""
     out = ~valid
-    for solid, least in ((bands.max(0) <= 3, 400), (bands.min(0) >= 254, 4000)):
+    for solid, least in ((bands.max(0) <= 3, 400), (bands.min(0) >= 254, 400 if nodata == 255 else 4000)):
         solid = solid & valid
         if solid.any():
             lab, n = ndimage.label(solid)
@@ -220,16 +225,15 @@ def read_part(photo, mercator_box):
         bands = src.read(order, window=win)
         if photo.mask_band:
             valid = src.read(photo.mask_band, window=win) > 0
-        elif photo.infrared:        # GDAL would take a mislabelled infrared band for a mask
+        elif photo.infrared or photo.nodata is not None:
+            # GDAL would take a mislabelled infrared band for a mask, and any pixel of the "no data" colour for a hole.
             valid = np.ones(bands.shape[1:], bool)
-            if photo.nodata is not None:
+            if photo.nodata not in (None, 0, 255):
                 valid = ~(bands == photo.nodata).all(0)
         else:
             valid = src.dataset_mask(window=win) > 0
-            if photo.nodata is not None:        # one band at the "no data" value is a colour, all of them is a blank
-                valid |= ~(bands == photo.nodata).all(0)
         transform = src.window_transform(win)
-    valid = ~blank(bands[:3], valid)
+    valid = ~blank(bands[:3], valid, photo.nodata)
     return (bands, valid, transform) if valid.any() else None
 
 

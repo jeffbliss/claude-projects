@@ -249,6 +249,20 @@ class Importer(unittest.TestCase):
         self.assertIn("--crs EPSG:26915", self.run_it(bare)[2])
         self.assertEqual(self.run_it(bare, "--dry-run", "--crs", UTM)[0], 0)
 
+    def test_converted_mrsid_with_an_unnamed_grid_and_white_as_no_data(self):
+        src = self.folder()
+        p = self.sheet(src / "naip_1-1_2n_s_ia191_2006_1.tif", (NORTH[0], SOUTH[1], NORTH[2], NORTH[3]),
+                       crs='LOCAL_CS["unnamed",UNIT["unknown",1]]')
+        with rasterio.open(p, "r+") as f:
+            f.nodata = 255
+            f.write(np.full((3, 5, 5), 255, np.uint8), window=rasterio.windows.Window(1500, 2000, 5, 5))     # a white roof
+        self.assertIn("--crs EPSG:26915", self.run_it(src)[2])
+        code, text, err, _ = self.run_it(src, "--dry-run", "--crs", UTM)
+        self.assertEqual(code, 0, err)
+        with rasterio.open(p, "r+") as f:
+            f.write(np.full((3, 60, 60), 255, np.uint8), window=rasterio.windows.Window(1500, 2000, 60, 60))  # a hole
+        self.assertIn("whole map", self.run_it(src, "--crs", UTM)[2])
+
     def test_mrsid_and_empty_folders_get_plain_messages(self):
         src = self.folder()
         self.assertIn("No GeoTIFF", self.run_it(src)[2])

@@ -20,14 +20,16 @@ The second line adds the year. Both maps then show it on their year slider, with
     in the folder for the year, then "ia":
         naip_1-1_2n_s_ia191_2004_1.zip    32 MB      ortho_1-1_1n_s_ia191_2006_1.zip   534 MB
         naip_1-1_2n_s_ia191_2005_1.zip   117 MB      naip_1-1_2n_s_ia191_2007_1.zip    134 MB
-    USDA makes county mosaics as MrSID (.sid), which usually has to be converted first; the tool says
-    how if so. A mosaic's name gives the year but not the day.
+    Each holds one MrSID image (.sid), which usually has to be converted first; the tool says how if so.
+    The image does not carry its flight day, but the sheet index in the same zip (the .shp and .dbf) does.
+    For the sheets on the farm it says 2004-08-13, 2005-07-13 (the index stamps the whole county 2005-07-10, but the metadata's source list gives July 13 for the farm's sheets), 2006-07-18 and 2007-08-25: give that to
+    --date. (In 2007 the western edge of the map, off the farm, was flown on September 4.)
 World files (.tfw, .j2w), .prj and .xml files beside a photo are used when present. Preview JPEGs are ignored.
 
 Options
   --date YYYY-MM-DD   the day it was flown, only if the paperwork proves it. Otherwise the day comes from
                       the file names, and if it is not certain the layer is labelled by month or year alone.
-  --crs EPSG:26915    map grid, for files that do not carry one
+  --crs EPSG:26915    map grid, for files that carry none or call it "unnamed" (converted MrSID files do)
   --bands 1,2,3[,4]   red, green, blue and infrared band numbers, if the tool reads them wrongly
   --reference ID      published layer to measure position against (default: nearest colour photo in time)
   --allow-gaps        write the layer even though part of the map would be empty
@@ -39,6 +41,8 @@ Options
 Writes tiles/naip_YEAR_nc and, for four-band files, tiles/naip_YEAR_cir (near-infrared shown as red,
 red as green, green as blue, like the published infrared layers). Nothing is sharpened or recoloured.
 The original files are never copied into the site: keep them outside this public repository.
+After an import, never run the main step of fetch_tiles.py until its LAYERS list names the imported
+years: it rebuilds tiles/layers.json from that list and would drop any it does not know.
 Needs numpy, scipy, Pillow, rasterio, pyproj and shapely. Tests: python3 tests/import_naip/test_import_naip.py
 """
 import argparse, datetime, json, math, os, re, shutil, sys, tempfile
@@ -205,7 +209,7 @@ def compare(img, have, meta, extent, metres, args):
     """Measure position against published photos and make sure this is not one of them again."""
     small = img.resize((metres["w"], metres["h"]), Image.BOX)
     mask = np.asarray(Image.fromarray(have.astype(np.uint8) * 255).resize(small.size, Image.BOX)) == 255
-    new = check.grey(small)
+    new, mark = check.grey(small), check.fingerprint(small)
     colour = [l for l in meta["layers"] if l["kind"] == "nc" and l["id"] != "naip_%d_nc" % args.year]
     if not colour:
         return ["  no published colour photo to compare with"], [], None, small, None
@@ -214,15 +218,13 @@ def compare(img, have, meta, extent, metres, args):
         raise Stop("--reference %s is not a published colour photo. Choose from: %s" % (want, ", ".join(l["id"] for l in colour)))
     lines, problems, found, shown = [], [], None, None
     for l in colour:
-        picture = check.published(SITE, l["id"], extent)
-        old = check.grey(picture)
-        same = check.likeness(new, old, mask) if mask.any() else 0
+        same = check.likeness(mark, check.published_fingerprint(SITE, l["id"], extent), mask) if mask.any() else 0
         if same > SAME_PHOTO:
             raise Stop("This is the same photo as the published %s (likeness %.2f of 1). It is not a %d photo."
                        % (l["label"], same, args.year))
         if l["id"] == want:
-            shown = picture
-            found = check.offset(check.patches(new, old, mask, metres["px"]))
+            shown = check.published(SITE, l["id"], extent)
+            found = check.offset(check.patches(new, check.grey(shown), mask, metres["px"]))
             if found is None:
                 problems.append("position could not be measured against %s: too few places match" % l["label"])
                 lines.append("  " + problems[-1])
