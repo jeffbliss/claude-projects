@@ -5,7 +5,7 @@ A static site (GitHub Pages) showing one farm from the air. `index.html` + `app.
 ## Rules for what the pages show
 
 - No owner or family names, no street address, no wells, no added labels for family places.
-- Nothing on any page says who the site is for or that it is a gift.
+- Nothing on any page says who the site is for or why it was made.
 - Property lines are outlines only; never publish parcel attributes.
 - Say only what the data supports, in plain words, and state a caveat in one sentence where one is needed.
 
