@@ -31,7 +31,7 @@
   },
   {
    "id": "lidar_trails",
-   "label": "Trail finder"
+   "label": "Hidden trails"
   }
  ]
 }

@@ -98,3 +98,33 @@ details p { margin-bottom: 8px; }
 .leaflet-control-attribution { font-size: 11px; }
 .leaflet-control-scale-line { font-size: 13px; }
 .leaflet-touch .leaflet-bar a { width: 46px; height: 46px; line-height: 46px; font-size: 24px; }
+
+#here-row[hidden] { display: none; }
+#here-row { display: grid; gap: 4px; }
+button.plain {
+  justify-self: start; font: inherit; font-weight: 600; color: var(--accent); background: transparent; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 999px; padding: 6px 16px; min-height: 44px;
+}
+button.plain[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+#here-note { font-size: .95rem; }
+#here-note:empty { display: none; }
+#sink-row input { accent-color: #35e0ff; }
+.leaflet-popup-content { font-size: 1rem; margin: 12px 16px; }
+
+.choices { display: flex; flex-wrap: wrap; gap: 10px; }
+#welcome button.second, #tour button.second { background: transparent; color: var(--accent); border: 1px solid var(--line); }
+#tour {
+  position: fixed; z-index: 1500; left: 50%; transform: translateX(-50%); bottom: max(16px, env(safe-area-inset-bottom));
+  width: min(34rem, calc(100vw - 24px)); background: var(--panel); border: 1px solid var(--line); border-radius: 18px;
+  padding: 18px 48px 14px 20px; box-shadow: 0 8px 30px rgba(0, 0, 0, .45); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+#tour[hidden] { display: none; }
+#tour-text { color: var(--text); font-size: 1.15rem; line-height: 1.4; margin-bottom: 12px; }
+.tour-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+#tour-count { color: var(--muted); font-size: .9rem; }
+#tour button { font: inherit; font-weight: 700; min-height: 48px; padding: 0 24px; border-radius: 999px; border: 0; background: var(--accent); color: var(--on-accent); cursor: pointer; }
+#tour button:disabled { opacity: .35; cursor: default; }
+#tour #tour-close { position: absolute; top: 6px; right: 6px; width: 44px; min-height: 44px; padding: 0; background: transparent; color: var(--muted); font-weight: 400; font-size: 1.1rem; }
+.touring .side-label { bottom: auto; top: 84px; }
+.touring .leaflet-bottom { display: none; }
+.touring #divider span { top: 40%; }

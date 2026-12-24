@@ -2,8 +2,10 @@
   'use strict';
   const $ = (id) => document.getElementById(id);
   const narrow = () => window.innerWidth < 700;
-  const longDate = (iso) => new Date(iso + 'T12:00:00Z')
-    .toLocaleDateString('en-US', { timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric' });
+  // A full date, or just the month when the two halves of the farm were photographed on different days.
+  const longDate = (iso) => (iso.length === 7
+    ? 'in ' + new Date(iso + '-15T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', year: 'numeric', month: 'long' })
+    : new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric' }));
 
   const map = L.map('map', { zoomControl: false, zoomSnap: 0.5, attributionControl: true });
   L.control.zoom({ position: 'bottomright' }).addTo(map);
@@ -33,7 +35,7 @@
     const when = xml.querySelector('metadata > time');
     const date = when ? new Date(when.textContent) : null;
     const walked = date && !isNaN(date)
-      ? ' walked ' + date.toLocaleDateString('en-US', { timeZone: 'America/Chicago', year: 'numeric', month: 'long', day: 'numeric' })
+      ? ' recorded ' + date.toLocaleDateString('en-US', { timeZone: 'America/Chicago', year: 'numeric', month: 'long', day: 'numeric' })
       : '';
     $('track-label').textContent = 'Trails' + walked + ' (' + (metres / 1609.344).toFixed(1) + ' miles)';
   } catch (e) {
@@ -74,17 +76,21 @@
   const VIEWS = [
     { id: 'photo', label: 'Photo', layer: () => photos[index],
       note: (d) => (d.kind === 'bw' ? 'Black-and-white photo from the ' + d.label + '.' : d.flown ? 'Photo taken ' + longDate(d.flown) + '.' : 'Photo from the summer of ' + d.year + '.'
-        ) + (d.maxZoom >= 18 ? ' This is the sharpest photo of the farm.' : '') },
+        ) + (d.maxZoom >= 18 ? ' This is the sharpest photo of the farm.' : '') + (d.year === 2019 ? ' The dark patches are cloud shadows.' : '') },
     { id: 'plants', label: 'Plant health', layer: () => infrared[photos[index].year],
-      note: (d) => 'The same ' + d.year + ' photo in infrared. Healthy, growing plants show bright red. Bare soil, roads and water show blue-green or dark.' },
+      note: (d) => 'The same ' + d.year + ' photo in infrared. Healthy, growing plants show bright red. Roads and bare fields show pale grey or tan, and water shows dark.' },
     { id: 'trails', label: 'Hidden trails', layer: () => trails,
-      note: () => 'The ground under the trees, measured by laser. Red is steep. A trail or old road cut into a hillside shows as a pale thread; a ditch or washout shows dark. Paths on flat ground leave no trace.' },
+      note: () => 'The ground under the trees, measured by laser. Red is steep. On a steep hillside a trail or old road shows as a pale thread. On gentler ground a worn lane shows as a thin dark line, and so does a ditch or washout.' },
     { id: 'ground', label: 'Bare ground', layer: () => byId.lidar_ground,
       note: () => 'The shape of the land with every tree and building removed. Look for terraces, gullies, sinkholes and old field edges.' },
     { id: 'canopy', label: 'Tree height', layer: () => byId.lidar_canopy,
-      note: () => 'How tall the trees and buildings stand. Pale green is about 6 feet; the darkest green is 100 feet or more.' },
+      note: () => 'How tall the trees and buildings stand. Pale green is about 6 feet; the darker the green, the taller the trees.' },
     { id: 'surface', label: 'Treetops and roofs', layer: () => byId.lidar_surface,
       note: () => 'The top of everything: every treetop, roof and fencerow, as if the farm were carved in stone.' },
+    { id: 'map1981', label: '1981 map', layer: () => byId.topo_1981,
+      note: () => 'The government survey map printed in 1981. Green is woodland, brown lines are heights in feet, small black squares are buildings.' },
+    { id: 'map1906', label: '1906 map', layer: () => byId.topo_1906,
+      note: () => 'Printed in 1906 from a survey made a few years earlier, when every road here was dirt. Black squares are buildings that stood then. It is a small-scale map, so places can be off by 100 feet or more. In places the yellow trail follows a road that was already there.' },
   ];
 
   let index = photos.findIndex((p) => p.year === 2023);
@@ -180,7 +186,6 @@
   // ---- Places ----------------------------------------------------------
   const PLACES = [
     { label: 'Whole farm', go: () => fitFarm(true) },
-    { label: 'The farmstead', go: () => { view = 'photo'; setYear(photos.findIndex((p) => p.year === 2023)); map.flyTo([43.2541, -91.6541], 18.5, { duration: 1.6 }); } },
     { label: 'Trails in the woods', go: () => { view = trails ? 'trails' : 'photo'; refresh(); map.flyTo([43.2478, -91.6702], 17.5, { duration: 1.6 }); } },
   ];
   for (const place of PLACES) {
@@ -189,6 +194,67 @@
     b.textContent = place.label;
     b.addEventListener('click', () => { stop(); place.go(); if (narrow()) setPanel(false); });
     $('place-list').append(b);
+  }
+
+  // ---- Sinkholes (Iowa's inventory) -----------------------------------
+  const sinkGroup = L.layerGroup();
+  fetch('data/sinkholes.geojson').then((r) => (r.ok ? r.json() : null)).then((geo) => {
+    if (!geo) return;
+    map.createPane('marks').style.zIndex = 440;
+    let outlined = 0;
+    L.geoJSON(geo, {
+      pane: 'marks',
+      style: { color: '#35e0ff', weight: 2, fillColor: '#35e0ff', fillOpacity: 0.12 },
+      pointToLayer: (f, at) => L.circleMarker(at, { pane: 'marks', radius: 5, color: '#35e0ff', weight: 1.5, fillOpacity: 0, dashArray: '2 3' }),
+      onEachFeature: (f, layer) => {
+        const q = f.properties;
+        if (!q.historic) outlined++;
+        layer.bindPopup(q.historic
+          ? 'A sinkhole was mapped here in the past. It may have been filled in.'
+          : 'Sinkhole, about ' + q.acrossFt + ' feet across' + (q.depthFt >= 1 ? ' and ' + Math.round(q.depthFt) + ' feet deep.' : '.'));
+      },
+    }).addTo(sinkGroup);
+    $('sink-label').textContent = 'Sinkholes (' + outlined + ' mapped by the state)';
+    $('sink-row').hidden = false;
+  }).catch(() => {});
+  $('sinks').addEventListener('change', (e) => {
+    if (e.target.checked) sinkGroup.addTo(map); else sinkGroup.remove();
+  });
+
+  // ---- Where am I? ---------------------------------------------------
+  // For standing on the land with a phone: a blue dot that follows you.
+  let here = null, ring = null, watching = false, followed = false;
+  function located(e) {
+    const at = e.latlng;
+    if (!limit.contains(at)) {
+      const miles = at.distanceTo(bounds.getCenter()) / 1609.344;
+      $('here-note').textContent = 'You are about ' + (miles < 10 ? miles.toFixed(1) : Math.round(miles)) + ' miles from the farm. The dot appears when you are there.';
+      return;
+    }
+    $('here-note').textContent = 'The blue dot is you, give or take ' + Math.round(e.accuracy * 3.28084) + ' feet.';
+    if (!here) {
+      ring = L.circle(at, { radius: e.accuracy, pane: 'track', color: '#1a73e8', weight: 1, fillOpacity: 0.12, interactive: false }).addTo(map);
+      here = L.circleMarker(at, { radius: 9, pane: 'track', color: '#fff', weight: 3, fillColor: '#1a73e8', fillOpacity: 1, interactive: false }).addTo(map);
+    }
+    here.setLatLng(at);
+    ring.setLatLng(at).setRadius(e.accuracy);
+    if (!followed) { followed = true; map.flyTo(at, Math.max(map.getZoom(), 17.5), { duration: 1.2 }); }
+  }
+  map.on('locationfound', located);
+  map.on('locationerror', () => {
+    $('here-note').textContent = 'Could not find your location. Check that location is turned on for this page.';
+    setHere(false);
+  });
+  function setHere(on) {
+    watching = on;
+    $('here').setAttribute('aria-pressed', String(on));
+    $('here').textContent = on ? 'Stop showing where I am' : 'Show where I am';
+    if (on) { followed = false; $('here-note').textContent = 'Finding you…'; map.locate({ watch: true, enableHighAccuracy: true }); }
+    else { map.stopLocate(); if (here) { here.remove(); ring.remove(); here = ring = null; } }
+  }
+  if ('geolocation' in navigator) {
+    $('here-row').hidden = false;
+    $('here').addEventListener('click', () => { setHere(!watching); if (!watching) $('here-note').textContent = ''; });
   }
 
   // ---- Then and now ----------------------------------------------------
@@ -247,6 +313,47 @@
     divider.addEventListener('pointerup', up);
   });
 
+  // ---- A short guided tour ---------------------------------------------
+  function show(o) {
+    stop();
+    if (o.year != null) { const i = photos.findIndex((q) => q.label === String(o.year)); if (i >= 0) index = i; }
+    view = o.view && VIEWS.find((v) => v.id === o.view && v.layer()) ? o.view : 'photo';
+    const want = o.compare && byId[o.compare] ? o.compare : '';
+    if ($('compare').value !== want) { $('compare').value = want; $('compare').dispatchEvent(new Event('change')); }
+    if ($('sinks').checked !== !!o.sinks) { $('sinks').checked = !!o.sinks; $('sinks').dispatchEvent(new Event('change')); }
+    refresh();
+    if (o.at) map.flyTo(o.at, o.zoom, { duration: 1.8 }); else fitFarm(true);
+  }
+  const oldest = photos[0];
+  const TOUR = [
+    { text: 'This is the farm on August 30, 2023. The yellow line is ' + $('track-label').textContent.replace(/^Trails recorded /, 'the trails, recorded on ').replace(' (', ': ').replace(')', '') + '.', year: 2023 },
+    oldest.kind === 'bw' && { text: 'The same land in the ' + oldest.label + ', photographed from an airplane. Look at how the woods and the fields have changed.', year: oldest.label },
+    oldest.kind === 'bw' && { text: 'Then and now. Drag the white handle from side to side to compare the ' + oldest.label + ' with 2023.', year: oldest.label, compare: 'naip_2023_nc' },
+    { text: 'Back in the woods, the leaves hide everything from the air.', year: 2023, at: [43.2478, -91.6702], zoom: 17.5 },
+    trails && { text: 'But a laser survey, flown before the leaves came out, reaches the ground between the branches. This is the same spot with the trees taken away. Old roads, ditches and paths show up as lines.', view: 'trails', at: [43.2478, -91.6702], zoom: 17.5 },
+    byId.lidar_ground && { text: 'The blue outlines are sinkholes mapped by the state, most of them hidden under trees. Tap one to see how wide and deep it is.', view: 'ground', sinks: true, at: [43.2492, -91.6700], zoom: 17 },
+    byId.topo_1906 && { text: 'A map of this land printed in 1906. The black squares are buildings that stood then. In places the yellow trail follows a road that was already there.', view: 'map1906' },
+    { text: 'That is the tour. Slide the year, try the other views, or see the farm in 3D. It is all yours to explore.', year: 2023 },
+  ].filter(Boolean);
+  let step = -1;
+  function tour(i) {
+    step = i;
+    const on = i >= 0 && i < TOUR.length;
+    $('tour').hidden = !on;
+    document.body.classList.toggle('touring', on);
+    if (!on) { show({ year: 2023 }); if (!narrow()) setPanel(true); return; }
+    setPanel(false);
+    $('tour-text').textContent = TOUR[i].text;
+    $('tour-count').textContent = (i + 1) + ' of ' + TOUR.length;
+    $('tour-back').disabled = i === 0;
+    $('tour-next').textContent = i === TOUR.length - 1 ? 'Done' : 'Next';
+    show(TOUR[i]);
+  }
+  $('tour-next').addEventListener('click', () => tour(step + 1));
+  $('tour-back').addEventListener('click', () => tour(step - 1));
+  $('tour-close').addEventListener('click', () => tour(-1));
+  $('tour-start').addEventListener('click', () => tour(0));
+
   // ---- Panel and welcome ----------------------------------------------
   function setPanel(open) {
     $('controls').hidden = !open;
@@ -257,13 +364,13 @@
   $('collapse').addEventListener('click', () => setPanel($('controls').hidden));
 
   function fitFarm(fly) {
-    const wide = !narrow();
-    const options = { paddingTopLeft: [wide ? 380 : 10, wide ? 10 : 70], paddingBottomRight: [10, 30], duration: 1.2 };
+    const wide = !narrow() && !$('controls').hidden;
+    const touring = document.body.classList.contains('touring');
+    const options = { paddingTopLeft: [wide ? 380 : 10, wide ? 10 : 70], paddingBottomRight: [10, touring ? 170 : 30], duration: 1.2 };
     if (fly) map.flyToBounds(trackBounds || bounds, options);
     else map.fitBounds(trackBounds || bounds, options);
   }
 
-  $('poster').hidden = !meta.poster;
 
   $('status').hidden = true;
   $('time').hidden = $('views').hidden = $('places').hidden = false;
@@ -283,6 +390,7 @@
       try { sessionStorage.setItem('sersland-welcome', '1'); } catch (e) { /* private mode */ }
     };
     $('welcome-go').addEventListener('click', close);
+    $('welcome-tour').addEventListener('click', () => { close(); tour(0); });
     $('welcome').addEventListener('click', (e) => { if (e.target === $('welcome')) close(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
   }

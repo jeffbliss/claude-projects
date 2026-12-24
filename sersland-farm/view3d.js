@@ -5,6 +5,7 @@ import { LineGeometry } from './vendor/three/lines/LineGeometry.js';
 import { LineMaterial } from './vendor/three/lines/LineMaterial.js';
 
 const $ = (id) => document.getElementById(id);
+const feet = (m) => Math.round(m * 3.28084).toLocaleString('en-US');
 const scene3 = await (await fetch('3d/scene.json')).json();
 const N = scene3.grid;
 const W = scene3.widthMetres, H = scene3.heightMetres;
@@ -132,6 +133,100 @@ try {
   $('track').closest('label').hidden = true;
 }
 
+// ---- Fly along the trails ------------------------------------------------
+// The camera follows a smoothed copy of the walked line, a little behind and above it.
+const flight = { on: false, paused: false, t: 0, path: null, miles: 0, heading: null, last: 0 };
+const marker = new THREE.Mesh(new THREE.SphereGeometry(6, 20, 14), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+marker.visible = false;
+scene.add(marker);
+
+function buildPath() {
+  const raw = trackLine.points;
+  const R = 6371008.8, rad = Math.PI / 180;
+  const dist = [0];
+  for (let i = 1; i < raw.length; i++) {
+    const dLat = (raw[i][0] - raw[i - 1][0]) * rad, dLon = (raw[i][1] - raw[i - 1][1]) * rad * Math.cos(raw[i][0] * rad);
+    dist.push(dist[i - 1] + R * Math.hypot(dLat, dLon));
+  }
+  const keep = heights;
+  heights = bare;                                   // feet above sea level are read from the bare ground
+  const ground = raw.map(([lat, lon]) => heightAt(lat, lon));
+  heights = keep;
+  // Smooth the line so the camera glides rather than twitching at every GPS wobble.
+  const span = 14, smooth = [];
+  for (let i = 0; i < raw.length; i++) {
+    let x = 0, z = 0, n = 0;
+    for (let j = Math.max(0, i - span); j <= Math.min(raw.length - 1, i + span); j++) { x += ground[j].x; z += ground[j].z; n++; }
+    smooth.push({ x: x / n, z: z / n, h: ground[i].h, d: dist[i] });
+  }
+  flight.path = smooth;
+  flight.total = dist[dist.length - 1];
+}
+
+function surfaceAt(x, z, grid) {
+  const cx = Math.min(N - 1.001, Math.max(0, (x / W + 0.5) * (N - 1))), cy = Math.min(N - 1.001, Math.max(0, (z / H + 0.5) * (N - 1)));
+  return grid[Math.round(cy) * N + Math.round(cx)];
+}
+
+function along(d) {
+  const p = flight.path;
+  let lo = 0, hi = p.length - 1;
+  while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (p[mid].d <= d) lo = mid; else hi = mid; }
+  const f = (d - p[lo].d) / Math.max(1e-6, p[hi].d - p[lo].d);
+  return { x: p[lo].x + (p[hi].x - p[lo].x) * f, z: p[lo].z + (p[hi].z - p[lo].z) * f, h: p[lo].h + (p[hi].h - p[lo].h) * f };
+}
+
+function flyFrame(now) {
+  const dt = Math.min(0.1, (now - flight.last) / 1000);
+  flight.last = now;
+  if (!flight.paused) flight.t = Math.min(flight.total, flight.t + dt * flight.total / 200);   // the whole walk in 200 seconds
+  const here = along(flight.t), ahead = along(Math.min(flight.total, flight.t + 160));
+  let dx = ahead.x - here.x, dz = ahead.z - here.z;
+  const len = Math.hypot(dx, dz) || 1;
+  dx /= len; dz /= len;
+  // Turn the camera slowly toward the way the trail is heading.
+  if (!flight.heading) flight.heading = { x: dx, z: dz };
+  const k = flight.paused ? 0 : Math.min(1, dt * 0.9);
+  flight.heading.x += (dx - flight.heading.x) * k;
+  flight.heading.z += (dz - flight.heading.z) * k;
+  const hl = Math.hypot(flight.heading.x, flight.heading.z) || 1;
+  const y = (surfaceAt(here.x, here.z, heights) - low) * factor;
+  const cx = here.x - (flight.heading.x / hl) * 330, cz = here.z - (flight.heading.z / hl) * 330;
+  const floor = (surfaceAt(cx, cz, withTrees) - low) * factor + 60;
+  camera.position.set(cx, Math.max(y + 190, floor), cz);
+  camera.lookAt(here.x + dx * 60, y, here.z + dz * 60);
+  marker.position.set(here.x, y + 12, here.z);
+  $('flight-at').value = Math.round(1000 * flight.t / flight.total);
+  $('flight-text').textContent = 'Mile ' + (flight.t / 1609.344).toFixed(1) + ' of ' + (flight.total / 1609.344).toFixed(1)
+    + ' · ' + feet(here.h) + ' feet above sea level';
+  if (flight.t >= flight.total && !flight.paused) pauseFlight(true);
+}
+
+function pauseFlight(p) {
+  flight.paused = p;
+  $('flight-pause').textContent = p ? (flight.t >= flight.total ? 'Again' : 'Go') : 'Pause';
+}
+function setFlight(on) {
+  flight.on = on;
+  $('flight').hidden = !on;
+  marker.visible = on;
+  controls.enabled = !on;
+  $('hint').hidden = true;
+  if (on) {
+    if (!flight.path) buildPath();
+    flight.heading = null;
+    flight.last = performance.now();
+    pauseFlight(false);
+    if (flight.t >= flight.total) flight.t = 0;
+    controls.autoRotate = false;
+    $('spin').checked = false;
+    if (!$('controls').hidden) $('collapse').click();
+  } else {
+    camera.position.set(-W * 0.25, W * 0.55, H * 1.05);
+    controls.target.set(0, 20, 0);
+  }
+}
+
 function resize() {
   const w = window.innerWidth, h = window.innerHeight;
   renderer.setSize(w, h, false);
@@ -155,14 +250,23 @@ $('collapse').addEventListener('click', (e) => {
   e.target.textContent = open ? 'Hide' : 'Show';
   e.target.setAttribute('aria-expanded', String(open));
 });
+if (trackLine.points) {
+  $('fly').hidden = false;
+  $('fly').addEventListener('click', () => setFlight(true));
+  $('flight-stop').addEventListener('click', () => setFlight(false));
+  $('flight-pause').addEventListener('click', () => {
+    if (flight.t >= flight.total) flight.t = 0;
+    pauseFlight(!flight.paused);
+  });
+  $('flight-at').addEventListener('input', (e) => { flight.t = flight.total * e.target.value / 1000; flight.heading = null; });
+}
 canvas.addEventListener('pointerdown', () => { $('hint').hidden = true; }, { once: true });
 
-const feet = (m) => Math.round(m * 3.28084).toLocaleString('en-US');
 $('note').textContent = 'The land here rises ' + feet(scene3.high - scene3.low) + ' feet from its lowest point to its highest ('
-  + feet(scene3.low) + ' to ' + feet(scene3.high) + ' feet above sea level). Shape measured by laser from the air, 2019–2020.';
+  + feet(scene3.low) + ' to ' + feet(scene3.high) + ' feet above sea level). Shape measured by laser from the air in April 2020.';
 
 if (window.innerWidth < 700) $('collapse').click();
 resize();
 shape();
 drape(scene3.drapes[0].id);
-renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+renderer.setAnimationLoop((now) => { if (flight.on) flyFrame(now); else controls.update(); renderer.render(scene, camera); });
