@@ -1,0 +1,4468 @@
+[
+ {
+  "id": "page:3d.html",
+  "kind": "page",
+  "name": "Sersland Farm in 3D",
+  "where": "3d.html",
+  "seen": "static"
+ },
+ {
+  "id": "page:fields.html",
+  "kind": "page",
+  "name": "Field records · Sersland Farm",
+  "where": "fields.html",
+  "seen": "static"
+ },
+ {
+  "id": "page:index.html",
+  "kind": "page",
+  "name": "Sersland Farm (flat map)",
+  "where": "index.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page:maplibre.html",
+  "kind": "page",
+  "name": "Sersland Farm (map with hills)",
+  "where": "maplibre.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page:poster.html",
+  "kind": "page",
+  "name": "Sersland Farm poster",
+  "where": "poster.html",
+  "seen": "static"
+ },
+ {
+  "id": "page:ribbon.html",
+  "kind": "page",
+  "name": "The trail, mile by mile · Sersland Farm",
+  "where": "ribbon.html",
+  "seen": "static"
+ },
+ {
+  "id": "page:traces.html",
+  "kind": "page",
+  "name": "Traces of the Past · Sersland Farm",
+  "where": "traces.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:3d.html:collapse",
+  "kind": "page-part",
+  "name": "Hide menu",
+  "where": "3d.html › Menu",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:3d.html:credit",
+  "kind": "page-part",
+  "name": "Photos: USDA · Laser survey: USGS, State of Iowa, April 2020 ·…",
+  "where": "3d.html › menu",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:3d.html:drape:lidar_canopy",
+  "kind": "page-part",
+  "name": "Show: Tree height",
+  "where": "3d.html › Picture on the land",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:3d.html:drape:lidar_trails",
+  "kind": "page-part",
+  "name": "Show: Hidden trails",
+  "where": "3d.html › Picture on the land",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:3d.html:drape:naip_2023_nc",
+  "kind": "page-part",
+  "name": "Show: Photo, 2023",
+  "where": "3d.html › Picture on the land",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:3d.html:drape:naip_2025_nc",
+  "kind": "page-part",
+  "name": "Show: Photo, 2025",
+  "where": "3d.html › Picture on the land",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:3d.html:escape",
+  "kind": "page-part",
+  "name": "Keyboard: Escape stops the flight",
+  "where": "3d.html › Fly along the trails",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:3d.html:exaggerate",
+  "kind": "page-part",
+  "name": "Make the hills taller",
+  "where": "3d.html › Menu",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:3d.html:flight-at",
+  "kind": "page-part",
+  "name": "Place along the trails",
+  "where": "3d.html › Fly along the trails",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:3d.html:flight-pause",
+  "kind": "page-part",
+  "name": "Pause",
+  "where": "3d.html › Fly along the trails",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:3d.html:flight-stop",
+  "kind": "page-part",
+  "name": "Stop",
+  "where": "3d.html › Fly along the trails",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:3d.html:fly",
+  "kind": "page-part",
+  "name": "▶ Fly along the trails in 3D",
+  "where": "3d.html › Menu",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:3d.html:home",
+  "kind": "page-part",
+  "name": "Show entire farm",
+  "where": "3d.html › Move the model",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:3d.html:keyboard",
+  "kind": "page-part",
+  "name": "Keyboard: arrows turn and tilt, plus and minus zoom, Home shows the entire farm",
+  "where": "3d.html › the model",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:3d.html:left",
+  "kind": "page-part",
+  "name": "Turn left",
+  "where": "3d.html › Move the model",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:3d.html:right",
+  "kind": "page-part",
+  "name": "Turn right",
+  "where": "3d.html › Move the model",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:3d.html:scene",
+  "kind": "page-part",
+  "name": "3D model of Sersland Farm. Left and right arrows turn it, up and down tilt it, plus and minus zoom.",
+  "where": "3d.html",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:3d.html:spin",
+  "kind": "page-part",
+  "name": "Slowly turn",
+  "where": "3d.html › Menu",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:3d.html:track",
+  "kind": "page-part",
+  "name": "Recorded route",
+  "where": "3d.html › Menu",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:3d.html:trees",
+  "kind": "page-part",
+  "name": "Trees",
+  "where": "3d.html › Menu",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:3d.html:zoom-in",
+  "kind": "page-part",
+  "name": "Zoom in",
+  "where": "3d.html › Move the model",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:3d.html:zoom-out",
+  "kind": "page-part",
+  "name": "Zoom out",
+  "where": "3d.html › Move the model",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:fields.html:all",
+  "kind": "page-part",
+  "name": "All fields (21 record cards)",
+  "where": "fields.html › Show",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:fields.html:field:1",
+  "kind": "page-part",
+  "name": "Field 1 record card",
+  "where": "fields.html › Show; address fields.html?field=1",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:fields.html:field:2",
+  "kind": "page-part",
+  "name": "Field 2 record card",
+  "where": "fields.html › Show; address fields.html?field=2",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:fields.html:field:3",
+  "kind": "page-part",
+  "name": "Field 3 record card",
+  "where": "fields.html › Show; address fields.html?field=3",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:fields.html:field:4",
+  "kind": "page-part",
+  "name": "Field 4 record card",
+  "where": "fields.html › Show; address fields.html?field=4",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:fields.html:field:5",
+  "kind": "page-part",
+  "name": "Field 5 record card",
+  "where": "fields.html › Show; address fields.html?field=5",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:fields.html:field:6",
+  "kind": "page-part",
+  "name": "Field 6 record card",
+  "where": "fields.html › Show; address fields.html?field=6",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:fields.html:field:7",
+  "kind": "page-part",
+  "name": "Field 7 record card",
+  "where": "fields.html › Show; address fields.html?field=7",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:fields.html:field:8",
+  "kind": "page-part",
+  "name": "Field 8 record card",
+  "where": "fields.html › Show; address fields.html?field=8",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:fields.html:field:9",
+  "kind": "page-part",
+  "name": "Field 9 record card",
+  "where": "fields.html › Show; address fields.html?field=9",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:fields.html:field:10",
+  "kind": "page-part",
+  "name": "Field 10 record card",
+  "where": "fields.html › Show; address fields.html?field=10",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:fields.html:field:11",
+  "kind": "page-part",
+  "name": "Field 11 record card",
+  "where": "fields.html › Show; address fields.html?field=11",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:fields.html:field:12",
+  "kind": "page-part",
+  "name": "Field 12 record card",
+  "where": "fields.html › Show; address fields.html?field=12",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:fields.html:field:13",
+  "kind": "page-part",
+  "name": "Field 13 record card",
+  "where": "fields.html › Show; address fields.html?field=13",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:fields.html:field:14",
+  "kind": "page-part",
+  "name": "Field 14 record card",
+  "where": "fields.html › Show; address fields.html?field=14",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:fields.html:field:15",
+  "kind": "page-part",
+  "name": "Field 15 record card",
+  "where": "fields.html › Show; address fields.html?field=15",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:fields.html:field:16",
+  "kind": "page-part",
+  "name": "Field 16 record card",
+  "where": "fields.html › Show; address fields.html?field=16",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:fields.html:field:17",
+  "kind": "page-part",
+  "name": "Field 17 record card",
+  "where": "fields.html › Show; address fields.html?field=17",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:fields.html:field:18",
+  "kind": "page-part",
+  "name": "Field 18 record card",
+  "where": "fields.html › Show; address fields.html?field=18",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:fields.html:field:19",
+  "kind": "page-part",
+  "name": "Field 19 record card",
+  "where": "fields.html › Show; address fields.html?field=19",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:fields.html:field:20",
+  "kind": "page-part",
+  "name": "Field 20 record card",
+  "where": "fields.html › Show; address fields.html?field=20",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:fields.html:field:21",
+  "kind": "page-part",
+  "name": "Field 21 record card",
+  "where": "fields.html › Show; address fields.html?field=21",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:fields.html:pick",
+  "kind": "page-part",
+  "name": "All fields",
+  "where": "fields.html › Field records",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:fields.html:print",
+  "kind": "page-part",
+  "name": "Print",
+  "where": "fields.html › Field records",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:map:about",
+  "kind": "page-part",
+  "name": "About these pictures: 12 paragraphs",
+  "where": "main map › About these pictures",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:map:credit",
+  "kind": "page-part",
+  "name": "Photos: USDA, Iowa DNR · Maps: USGS · Laser survey: USGS, State…",
+  "where": "main map › credit line on the map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:poster.html:full-photo",
+  "kind": "page-part",
+  "name": "The full photo, fetched only for printing",
+  "where": "poster.html › Print this page",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:poster.html:pictures",
+  "kind": "page-part",
+  "name": "4 pictures: the farm in 2023, As mapped in 1906, From the air in the 1930s, The ground beneath the trees",
+  "where": "poster.html",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:poster.html:print",
+  "kind": "page-part",
+  "name": "Print this page",
+  "where": "poster.html",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:ribbon.html:back",
+  "kind": "page-part",
+  "name": "◂ Mile",
+  "where": "ribbon.html",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:ribbon.html:credit",
+  "kind": "page-part",
+  "name": "Photo: USDA, August 30, 2023 · Laser survey: USGS, State of Iowa,…",
+  "where": "ribbon.html",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:ribbon.html:how-to-read-it",
+  "kind": "page-part",
+  "name": "How to read it",
+  "where": "ribbon.html",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:ribbon.html:notes",
+  "kind": "page-part",
+  "name": "How to read it: 7 notes",
+  "where": "ribbon.html › How to read it",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:ribbon.html:on",
+  "kind": "page-part",
+  "name": "Mile ▸",
+  "where": "ribbon.html",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:ribbon.html:scroll",
+  "kind": "page-part",
+  "name": "The trail from left to right: photo on top, ground and tree heights below",
+  "where": "ribbon.html",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:ribbon.html:slide",
+  "kind": "page-part",
+  "name": "Place along the trail",
+  "where": "ribbon.html",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:ribbon.html:strips",
+  "kind": "page-part",
+  "name": "25 strips of photo with ground and tree heights below",
+  "where": "ribbon.html",
+  "seen": "static"
+ },
+ {
+  "id": "page-part:traces.html:again",
+  "kind": "page-part",
+  "name": "See all the discoveries",
+  "where": "traces.html › Discoveries",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:all",
+  "kind": "page-part",
+  "name": "All discoveries",
+  "where": "traces.html › Discoveries",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:discoveries-how-sure-are-we",
+  "kind": "page-part",
+  "name": "How sure are we?",
+  "where": "traces.html › Discoveries",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:discovery:1",
+  "kind": "page-part",
+  "name": "1. The highway that went around (Old road, Strong evidence)",
+  "where": "traces.html › All the discoveries, the map marker and the tour; address traces.html#1",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:discovery:1:looks",
+  "kind": "page-part",
+  "name": "Pictures on the map: 1950s, Bare ground, 2023 photo",
+  "where": "traces.html › discovery 1",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:discovery:1:see-it",
+  "kind": "page-part",
+  "name": "4 pictures under “See it”, 3 points under “What shows it”, 3 dates under “When”",
+  "where": "traces.html › discovery 1",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:discovery:2",
+  "kind": "page-part",
+  "name": "2. The road before that road (Old road, Strong evidence)",
+  "where": "traces.html › All the discoveries, the map marker and the tour; address traces.html#2",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:discovery:2:looks",
+  "kind": "page-part",
+  "name": "Pictures on the map: 1930s, 1906 map, Bare ground, 2023 photo",
+  "where": "traces.html › discovery 2",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:discovery:2:see-it",
+  "kind": "page-part",
+  "name": "4 pictures under “See it”, 3 points under “What shows it”, 3 dates under “When”",
+  "where": "traces.html › discovery 2",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:discovery:3",
+  "kind": "page-part",
+  "name": "3. The old road up the hill (Old road, Strong evidence)",
+  "where": "traces.html › All the discoveries, the map marker and the tour; address traces.html#3",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:discovery:3:looks",
+  "kind": "page-part",
+  "name": "Pictures on the map: 1930s, Bare ground, 2023 photo",
+  "where": "traces.html › discovery 3",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:discovery:3:see-it",
+  "kind": "page-part",
+  "name": "4 pictures under “See it”, 3 points under “What shows it”, 3 dates under “When”",
+  "where": "traces.html › discovery 3",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:discovery:4",
+  "kind": "page-part",
+  "name": "4. The creek that was moved (Old creek channel, Strong evidence)",
+  "where": "traces.html › All the discoveries, the map marker and the tour; address traces.html#4",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:discovery:4:looks",
+  "kind": "page-part",
+  "name": "Pictures on the map: 1950s, 1975, Bare ground, 2023 photo",
+  "where": "traces.html › discovery 4",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:discovery:4:see-it",
+  "kind": "page-part",
+  "name": "4 pictures under “See it”, 3 points under “What shows it”, 2 dates under “When”",
+  "where": "traces.html › discovery 4",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:discovery:5",
+  "kind": "page-part",
+  "name": "5. The building on the 1906 map (Former building site, Likely)",
+  "where": "traces.html › All the discoveries, the map marker and the tour; address traces.html#5",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:discovery:5:looks",
+  "kind": "page-part",
+  "name": "Pictures on the map: 1930s, 1906 map, Bare ground, 2023 photo",
+  "where": "traces.html › discovery 5",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:discovery:5:see-it",
+  "kind": "page-part",
+  "name": "4 pictures under “See it”, 3 points under “What shows it”, 3 dates under “When”",
+  "where": "traces.html › discovery 5",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:discovery:6",
+  "kind": "page-part",
+  "name": "6. The farmstead under the terraces (Former building site, Strong evidence)",
+  "where": "traces.html › All the discoveries, the map marker and the tour; address traces.html#6",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:discovery:6:looks",
+  "kind": "page-part",
+  "name": "Pictures on the map: 1950s, 1970s, Bare ground, 2023 photo",
+  "where": "traces.html › discovery 6",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:discovery:6:see-it",
+  "kind": "page-part",
+  "name": "4 pictures under “See it”, 3 points under “What shows it”, 4 dates under “When”",
+  "where": "traces.html › discovery 6",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:discovery:7",
+  "kind": "page-part",
+  "name": "7. The two woods that vanished (Cleared woodland, Strong evidence)",
+  "where": "traces.html › All the discoveries, the map marker and the tour; address traces.html#7",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:discovery:7:looks",
+  "kind": "page-part",
+  "name": "Pictures on the map: 1950s, 1960s, Bare ground, 2023 photo",
+  "where": "traces.html › discovery 7",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:discovery:7:see-it",
+  "kind": "page-part",
+  "name": "4 pictures under “See it”, 3 points under “What shows it”, 3 dates under “When”",
+  "where": "traces.html › discovery 7",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:discovery:8",
+  "kind": "page-part",
+  "name": "8. The quarry that began as a scratch (Quarry, Strong evidence)",
+  "where": "traces.html › All the discoveries, the map marker and the tour; address traces.html#8",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:discovery:8:looks",
+  "kind": "page-part",
+  "name": "Pictures on the map: 1930s, 1950s, 1970s, Bare ground, 2023 photo",
+  "where": "traces.html › discovery 8",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:discovery:8:see-it",
+  "kind": "page-part",
+  "name": "4 pictures under “See it”, 3 points under “What shows it”, 4 dates under “When”",
+  "where": "traces.html › discovery 8",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:discovery:9",
+  "kind": "page-part",
+  "name": "9. Where the creek once swung wide (Old creek channel, Possible)",
+  "where": "traces.html › All the discoveries, the map marker and the tour; address traces.html#9",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:discovery:9:looks",
+  "kind": "page-part",
+  "name": "Pictures on the map: 1930s, 1950s, Bare ground, 2023 photo",
+  "where": "traces.html › discovery 9",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:discovery:9:see-it",
+  "kind": "page-part",
+  "name": "4 pictures under “See it”, 4 points under “What shows it”, 1 dates under “When”",
+  "where": "traces.html › discovery 9",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:discovery:10",
+  "kind": "page-part",
+  "name": "10. The field on the valley floor (Old field, Likely)",
+  "where": "traces.html › All the discoveries, the map marker and the tour; address traces.html#10",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:discovery:10:looks",
+  "kind": "page-part",
+  "name": "Pictures on the map: 1930s, 1950s, Bare ground, 2023 photo",
+  "where": "traces.html › discovery 10",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:discovery:10:see-it",
+  "kind": "page-part",
+  "name": "4 pictures under “See it”, 3 points under “What shows it”, 2 dates under “When”",
+  "where": "traces.html › discovery 10",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:discovery:11",
+  "kind": "page-part",
+  "name": "11. The hill road in the trees (Old lane, Likely)",
+  "where": "traces.html › All the discoveries, the map marker and the tour; address traces.html#11",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:discovery:11:looks",
+  "kind": "page-part",
+  "name": "Pictures on the map: 1930s, Bare ground, 2023 photo",
+  "where": "traces.html › discovery 11",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:discovery:11:see-it",
+  "kind": "page-part",
+  "name": "4 pictures under “See it”, 3 points under “What shows it”, 3 dates under “When”",
+  "where": "traces.html › discovery 11",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:discovery:12",
+  "kind": "page-part",
+  "name": "12. The fields that learned to curve (Old field lines, Strong evidence)",
+  "where": "traces.html › All the discoveries, the map marker and the tour; address traces.html#12",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:discovery:12:looks",
+  "kind": "page-part",
+  "name": "Pictures on the map: 1930s, 1950s, Bare ground, 2023 photo",
+  "where": "traces.html › discovery 12",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:discovery:12:see-it",
+  "kind": "page-part",
+  "name": "4 pictures under “See it”, 3 points under “What shows it”, 3 dates under “When”",
+  "where": "traces.html › discovery 12",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:discovery:13",
+  "kind": "page-part",
+  "name": "13. A small field on the hill (Old field, Likely)",
+  "where": "traces.html › All the discoveries, the map marker and the tour; address traces.html#13",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:discovery:13:looks",
+  "kind": "page-part",
+  "name": "Pictures on the map: 1930s, Bare ground, 2023 photo",
+  "where": "traces.html › discovery 13",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:discovery:13:see-it",
+  "kind": "page-part",
+  "name": "3 pictures under “See it”, 3 points under “What shows it”, 2 dates under “When”",
+  "where": "traces.html › discovery 13",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:discovery:14",
+  "kind": "page-part",
+  "name": "14. The hollow that is no longer there (Possibly filled hollow, Possible)",
+  "where": "traces.html › All the discoveries, the map marker and the tour; address traces.html#14",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:discovery:14:looks",
+  "kind": "page-part",
+  "name": "Pictures on the map: 1930s, 1970s, Bare ground, 2023 photo",
+  "where": "traces.html › discovery 14",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:discovery:14:see-it",
+  "kind": "page-part",
+  "name": "4 pictures under “See it”, 3 points under “What shows it”, 3 dates under “When”",
+  "where": "traces.html › discovery 14",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:here",
+  "kind": "page-part",
+  "name": "Show where I am",
+  "where": "traces.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:levels",
+  "kind": "page-part",
+  "name": "How sure are we? Strong evidence, Likely, Possible",
+  "where": "traces.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:lines-on-the-map",
+  "kind": "page-part",
+  "name": "Lines on the map",
+  "where": "traces.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:looks-home",
+  "kind": "page-part",
+  "name": "Pictures on the map: 1930s, Bare ground, 2023 photo",
+  "where": "traces.html › Choose the picture on the map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:map",
+  "kind": "page-part",
+  "name": "Map of the discoveries",
+  "where": "traces.html",
+  "seen": "runtime"
+ },
+ {
+  "id": "page-part:traces.html:markers",
+  "kind": "page-part",
+  "name": "14 numbered markers on the map",
+  "where": "traces.html › map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:next",
+  "kind": "page-part",
+  "name": "Next",
+  "where": "traces.html › Discoveries › Discoveries, one by one",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:on-marks",
+  "kind": "page-part",
+  "name": "The discovery",
+  "where": "traces.html › Lines on the map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:on-parcels",
+  "kind": "page-part",
+  "name": "Property lines",
+  "where": "traces.html › Lines on the map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:on-route",
+  "kind": "page-part",
+  "name": "Recorded route, June 13, 2021",
+  "where": "traces.html › Lines on the map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:prev",
+  "kind": "page-part",
+  "name": "Previous",
+  "where": "traces.html › Discoveries › Discoveries, one by one",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:show",
+  "kind": "page-part",
+  "name": "Show on map",
+  "where": "traces.html › Discoveries",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:tour",
+  "kind": "page-part",
+  "name": "Take the tour",
+  "where": "traces.html › Discoveries",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "page-part:traces.html:zoom",
+  "kind": "page-part",
+  "name": "Zoom in and Zoom out",
+  "where": "traces.html › map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "photo-year:esri_spring",
+  "kind": "photo-year",
+  "name": "Spring 2022",
+  "where": "main map › More views and map details › Spring, no leaves (shown from another service)",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "photo-year:naip_2004_nc",
+  "kind": "photo-year",
+  "name": "2004 photo",
+  "where": "main map › Through the years, stop 6 of 21; and in the “Compare years” list",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "photo-year:naip_2005_nc",
+  "kind": "photo-year",
+  "name": "2005 photo",
+  "where": "main map › Through the years, stop 7 of 21; and in the “Compare years” list",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "photo-year:naip_2006_nc",
+  "kind": "photo-year",
+  "name": "2006 photo",
+  "where": "main map › Through the years, stop 8 of 21; and in the “Compare years” list",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "photo-year:naip_2007_nc",
+  "kind": "photo-year",
+  "name": "2007 photo",
+  "where": "main map › Through the years, stop 9 of 21; and in the “Compare years” list",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "photo-year:naip_2008_nc",
+  "kind": "photo-year",
+  "name": "2008 photo",
+  "where": "main map › Through the years, stop 10 of 21; and in the “Compare years” list",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "photo-year:naip_2009_nc",
+  "kind": "photo-year",
+  "name": "2009 photo",
+  "where": "main map › Through the years, stop 11 of 21; and in the “Compare years” list",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "photo-year:naip_2010_nc",
+  "kind": "photo-year",
+  "name": "2010 photo",
+  "where": "main map › Through the years, stop 12 of 21; and in the “Compare years” list",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "photo-year:naip_2011_nc",
+  "kind": "photo-year",
+  "name": "2011 photo",
+  "where": "main map › Through the years, stop 13 of 21; and in the “Compare years” list",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "photo-year:naip_2013_nc",
+  "kind": "photo-year",
+  "name": "2013 photo",
+  "where": "main map › Through the years, stop 14 of 21; and in the “Compare years” list",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "photo-year:naip_2014_nc",
+  "kind": "photo-year",
+  "name": "2014 photo",
+  "where": "main map › Through the years, stop 15 of 21; and in the “Compare years” list",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "photo-year:naip_2015_nc",
+  "kind": "photo-year",
+  "name": "2015 photo",
+  "where": "main map › Through the years, stop 16 of 21; and in the “Compare years” list",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "photo-year:naip_2017_nc",
+  "kind": "photo-year",
+  "name": "2017 photo",
+  "where": "main map › Through the years, stop 17 of 21; and in the “Compare years” list",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "photo-year:naip_2019_nc",
+  "kind": "photo-year",
+  "name": "2019 photo",
+  "where": "main map › Through the years, stop 18 of 21; and in the “Compare years” list",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "photo-year:naip_2021_nc",
+  "kind": "photo-year",
+  "name": "2021 photo",
+  "where": "main map › Through the years, stop 19 of 21; and in the “Compare years” list",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "photo-year:naip_2023_cir",
+  "kind": "photo-year",
+  "name": "2023 plant health",
+  "where": "main map › More views and map details › Plant health, when the year is 2023",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "photo-year:naip_2023_nc",
+  "kind": "photo-year",
+  "name": "2023 photo",
+  "where": "main map › Through the years, stop 20 of 21; and in the “Compare years” list",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "photo-year:naip_2025_cir",
+  "kind": "photo-year",
+  "name": "2025 plant health",
+  "where": "main map › More views and map details › Plant health, when the year is 2025",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "photo-year:naip_2025_nc",
+  "kind": "photo-year",
+  "name": "2025 photo",
+  "where": "main map › Through the years, stop 21 of 21; and in the “Compare years” list",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "photo-year:photo_1930s",
+  "kind": "photo-year",
+  "name": "1930s photo",
+  "where": "main map › Through the years, stop 1 of 21; and in the “Compare years” list",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "photo-year:photo_1950s",
+  "kind": "photo-year",
+  "name": "1950s photo",
+  "where": "main map › Through the years, stop 2 of 21; and in the “Compare years” list",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "photo-year:photo_1960s",
+  "kind": "photo-year",
+  "name": "1960s photo",
+  "where": "main map › Through the years, stop 3 of 21; and in the “Compare years” list",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "photo-year:photo_1970s",
+  "kind": "photo-year",
+  "name": "1970s photo",
+  "where": "main map › Through the years, stop 4 of 21; and in the “Compare years” list",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "photo-year:topo_1975",
+  "kind": "photo-year",
+  "name": "1975 photo",
+  "where": "main map › Through the years, stop 5 of 21; and in the “Compare years” list",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "view:canopy",
+  "kind": "view",
+  "name": "Tree height",
+  "where": "main map › Explore the land › More views and map details › The ground",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "view:ground",
+  "kind": "view",
+  "name": "Bare ground",
+  "where": "main map › Explore the land",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "view:map1906",
+  "kind": "view",
+  "name": "1906 map",
+  "where": "main map › Explore the land › More views and map details › Old maps",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "view:map1981",
+  "kind": "view",
+  "name": "1981 map",
+  "where": "main map › Explore the land › More views and map details › Old maps",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "view:photo",
+  "kind": "view",
+  "name": "Aerial photo",
+  "where": "main map › Explore the land",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "view:plants",
+  "kind": "view",
+  "name": "Plant health",
+  "where": "main map › Explore the land › More views and map details › Other photos",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "view:soil",
+  "kind": "view",
+  "name": "Soil colors",
+  "where": "main map › Explore the land › More views and map details › What is on the land",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "view:spring",
+  "kind": "view",
+  "name": "Spring, no leaves",
+  "where": "main map › Explore the land › More views and map details › Other photos",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "view:surface",
+  "kind": "view",
+  "name": "Treetops and roofs",
+  "where": "main map › Explore the land › More views and map details › The ground",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "view:survey",
+  "kind": "view",
+  "name": "The surveyors’ map",
+  "where": "main map › Explore the land › More views and map details › Old maps",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "view:trails",
+  "kind": "view",
+  "name": "Hidden trails",
+  "where": "main map › Explore the land",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "view:water",
+  "kind": "view",
+  "name": "Follow the water",
+  "where": "main map › Explore the land",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "overlay:drops",
+  "kind": "overlay",
+  "name": "Path of a drop of rain",
+  "where": "main map › Follow the water, after a tap",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "overlay:image-change-cells",
+  "kind": "overlay",
+  "name": "Woods gained and lost",
+  "where": "main map › Where woods changed",
+  "seen": "static"
+ },
+ {
+  "id": "overlay:image-cover",
+  "kind": "overlay",
+  "name": "Land cover, 2024, over the soil colors",
+  "where": "main map › Soil colors › Show what grows there",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "overlay:image-crops-fields",
+  "kind": "overlay",
+  "name": "Fields colored by crop",
+  "where": "main map › Crop history",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "overlay:image-streams",
+  "kind": "overlay",
+  "name": "Blue threads where water would gather",
+  "where": "main map › Follow the water",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "overlay:marker-change",
+  "kind": "overlay",
+  "name": "The spot that was tapped (marker)",
+  "where": "main map › Where woods changed › When did it change?",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "overlay:marker-here",
+  "kind": "overlay",
+  "name": "Where I am (blue dot)",
+  "where": "main map › Where I am",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "overlay:marker-report",
+  "kind": "overlay",
+  "name": "Approximate report location (purple marker)",
+  "where": "main map › Storms and floods › 2016 flood",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "overlay:marker-trip",
+  "kind": "overlay",
+  "name": "Place along the route (marker)",
+  "where": "main map › Hills along the route",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "overlay:parcels",
+  "kind": "overlay",
+  "name": "Property lines (white dashed outlines)",
+  "where": "main map › switch “Property lines”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "overlay:ring",
+  "kind": "overlay",
+  "name": "Circle around “Where I am”: how sure the position is",
+  "where": "main map › Where I am",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "overlay:sinks",
+  "kind": "overlay",
+  "name": "Sinkholes mapped by the state (51 on the farm)",
+  "where": "main map › switch under More views and map details › Marks on the map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "overlay:tornado",
+  "kind": "overlay",
+  "name": "Path of the 1987 tornado (dashed line)",
+  "where": "main map › switch under Marks on the map; the story’s “Dashed line”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "overlay:track",
+  "kind": "overlay",
+  "name": "Recorded route (yellow line)",
+  "where": "main map › switch “Recorded route”; the trip; tour and fact cards that speak of it",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "switch:cover",
+  "kind": "switch",
+  "name": "Show what grows there (land cover, 2024)",
+  "where": "main map › Menu › Explore the land",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "switch:parcels",
+  "kind": "switch",
+  "name": "Property lines",
+  "where": "main map › Menu › Explore the land",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "switch:sinks",
+  "kind": "switch",
+  "name": "Sinkholes mapped by the state (51 on the farm)",
+  "where": "main map › Menu › Explore the land",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "switch:tornado",
+  "kind": "switch",
+  "name": "Path of the 1987 tornado",
+  "where": "main map › Menu › Explore the land",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "switch:track",
+  "kind": "switch",
+  "name": "Recorded route",
+  "where": "main map › Menu › Explore the land",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:again",
+  "kind": "control",
+  "name": "Try again",
+  "where": "main map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:collapse",
+  "kind": "control",
+  "name": "Hide menu",
+  "where": "main map › Menu",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:compare",
+  "kind": "control",
+  "name": "Compare years",
+  "where": "main map › Menu › Through the years",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:compare:esri_spring",
+  "kind": "control",
+  "name": "Compare years: Spring, no leaves",
+  "where": "main map › Through the years › Compare years › Maps and other views",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:compare:glo_survey",
+  "kind": "control",
+  "name": "Compare years: The surveyors’ map",
+  "where": "main map › Through the years › Compare years › Maps and other views",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:compare:lidar_canopy",
+  "kind": "control",
+  "name": "Compare years: Tree height",
+  "where": "main map › Through the years › Compare years › Maps and other views",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:compare:lidar_ground",
+  "kind": "control",
+  "name": "Compare years: Bare ground",
+  "where": "main map › Through the years › Compare years › Maps and other views",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:compare:lidar_surface",
+  "kind": "control",
+  "name": "Compare years: Treetops and roofs",
+  "where": "main map › Through the years › Compare years › Maps and other views",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:compare:lidar_trails_50cm",
+  "kind": "control",
+  "name": "Compare years: Hidden trails",
+  "where": "main map › Through the years › Compare years › Maps and other views",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:compare:naip_2004_nc",
+  "kind": "control",
+  "name": "Compare years: 2004 photo",
+  "where": "main map › Through the years › Compare years › Years",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:compare:naip_2005_nc",
+  "kind": "control",
+  "name": "Compare years: 2005 photo",
+  "where": "main map › Through the years › Compare years › Years",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:compare:naip_2006_nc",
+  "kind": "control",
+  "name": "Compare years: 2006 photo",
+  "where": "main map › Through the years › Compare years › Years",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:compare:naip_2007_nc",
+  "kind": "control",
+  "name": "Compare years: 2007 photo",
+  "where": "main map › Through the years › Compare years › Years",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:compare:naip_2008_nc",
+  "kind": "control",
+  "name": "Compare years: 2008 photo",
+  "where": "main map › Through the years › Compare years › Years",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:compare:naip_2009_nc",
+  "kind": "control",
+  "name": "Compare years: 2009 photo",
+  "where": "main map › Through the years › Compare years › Years",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:compare:naip_2010_nc",
+  "kind": "control",
+  "name": "Compare years: 2010 photo",
+  "where": "main map › Through the years › Compare years › Years",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:compare:naip_2011_nc",
+  "kind": "control",
+  "name": "Compare years: 2011 photo",
+  "where": "main map › Through the years › Compare years › Years",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:compare:naip_2013_nc",
+  "kind": "control",
+  "name": "Compare years: 2013 photo",
+  "where": "main map › Through the years › Compare years › Years",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:compare:naip_2014_nc",
+  "kind": "control",
+  "name": "Compare years: 2014 photo",
+  "where": "main map › Through the years › Compare years › Years",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:compare:naip_2015_nc",
+  "kind": "control",
+  "name": "Compare years: 2015 photo",
+  "where": "main map › Through the years › Compare years › Years",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:compare:naip_2017_nc",
+  "kind": "control",
+  "name": "Compare years: 2017 photo",
+  "where": "main map › Through the years › Compare years › Years",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:compare:naip_2019_nc",
+  "kind": "control",
+  "name": "Compare years: 2019 photo",
+  "where": "main map › Through the years › Compare years › Years",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:compare:naip_2021_nc",
+  "kind": "control",
+  "name": "Compare years: 2021 photo",
+  "where": "main map › Through the years › Compare years › Years",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:compare:naip_2023_nc",
+  "kind": "control",
+  "name": "Compare years: 2023 photo",
+  "where": "main map › Through the years › Compare years › Years",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:compare:naip_2025_nc",
+  "kind": "control",
+  "name": "Compare years: 2025 photo",
+  "where": "main map › Through the years › Compare years › Years",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:compare:off",
+  "kind": "control",
+  "name": "Compare years: Off",
+  "where": "main map › Through the years › Compare years",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:compare:photo_1930s",
+  "kind": "control",
+  "name": "Compare years: 1930s photo",
+  "where": "main map › Through the years › Compare years › Years",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:compare:photo_1950s",
+  "kind": "control",
+  "name": "Compare years: 1950s photo",
+  "where": "main map › Through the years › Compare years › Years",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:compare:photo_1960s",
+  "kind": "control",
+  "name": "Compare years: 1960s photo",
+  "where": "main map › Through the years › Compare years › Years",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:compare:photo_1970s",
+  "kind": "control",
+  "name": "Compare years: 1970s photo",
+  "where": "main map › Through the years › Compare years › Years",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:compare:soil_colour",
+  "kind": "control",
+  "name": "Compare years: Soil colors",
+  "where": "main map › Through the years › Compare years › Maps and other views",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:compare:topo_1906",
+  "kind": "control",
+  "name": "Compare years: 1906 map",
+  "where": "main map › Through the years › Compare years › Maps and other views",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:compare:topo_1975",
+  "kind": "control",
+  "name": "Compare years: 1975 photo",
+  "where": "main map › Through the years › Compare years › Years",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:compare:topo_1981",
+  "kind": "control",
+  "name": "Compare years: 1981 map",
+  "where": "main map › Through the years › Compare years › Maps and other views",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:compass",
+  "kind": "control",
+  "name": "Turn north to the top",
+  "where": "main map › Move the map (map with hills)",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:compass:works",
+  "kind": "control",
+  "name": "The compass turns north back to the top",
+  "where": "main map › map with hills",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:divider",
+  "kind": "control",
+  "name": "Slide between the two pictures",
+  "where": "main map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:divider:drag",
+  "kind": "control",
+  "name": "The handle between two pictures: drag it",
+  "where": "main map › while comparing",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:divider:keys",
+  "kind": "control",
+  "name": "The handle between two pictures: arrow keys, Home and End",
+  "where": "main map › while comparing",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:divider:labels",
+  "kind": "control",
+  "name": "The name of the picture on each side of the handle",
+  "where": "main map › while comparing",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:entire",
+  "kind": "control",
+  "name": "Show entire farm",
+  "where": "main map › Menu › Explore the land",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:entire:fits",
+  "kind": "control",
+  "name": "Show entire farm: every property outline comes onto the screen",
+  "where": "main map › Explore the land",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:exaggerate",
+  "kind": "control",
+  "name": "Make the hills taller (1× to 3×, 9 stops)",
+  "where": "main map › Menu › Explore the land",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:exaggerate:works",
+  "kind": "control",
+  "name": "Make the hills taller: the number beside it follows the slider",
+  "where": "main map › More views and map details (map with hills)",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:facts-start",
+  "kind": "control",
+  "name": "Facts about this land",
+  "where": "main map › Menu › Discover the past",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:group:about-these-pictures",
+  "kind": "control",
+  "name": "About these pictures",
+  "where": "main map › Menu",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:group:discover-the-past",
+  "kind": "control",
+  "name": "Discover the past",
+  "where": "main map › Menu",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:group:explore-the-trails",
+  "kind": "control",
+  "name": "Explore the trails",
+  "where": "main map › Menu",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:group:print-and-download",
+  "kind": "control",
+  "name": "Print and download",
+  "where": "main map › Menu",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:here",
+  "kind": "control",
+  "name": "Show where I am",
+  "where": "main map › Move the map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:hills",
+  "kind": "control",
+  "name": "3D hills",
+  "where": "main map › Move the map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:hills:works",
+  "kind": "control",
+  "name": "The 3D button lays the hills flat and stands them up again",
+  "where": "main map › map with hills",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:key:canopy",
+  "kind": "control",
+  "name": "Key: Height of trees and buildings (6 marks)",
+  "where": "main map › Key › in the view “Tree height”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:key:cover",
+  "kind": "control",
+  "name": "Key: What grows there, 2024 (4 marks)",
+  "where": "main map › Key › in Soil colors with “Show what grows there”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:key:ground",
+  "kind": "control",
+  "name": "Key: How to read this picture (2 marks)",
+  "where": "main map › Key › in the view “Bare ground”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:key:lines-up",
+  "kind": "control",
+  "name": "Key: How well it lines up",
+  "where": "main map › Key › for 7 older pictures",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:key:map1906",
+  "kind": "control",
+  "name": "Key: 1906 map (3 marks)",
+  "where": "main map › Key › in the view “1906 map”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:key:map1981",
+  "kind": "control",
+  "name": "Key: 1981 map (4 marks)",
+  "where": "main map › Key › in the view “1981 map”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:key:opens",
+  "kind": "control",
+  "name": "Key: the button opens and shuts it",
+  "where": "main map › What this picture shows",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:key:parcels",
+  "kind": "control",
+  "name": "Key: Lines and marks (1 mark)",
+  "where": "main map › Key › with “Property lines” on",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:key:plants",
+  "kind": "control",
+  "name": "Key: Plant health (3 marks)",
+  "where": "main map › Key › in the view “Plant health”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:key:report",
+  "kind": "control",
+  "name": "Key: Lines and marks (1 mark)",
+  "where": "main map › Key › with the 2016 story’s marker",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:key:satellite",
+  "kind": "control",
+  "name": "Key: Satellite pictures (4 marks)",
+  "where": "main map › Key › in Satellite pictures",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:key:sinks",
+  "kind": "control",
+  "name": "Key: Lines and marks (2 marks)",
+  "where": "main map › Key › with the sinkholes on",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:key:soil",
+  "kind": "control",
+  "name": "Key: Soil colors (4 marks)",
+  "where": "main map › Key › in the view “Soil colors”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:key:surface",
+  "kind": "control",
+  "name": "Key: How to read this picture (1 mark)",
+  "where": "main map › Key › in the view “Treetops and roofs”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:key:survey",
+  "kind": "control",
+  "name": "Key: The surveyors’ map (2 marks)",
+  "where": "main map › Key › in the view “The surveyors’ map”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:key:tornado",
+  "kind": "control",
+  "name": "Key: Lines and marks (1 mark)",
+  "where": "main map › Key › with the tornado line on",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:key:track",
+  "kind": "control",
+  "name": "Key: Lines and marks (1 mark)",
+  "where": "main map › Key › with “Recorded route” on",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:key:trails",
+  "kind": "control",
+  "name": "Key: How to read this picture (4 marks)",
+  "where": "main map › Key › in the view “Hidden trails”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:key:water",
+  "kind": "control",
+  "name": "Key: Follow the water (6 marks)",
+  "where": "main map › Key › in the view “Follow the water”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:key:when-taken",
+  "kind": "control",
+  "name": "Key: When it was taken",
+  "where": "main map › Key › for 2 pictures whose date is in doubt",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:keyboard:arrows",
+  "kind": "control",
+  "name": "Keyboard: arrow keys move the map",
+  "where": "main map › with the map focused",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:keyboard:enter",
+  "kind": "control",
+  "name": "Keyboard: Enter taps the middle of the map",
+  "where": "main map › with the map focused",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:keyboard:escape",
+  "kind": "control",
+  "name": "Keyboard: Escape closes the words on the map, then the open panel",
+  "where": "main map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:keyboard:zoom",
+  "kind": "control",
+  "name": "Keyboard: plus and minus zoom the map",
+  "where": "main map › with the map focused",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:legend-button",
+  "kind": "control",
+  "name": "Key: the name of the picture on the map, and what it shows",
+  "where": "main map › What this picture shows",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:map",
+  "kind": "control",
+  "name": "The map itself: Arrow keys move it, plus and minus zoom, and Enter taps the middle.",
+  "where": "main map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:more",
+  "kind": "control",
+  "name": "More views and map details",
+  "where": "main map › Menu › Explore the land",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:next",
+  "kind": "control",
+  "name": "Later photo",
+  "where": "main map › Menu › Through the years",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:north",
+  "kind": "control",
+  "name": "North is up",
+  "where": "main map › Move the map (flat map)",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:play",
+  "kind": "control",
+  "name": "▶ Play the years",
+  "where": "main map › Menu › Through the years",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:play:runs",
+  "kind": "control",
+  "name": "Play the years: steps through the photos, and the button becomes Pause",
+  "where": "main map › Through the years",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:prev",
+  "kind": "control",
+  "name": "Earlier photo",
+  "where": "main map › Menu › Through the years",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:slider",
+  "kind": "control",
+  "name": "Photo year",
+  "where": "main map › Menu › Through the years",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:storms-start",
+  "kind": "control",
+  "name": "Storms and floods",
+  "where": "main map › Menu › Discover the past",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:tour-back",
+  "kind": "control",
+  "name": "Back",
+  "where": "main map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:tour-close",
+  "kind": "control",
+  "name": "Close these cards",
+  "where": "main map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:tour-more",
+  "kind": "control",
+  "name": "Details and sources",
+  "where": "main map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:tour-next",
+  "kind": "control",
+  "name": "Next",
+  "where": "main map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:tour-start",
+  "kind": "control",
+  "name": "Take the tour",
+  "where": "main map › Menu › Discover the past",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:trip",
+  "kind": "control",
+  "name": "Hills along the route",
+  "where": "main map › Menu › Explore the trails",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:trouble-close",
+  "kind": "control",
+  "name": "Close this message",
+  "where": "main map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:zoom-in",
+  "kind": "control",
+  "name": "Zoom in",
+  "where": "main map › Move the map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "control:zoom-out",
+  "kind": "control",
+  "name": "Zoom out",
+  "where": "main map › Move the map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool:change",
+  "kind": "tool",
+  "name": "Where woods changed",
+  "where": "main map › Through the years",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool:cover-tap",
+  "kind": "tool",
+  "name": "Tap a spot for its land cover now and before",
+  "where": "main map › Soil colors, with “Show what grows there”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool:crops",
+  "kind": "tool",
+  "name": "Crop history",
+  "where": "main map › Explore the land › More views and map details, beside Soil colors",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool:satellite",
+  "kind": "tool",
+  "name": "Satellite pictures",
+  "where": "main map › Through the years",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool:sink-tap",
+  "kind": "tool",
+  "name": "Tap a sinkhole for its size",
+  "where": "main map › with the sinkholes on",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool:soil-tap",
+  "kind": "tool",
+  "name": "Tap a spot for the soil’s name, colors and corn rating",
+  "where": "main map › Soil colors",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool:tornado-tap",
+  "kind": "tool",
+  "name": "Tap the tornado line for what is known",
+  "where": "main map › with the tornado line on",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool:trip",
+  "kind": "tool",
+  "name": "Hills along the route",
+  "where": "main map › Explore the trails",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool:water-drop",
+  "kind": "tool",
+  "name": "Tap the map to let a drop of rain go",
+  "where": "main map › Follow the water",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:back-to-the-photos",
+  "kind": "tool-part",
+  "name": "Back to the photos",
+  "where": "main map › Where woods changed",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:date:1930s",
+  "kind": "tool-part",
+  "name": "1930s (less certain)",
+  "where": "main map › Where woods changed › Pick two dates",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:date:1950s",
+  "kind": "tool-part",
+  "name": "1950s",
+  "where": "main map › Where woods changed › Pick two dates",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:date:1960s",
+  "kind": "tool-part",
+  "name": "1960s",
+  "where": "main map › Where woods changed › Pick two dates",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:date:1970s",
+  "kind": "tool-part",
+  "name": "1970s",
+  "where": "main map › Where woods changed › Pick two dates",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:date:2006",
+  "kind": "tool-part",
+  "name": "2006",
+  "where": "main map › Where woods changed › Pick two dates",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:date:2014",
+  "kind": "tool-part",
+  "name": "2014",
+  "where": "main map › Where woods changed › Pick two dates",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:date:2021",
+  "kind": "tool-part",
+  "name": "2021",
+  "where": "main map › Where woods changed › Pick two dates",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:date:2025",
+  "kind": "tool-part",
+  "name": "2025",
+  "where": "main map › Where woods changed › Pick two dates",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:default",
+  "kind": "tool-part",
+  "name": "Opens on 1950s to 2025",
+  "where": "main map › Where woods changed",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:earlier-date",
+  "kind": "tool-part",
+  "name": "Earlier date",
+  "where": "main map › Where woods changed › Pick two dates",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:earlier-photo",
+  "kind": "tool-part",
+  "name": "The earlier photo",
+  "where": "main map › Where woods changed › Picture on the map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:how-sure-is-this",
+  "kind": "tool-part",
+  "name": "How sure is this?",
+  "where": "main map › Where woods changed",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:later-date",
+  "kind": "tool-part",
+  "name": "Later date",
+  "where": "main map › Where woods changed › Pick two dates",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:later-photo",
+  "kind": "tool-part",
+  "name": "The later photo",
+  "where": "main map › Where woods changed › Picture on the map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:less-certain",
+  "kind": "tool-part",
+  "name": "Less certain",
+  "where": "main map › Where woods changed",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:not-compared",
+  "kind": "tool-part",
+  "name": "Not compared",
+  "where": "main map › Where woods changed",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:pair:1930s|1950s",
+  "kind": "tool-part",
+  "name": "1930s to 1950s",
+  "where": "main map › Where woods changed › Pick two dates",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:pair:1930s|1960s",
+  "kind": "tool-part",
+  "name": "1930s to 1960s",
+  "where": "main map › Where woods changed › Pick two dates",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:pair:1930s|1970s",
+  "kind": "tool-part",
+  "name": "1930s to 1970s",
+  "where": "main map › Where woods changed › Pick two dates",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:pair:1930s|2006",
+  "kind": "tool-part",
+  "name": "1930s to 2006",
+  "where": "main map › Where woods changed › Pick two dates",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:pair:1930s|2014",
+  "kind": "tool-part",
+  "name": "1930s to 2014",
+  "where": "main map › Where woods changed › Pick two dates",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:pair:1930s|2021",
+  "kind": "tool-part",
+  "name": "1930s to 2021",
+  "where": "main map › Where woods changed › Pick two dates",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:pair:1930s|2025",
+  "kind": "tool-part",
+  "name": "1930s to 2025",
+  "where": "main map › Where woods changed › Pick two dates",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:pair:1950s|1960s",
+  "kind": "tool-part",
+  "name": "1950s to 1960s",
+  "where": "main map › Where woods changed › Pick two dates",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:pair:1950s|1970s",
+  "kind": "tool-part",
+  "name": "1950s to 1970s",
+  "where": "main map › Where woods changed › Pick two dates",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:pair:1950s|2006",
+  "kind": "tool-part",
+  "name": "1950s to 2006",
+  "where": "main map › Where woods changed › Pick two dates",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:pair:1950s|2014",
+  "kind": "tool-part",
+  "name": "1950s to 2014",
+  "where": "main map › Where woods changed › Pick two dates",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:pair:1950s|2021",
+  "kind": "tool-part",
+  "name": "1950s to 2021",
+  "where": "main map › Where woods changed › Pick two dates",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:pair:1950s|2025",
+  "kind": "tool-part",
+  "name": "1950s to 2025",
+  "where": "main map › Where woods changed › Pick two dates",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:pair:1960s|1970s",
+  "kind": "tool-part",
+  "name": "1960s to 1970s",
+  "where": "main map › Where woods changed › Pick two dates",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:pair:1960s|2006",
+  "kind": "tool-part",
+  "name": "1960s to 2006",
+  "where": "main map › Where woods changed › Pick two dates",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:pair:1960s|2014",
+  "kind": "tool-part",
+  "name": "1960s to 2014",
+  "where": "main map › Where woods changed › Pick two dates",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:pair:1960s|2021",
+  "kind": "tool-part",
+  "name": "1960s to 2021",
+  "where": "main map › Where woods changed › Pick two dates",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:pair:1960s|2025",
+  "kind": "tool-part",
+  "name": "1960s to 2025",
+  "where": "main map › Where woods changed › Pick two dates",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:pair:1970s|2006",
+  "kind": "tool-part",
+  "name": "1970s to 2006",
+  "where": "main map › Where woods changed › Pick two dates",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:pair:1970s|2014",
+  "kind": "tool-part",
+  "name": "1970s to 2014",
+  "where": "main map › Where woods changed › Pick two dates",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:pair:1970s|2021",
+  "kind": "tool-part",
+  "name": "1970s to 2021",
+  "where": "main map › Where woods changed › Pick two dates",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:pair:1970s|2025",
+  "kind": "tool-part",
+  "name": "1970s to 2025",
+  "where": "main map › Where woods changed › Pick two dates",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:pair:2006|2014",
+  "kind": "tool-part",
+  "name": "2006 to 2014",
+  "where": "main map › Where woods changed › Pick two dates",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:pair:2006|2021",
+  "kind": "tool-part",
+  "name": "2006 to 2021",
+  "where": "main map › Where woods changed › Pick two dates",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:pair:2006|2025",
+  "kind": "tool-part",
+  "name": "2006 to 2025",
+  "where": "main map › Where woods changed › Pick two dates",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:pair:2014|2021",
+  "kind": "tool-part",
+  "name": "2014 to 2021",
+  "where": "main map › Where woods changed › Pick two dates",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:pair:2014|2025",
+  "kind": "tool-part",
+  "name": "2014 to 2025",
+  "where": "main map › Where woods changed › Pick two dates",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:pair:2021|2025",
+  "kind": "tool-part",
+  "name": "2021 to 2025",
+  "where": "main map › Where woods changed › Pick two dates",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:pick-two-dates",
+  "kind": "tool-part",
+  "name": "Pick two dates",
+  "where": "main map › Where woods changed",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:tap",
+  "kind": "tool-part",
+  "name": "Tap any spot on the map to read its history",
+  "where": "main map › Where woods changed › When did it change?",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:too-close-to-call",
+  "kind": "tool-part",
+  "name": "Too close to call",
+  "where": "main map › Where woods changed",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:what-changed",
+  "kind": "tool-part",
+  "name": "What changed",
+  "where": "main map › Where woods changed › Picture on the map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:when-did-it-change",
+  "kind": "tool-part",
+  "name": "When did it change?",
+  "where": "main map › Where woods changed",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:woods-both-times",
+  "kind": "tool-part",
+  "name": "Woods both times",
+  "where": "main map › Where woods changed",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:woods-gained",
+  "kind": "tool-part",
+  "name": "Woods gained",
+  "where": "main map › Where woods changed",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:change:woods-lost",
+  "kind": "tool-part",
+  "name": "Woods lost",
+  "where": "main map › Where woods changed",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:back-to-the-whole-farm",
+  "kind": "tool-part",
+  "name": "Back to the whole farm",
+  "where": "main map › Crop history",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:close",
+  "kind": "tool-part",
+  "name": "Close",
+  "where": "main map › Crop history",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:earlier-year",
+  "kind": "tool-part",
+  "name": "Earlier year",
+  "where": "main map › Crop history",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:field:1",
+  "kind": "tool-part",
+  "name": "Show: Field 1",
+  "where": "main map › Crop history › Show, or a tap on the field",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:field:2",
+  "kind": "tool-part",
+  "name": "Show: Field 2",
+  "where": "main map › Crop history › Show, or a tap on the field",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:field:3",
+  "kind": "tool-part",
+  "name": "Show: Field 3",
+  "where": "main map › Crop history › Show, or a tap on the field",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:field:4",
+  "kind": "tool-part",
+  "name": "Show: Field 4",
+  "where": "main map › Crop history › Show, or a tap on the field",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:field:5",
+  "kind": "tool-part",
+  "name": "Show: Field 5",
+  "where": "main map › Crop history › Show, or a tap on the field",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:field:6",
+  "kind": "tool-part",
+  "name": "Show: Field 6",
+  "where": "main map › Crop history › Show, or a tap on the field",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:field:7",
+  "kind": "tool-part",
+  "name": "Show: Field 7",
+  "where": "main map › Crop history › Show, or a tap on the field",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:field:8",
+  "kind": "tool-part",
+  "name": "Show: Field 8",
+  "where": "main map › Crop history › Show, or a tap on the field",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:field:9",
+  "kind": "tool-part",
+  "name": "Show: Field 9",
+  "where": "main map › Crop history › Show, or a tap on the field",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:field:10",
+  "kind": "tool-part",
+  "name": "Show: Field 10",
+  "where": "main map › Crop history › Show, or a tap on the field",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:field:11",
+  "kind": "tool-part",
+  "name": "Show: Field 11",
+  "where": "main map › Crop history › Show, or a tap on the field",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:field:12",
+  "kind": "tool-part",
+  "name": "Show: Field 12",
+  "where": "main map › Crop history › Show, or a tap on the field",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:field:13",
+  "kind": "tool-part",
+  "name": "Show: Field 13",
+  "where": "main map › Crop history › Show, or a tap on the field",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:field:14",
+  "kind": "tool-part",
+  "name": "Show: Field 14",
+  "where": "main map › Crop history › Show, or a tap on the field",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:field:15",
+  "kind": "tool-part",
+  "name": "Show: Field 15",
+  "where": "main map › Crop history › Show, or a tap on the field",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:field:16",
+  "kind": "tool-part",
+  "name": "Show: Field 16",
+  "where": "main map › Crop history › Show, or a tap on the field",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:field:17",
+  "kind": "tool-part",
+  "name": "Show: Field 17",
+  "where": "main map › Crop history › Show, or a tap on the field",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:field:18",
+  "kind": "tool-part",
+  "name": "Show: Field 18",
+  "where": "main map › Crop history › Show, or a tap on the field",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:field:19",
+  "kind": "tool-part",
+  "name": "Show: Field 19",
+  "where": "main map › Crop history › Show, or a tap on the field",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:field:20",
+  "kind": "tool-part",
+  "name": "Show: Field 20",
+  "where": "main map › Crop history › Show, or a tap on the field",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:field:21",
+  "kind": "tool-part",
+  "name": "Show: Field 21",
+  "where": "main map › Crop history › Show, or a tap on the field",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:field:whole",
+  "kind": "tool-part",
+  "name": "Show: Whole farm",
+  "where": "main map › Crop history › Show",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:how-this-was-made",
+  "kind": "tool-part",
+  "name": "How this was made",
+  "where": "main map › Crop history",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:later-year",
+  "kind": "tool-part",
+  "name": "Later year",
+  "where": "main map › Crop history",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:show",
+  "kind": "tool-part",
+  "name": "Show",
+  "where": "main map › Crop history",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:strip",
+  "kind": "tool-part",
+  "name": "The chosen field year by year: 26 squares that set the year",
+  "where": "main map › Crop history › a field",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:tap",
+  "kind": "tool-part",
+  "name": "Tap a field on the map to see its own history",
+  "where": "main map › Crop history",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:year-of-the-crop-map",
+  "kind": "tool-part",
+  "name": "Year of the crop map",
+  "where": "main map › Crop history",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:year:2000",
+  "kind": "tool-part",
+  "name": "Crop map of 2000",
+  "where": "main map › Crop history › Year of the crop map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:year:2001",
+  "kind": "tool-part",
+  "name": "Crop map of 2001",
+  "where": "main map › Crop history › Year of the crop map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:year:2002",
+  "kind": "tool-part",
+  "name": "Crop map of 2002",
+  "where": "main map › Crop history › Year of the crop map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:year:2003",
+  "kind": "tool-part",
+  "name": "Crop map of 2003",
+  "where": "main map › Crop history › Year of the crop map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:year:2004",
+  "kind": "tool-part",
+  "name": "Crop map of 2004",
+  "where": "main map › Crop history › Year of the crop map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:year:2005",
+  "kind": "tool-part",
+  "name": "Crop map of 2005",
+  "where": "main map › Crop history › Year of the crop map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:year:2006",
+  "kind": "tool-part",
+  "name": "Crop map of 2006",
+  "where": "main map › Crop history › Year of the crop map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:year:2007",
+  "kind": "tool-part",
+  "name": "Crop map of 2007",
+  "where": "main map › Crop history › Year of the crop map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:year:2008",
+  "kind": "tool-part",
+  "name": "Crop map of 2008",
+  "where": "main map › Crop history › Year of the crop map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:year:2009",
+  "kind": "tool-part",
+  "name": "Crop map of 2009",
+  "where": "main map › Crop history › Year of the crop map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:year:2010",
+  "kind": "tool-part",
+  "name": "Crop map of 2010",
+  "where": "main map › Crop history › Year of the crop map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:year:2011",
+  "kind": "tool-part",
+  "name": "Crop map of 2011",
+  "where": "main map › Crop history › Year of the crop map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:year:2012",
+  "kind": "tool-part",
+  "name": "Crop map of 2012",
+  "where": "main map › Crop history › Year of the crop map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:year:2013",
+  "kind": "tool-part",
+  "name": "Crop map of 2013",
+  "where": "main map › Crop history › Year of the crop map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:year:2014",
+  "kind": "tool-part",
+  "name": "Crop map of 2014",
+  "where": "main map › Crop history › Year of the crop map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:year:2015",
+  "kind": "tool-part",
+  "name": "Crop map of 2015",
+  "where": "main map › Crop history › Year of the crop map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:year:2016",
+  "kind": "tool-part",
+  "name": "Crop map of 2016",
+  "where": "main map › Crop history › Year of the crop map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:year:2017",
+  "kind": "tool-part",
+  "name": "Crop map of 2017",
+  "where": "main map › Crop history › Year of the crop map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:year:2018",
+  "kind": "tool-part",
+  "name": "Crop map of 2018",
+  "where": "main map › Crop history › Year of the crop map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:year:2019",
+  "kind": "tool-part",
+  "name": "Crop map of 2019",
+  "where": "main map › Crop history › Year of the crop map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:year:2020",
+  "kind": "tool-part",
+  "name": "Crop map of 2020",
+  "where": "main map › Crop history › Year of the crop map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:year:2021",
+  "kind": "tool-part",
+  "name": "Crop map of 2021",
+  "where": "main map › Crop history › Year of the crop map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:year:2022",
+  "kind": "tool-part",
+  "name": "Crop map of 2022",
+  "where": "main map › Crop history › Year of the crop map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:year:2023",
+  "kind": "tool-part",
+  "name": "Crop map of 2023",
+  "where": "main map › Crop history › Year of the crop map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:year:2024",
+  "kind": "tool-part",
+  "name": "Crop map of 2024",
+  "where": "main map › Crop history › Year of the crop map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:crops:year:2025",
+  "kind": "tool-part",
+  "name": "Crop map of 2025",
+  "where": "main map › Crop history › Year of the crop map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:satellite:back-to-the-aerial-photos",
+  "kind": "tool-part",
+  "name": "Back to the aerial photos",
+  "where": "main map › Satellite pictures",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:satellite:before-and-after-the-1987-tornado",
+  "kind": "tool-part",
+  "name": "Before and after the 1987 tornado",
+  "where": "main map › Satellite pictures",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:satellite:compare-two-dates",
+  "kind": "tool-part",
+  "name": "Compare two dates",
+  "where": "main map › Satellite pictures",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:satellite:comparison:tornado-1987",
+  "kind": "tool-part",
+  "name": "Before and after the 1987 tornado",
+  "where": "main map › Satellite pictures",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:satellite:date-of-the-satellite-picture",
+  "kind": "tool-part",
+  "name": "Date of the satellite picture",
+  "where": "main map › Satellite pictures",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:satellite:first-date",
+  "kind": "tool-part",
+  "name": "First date",
+  "where": "main map › Satellite pictures",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:satellite:flip",
+  "kind": "tool-part",
+  "name": "Compare two dates: two buttons flip the map between the pictures",
+  "where": "main map › Satellite pictures › Compare two dates",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:satellite:next-picture",
+  "kind": "tool-part",
+  "name": "Next picture",
+  "where": "main map › Satellite pictures",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:satellite:play",
+  "kind": "tool-part",
+  "name": "Play",
+  "where": "main map › Satellite pictures",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:satellite:previous-picture",
+  "kind": "tool-part",
+  "name": "Previous picture",
+  "where": "main map › Satellite pictures",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:satellite:scene:1982-11-15",
+  "kind": "tool-part",
+  "name": "November 15, 1982",
+  "where": "main map › Satellite pictures › Winter views and “Compare two dates”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:satellite:scene:1983-01-27",
+  "kind": "tool-part",
+  "name": "January 27, 1983",
+  "where": "main map › Satellite pictures › Winter views and “Compare two dates”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:satellite:scene:1984-07-07",
+  "kind": "tool-part",
+  "name": "July 7, 1984",
+  "where": "main map › Satellite pictures › slider and “Compare two dates”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:satellite:scene:1985-08-11",
+  "kind": "tool-part",
+  "name": "August 11, 1985",
+  "where": "main map › Satellite pictures › slider and “Compare two dates”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:satellite:scene:1986-09-08",
+  "kind": "tool-part",
+  "name": "September 8, 1986",
+  "where": "main map › Satellite pictures › slider and “Compare two dates”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:satellite:scene:1987-07-16",
+  "kind": "tool-part",
+  "name": "July 16, 1987",
+  "where": "main map › Satellite pictures › slider and “Compare two dates”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:satellite:scene:1987-08-01",
+  "kind": "tool-part",
+  "name": "August 1, 1987",
+  "where": "main map › Satellite pictures › slider and “Compare two dates”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:satellite:scene:1988-08-28",
+  "kind": "tool-part",
+  "name": "August 28, 1988",
+  "where": "main map › Satellite pictures › slider and “Compare two dates”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:satellite:scene:1989-07-05",
+  "kind": "tool-part",
+  "name": "July 5, 1989",
+  "where": "main map › Satellite pictures › slider and “Compare two dates”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:satellite:scene:1990-07-01",
+  "kind": "tool-part",
+  "name": "July 1, 1990",
+  "where": "main map › Satellite pictures › slider and “Compare two dates”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:satellite:scene:1991-08-12",
+  "kind": "tool-part",
+  "name": "August 12, 1991",
+  "where": "main map › Satellite pictures › slider and “Compare two dates”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:satellite:scene:1992-08-23",
+  "kind": "tool-part",
+  "name": "August 23, 1992 (hazy)",
+  "where": "main map › Satellite pictures › slider and “Compare two dates”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:satellite:scene:1993-06-14",
+  "kind": "tool-part",
+  "name": "June 14, 1993",
+  "where": "main map › Satellite pictures › slider and “Compare two dates”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:satellite:scene:1994-07-28",
+  "kind": "tool-part",
+  "name": "July 28, 1994 (hazy)",
+  "where": "main map › Satellite pictures › slider and “Compare two dates”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:satellite:scene:1995-09-01",
+  "kind": "tool-part",
+  "name": "September 1, 1995",
+  "where": "main map › Satellite pictures › slider and “Compare two dates”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:satellite:scene:1996-06-15",
+  "kind": "tool-part",
+  "name": "June 15, 1996",
+  "where": "main map › Satellite pictures › slider and “Compare two dates”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:satellite:scene:1997-08-05",
+  "kind": "tool-part",
+  "name": "August 5, 1997",
+  "where": "main map › Satellite pictures › slider and “Compare two dates”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:satellite:scene:1998-06-28",
+  "kind": "tool-part",
+  "name": "June 28, 1998",
+  "where": "main map › Satellite pictures › slider and “Compare two dates”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:satellite:scene:1999-07-25",
+  "kind": "tool-part",
+  "name": "July 25, 1999",
+  "where": "main map › Satellite pictures › slider and “Compare two dates”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:satellite:scene:2000-06-09",
+  "kind": "tool-part",
+  "name": "June 9, 2000",
+  "where": "main map › Satellite pictures › slider and “Compare two dates”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:satellite:scene:2001-08-08",
+  "kind": "tool-part",
+  "name": "August 8, 2001",
+  "where": "main map › Satellite pictures › slider and “Compare two dates”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:satellite:scene:2002-08-18",
+  "kind": "tool-part",
+  "name": "August 18, 2002",
+  "where": "main map › Satellite pictures › slider and “Compare two dates”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:satellite:scene:2003-09-23",
+  "kind": "tool-part",
+  "name": "September 23, 2003",
+  "where": "main map › Satellite pictures › slider and “Compare two dates”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:satellite:second-date",
+  "kind": "tool-part",
+  "name": "Second date",
+  "where": "main map › Satellite pictures",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:satellite:winter-views",
+  "kind": "tool-part",
+  "name": "Winter views",
+  "where": "main map › Satellite pictures",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:trip:follow",
+  "kind": "tool-part",
+  "name": "Follow",
+  "where": "main map › Hills along the route",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:trip:hide-the-recorded-route-panel",
+  "kind": "tool-part",
+  "name": "Hide the recorded route panel",
+  "where": "main map › Hills along the route",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:trip:key-and-facts",
+  "kind": "tool-part",
+  "name": "Key and facts",
+  "where": "main map › Hills along the route",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:trip:place-along-the-recorded-route-in-miles-arrow-ke",
+  "kind": "tool-part",
+  "name": "Place along the recorded route, in miles. Arrow keys move along it.",
+  "where": "main map › Hills along the route",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:trip:play",
+  "kind": "tool-part",
+  "name": "Play",
+  "where": "main map › Hills along the route",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:trip:playback-speed",
+  "kind": "tool-part",
+  "name": "Playback speed",
+  "where": "main map › Hills along the route",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:trip:restart",
+  "kind": "tool-part",
+  "name": "Restart",
+  "where": "main map › Hills along the route",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "tool-part:trip:steepest",
+  "kind": "tool-part",
+  "name": "Steepest hills: 6 places to jump to",
+  "where": "main map › Hills along the route › Key and facts",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "card:facts:1",
+  "kind": "card",
+  "name": "People have lived in what is now Iowa…",
+  "where": "main map › Discover the past › Facts about this land, card 1 of 14",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "card:facts:2",
+  "kind": "card",
+  "name": "In an 1832 treaty the United States took…",
+  "where": "main map › Discover the past › Facts about this land, card 2 of 14",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "card:facts:3",
+  "kind": "card",
+  "name": "The Ho-Chunk gave up this land in an…",
+  "where": "main map › Discover the past › Facts about this land, card 3 of 14",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "card:facts:4",
+  "kind": "card",
+  "name": "The government surveyors’ plats of this land are…",
+  "where": "main map › Discover the past › Facts about this land, card 4 of 14",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "card:facts:5",
+  "kind": "card",
+  "name": "Most of the rock under the soil is…",
+  "where": "main map › Discover the past › Facts about this land, card 5 of 14",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "card:facts:6",
+  "kind": "card",
+  "name": "The surveyors of the 1840s noticed the sinkholes…",
+  "where": "main map › Discover the past › Facts about this land, card 6 of 14",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "card:facts:7",
+  "kind": "card",
+  "name": "Based on the shape of the land, about…",
+  "where": "main map › Discover the past › Facts about this land, card 7 of 14",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "card:facts:8",
+  "kind": "card",
+  "name": "Two soils cover 69% of the farm: Downs…",
+  "where": "main map › Discover the past › Facts about this land, card 8 of 14",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "card:facts:9",
+  "kind": "card",
+  "name": "The soil survey splits the farm into 25…",
+  "where": "main map › Discover the past › Facts about this land, card 9 of 14",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "card:facts:10",
+  "kind": "card",
+  "name": "The national land-cover map for 2024 puts 56%…",
+  "where": "main map › Discover the past › Facts about this land, card 10 of 14",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "card:facts:11",
+  "kind": "card",
+  "name": "Limestone was quarried here. The 1981 map marks…",
+  "where": "main map › Discover the past › Facts about this land, card 11 of 14",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "card:facts:12",
+  "kind": "card",
+  "name": "At about 7:10 in the evening of July…",
+  "where": "main map › Discover the past › Facts about this land, card 12 of 14",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "card:facts:13",
+  "kind": "card",
+  "name": "The laser survey of April 2020 measured how…",
+  "where": "main map › Discover the past › Facts about this land, card 13 of 14",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "card:facts:14",
+  "kind": "card",
+  "name": "The lowest ground on the farm is about…",
+  "where": "main map › Discover the past › Facts about this land, card 14 of 14",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "card:tour:1",
+  "kind": "card",
+  "name": "This is the farm on August 30, 2023.…",
+  "where": "main map › Discover the past › Take the tour, card 1 of 8",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "card:tour:2",
+  "kind": "card",
+  "name": "The same land in the 1930s, photographed from…",
+  "where": "main map › Discover the past › Take the tour, card 2 of 8",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "card:tour:3",
+  "kind": "card",
+  "name": "Then and now. Drag the white handle from…",
+  "where": "main map › Discover the past › Take the tour, card 3 of 8",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "card:tour:4",
+  "kind": "card",
+  "name": "Back in the woods, the leaves hide everything…",
+  "where": "main map › Discover the past › Take the tour, card 4 of 8",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "card:tour:5",
+  "kind": "card",
+  "name": "But a laser survey, flown before the leaves…",
+  "where": "main map › Discover the past › Take the tour, card 5 of 8",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "card:tour:6",
+  "kind": "card",
+  "name": "The blue outlines are sinkholes mapped by the…",
+  "where": "main map › Discover the past › Take the tour, card 6 of 8",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "card:tour:7",
+  "kind": "card",
+  "name": "A map of this land printed in 1906.…",
+  "where": "main map › Discover the past › Take the tour, card 7 of 8",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "card:tour:8",
+  "kind": "card",
+  "name": "That is the tour. Slide the year, try…",
+  "where": "main map › Discover the past › Take the tour, card 8 of 8",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "story:1",
+  "kind": "story",
+  "name": "1987 tornado, July 29: The tornado near Waukon",
+  "where": "main map › Discover the past › Storms and floods › 1987 tornado",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "story:1:details",
+  "kind": "story",
+  "name": "Details and sources (4 notes, 2 links)",
+  "where": "main map › Discover the past › Storms and floods › 1987 tornado",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "story:1:offer:line",
+  "kind": "story",
+  "name": "Dashed line",
+  "where": "main map › Discover the past › Storms and floods › 1987 tornado › Show on the map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "story:1:offer:satellite",
+  "kind": "story",
+  "name": "Satellite pictures, before and after",
+  "where": "main map › Discover the past › Storms and floods › 1987 tornado › Show on the map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "story:2",
+  "kind": "story",
+  "name": "2008 flood, June 8–9: The Upper Iowa River rises",
+  "where": "main map › Discover the past › Storms and floods › 2008 flood",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "story:2:details",
+  "kind": "story",
+  "name": "Details and sources (3 notes, 3 links)",
+  "where": "main map › Discover the past › Storms and floods › 2008 flood",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "story:2:offer:photo",
+  "kind": "story",
+  "name": "Later that summer",
+  "where": "main map › Discover the past › Storms and floods › 2008 flood › Show on the map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "story:3",
+  "kind": "story",
+  "name": "2016 flood, Aug. 23–24: Water over a nearby bridge",
+  "where": "main map › Discover the past › Storms and floods › 2016 flood",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "story:3:details",
+  "kind": "story",
+  "name": "Details and sources (3 notes, 4 links)",
+  "where": "main map › Discover the past › Storms and floods › 2016 flood",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "story:3:offer:place",
+  "kind": "story",
+  "name": "Approximate report location",
+  "where": "main map › Discover the past › Storms and floods › 2016 flood › Show on the map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "story:facts-card:offer:line",
+  "kind": "story",
+  "name": "Dashed line",
+  "where": "main map › Discover the past › Facts about this land, card 12 › Show on the map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "story:facts-card:offer:satellite",
+  "kind": "story",
+  "name": "Satellite pictures, before and after",
+  "where": "main map › Discover the past › Facts about this land, card 12 › Show on the map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "download:poster/sersland-farm-poster.pdf",
+  "kind": "download",
+  "name": "poster/sersland-farm-poster.pdf",
+  "where": "poster.html › Download to print (PDF)",
+  "seen": "static"
+ },
+ {
+  "id": "download:ribbon/sersland-farm-trail-ribbon.pdf",
+  "kind": "download",
+  "name": "ribbon/sersland-farm-trail-ribbon.pdf",
+  "where": "main map › Menu › Print and download › The trail, mile by mile (PDF, 25 pages); ribbon.html › Print it (PDF, 25 pages)",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "download:sersland-farm.gpx",
+  "kind": "download",
+  "name": "sersland-farm.gpx",
+  "where": "main map › Menu › Print and download › The trail for a GPS (GPX file)",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "download:traces/sersland-farm-traces-guide.pdf",
+  "kind": "download",
+  "name": "traces/sersland-farm-traces-guide.pdf",
+  "where": "main map › Menu › Print and download › Guide to Traces of the Past (PDF); traces.html › Discoveries › Print the guide",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "link:3d.html:index.html",
+  "kind": "link",
+  "name": "Open the flat map",
+  "where": "3d.html › Menu; 3d.html › when the model cannot be shown",
+  "seen": "static"
+ },
+ {
+  "id": "link:3d.html:ribbon.html",
+  "kind": "link",
+  "name": "See this place mile by mile",
+  "where": "3d.html › Fly along the trails",
+  "seen": "static"
+ },
+ {
+  "id": "link:3d.html:ribbon.html#mile=N",
+  "kind": "link",
+  "name": "See this place mile by mile",
+  "where": "3d.html › Fly along the trails",
+  "seen": "static"
+ },
+ {
+  "id": "link:address:3d.html#fly",
+  "kind": "link",
+  "name": "3d.html#fly starts the flight along the trails",
+  "where": "3d.html",
+  "seen": "static"
+ },
+ {
+  "id": "link:address:3d.html#fly=N",
+  "kind": "link",
+  "name": "3d.html#fly=N starts the flight at that mile",
+  "where": "3d.html",
+  "seen": "static"
+ },
+ {
+  "id": "link:address:fields.html?field=N",
+  "kind": "link",
+  "name": "fields.html?field=N shows one field’s record",
+  "where": "fields.html",
+  "seen": "static"
+ },
+ {
+  "id": "link:address:map#at",
+  "kind": "link",
+  "name": "Hand-over between the two maps: #at=LAT,LON,ZOOM opens that place",
+  "where": "index.html and maplibre.html; written by the button that swaps maps",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "link:address:map#hills",
+  "kind": "link",
+  "name": "Hand-over between the two maps: #hills starts with the hills standing up",
+  "where": "index.html and maplibre.html; written by the button that swaps maps",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "link:address:map#parcels",
+  "kind": "link",
+  "name": "Hand-over between the two maps: #parcels switches the property lines on",
+  "where": "index.html and maplibre.html; written by the button that swaps maps",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "link:address:map#photo",
+  "kind": "link",
+  "name": "Hand-over between the two maps: #photo=ID opens that year’s photo",
+  "where": "index.html and maplibre.html; written by the button that swaps maps",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "link:address:map#route",
+  "kind": "link",
+  "name": "Hand-over between the two maps: #route switches the recorded route on",
+  "where": "index.html and maplibre.html; written by the button that swaps maps",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "link:address:map#view",
+  "kind": "link",
+  "name": "Hand-over between the two maps: #view=ID opens that view",
+  "where": "index.html and maplibre.html; written by the button that swaps maps",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "link:address:ribbon.html#mile=N",
+  "kind": "link",
+  "name": "ribbon.html#mile=N opens the trail at that mile",
+  "where": "ribbon.html",
+  "seen": "static"
+ },
+ {
+  "id": "link:address:traces.html#N",
+  "kind": "link",
+  "name": "traces.html#N opens discovery N",
+  "where": "traces.html",
+  "seen": "static"
+ },
+ {
+  "id": "link:fields.html:fields.html?field=N",
+  "kind": "link",
+  "name": "Show: Field N",
+  "where": "fields.html › top bar › Show",
+  "seen": "static"
+ },
+ {
+  "id": "link:fields.html:index.html",
+  "kind": "link",
+  "name": "Back to the map",
+  "where": "fields.html › Field records",
+  "seen": "static"
+ },
+ {
+  "id": "link:map:3d.html",
+  "kind": "link",
+  "name": "3D model with trees",
+  "where": "main map › Menu › Explore the trails",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "link:map:3d.html#fly",
+  "kind": "link",
+  "name": "Fly along the trails in 3D",
+  "where": "main map › Menu › Explore the trails",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "link:map:3d.html#fly=N",
+  "kind": "link",
+  "name": "in 3D",
+  "where": "main map › Hills along the route › See this place",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "link:map:fields.html?field=N",
+  "kind": "link",
+  "name": "Print this field’s record",
+  "where": "main map › Crop history › a field",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "link:map:index.html",
+  "kind": "link",
+  "name": "Back to the flat map",
+  "where": "main map › Menu; main map › when the hills cannot be shown",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "link:map:maplibre.html",
+  "kind": "link",
+  "name": "See the hills in 3D",
+  "where": "main map › Menu",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "link:map:poster.html",
+  "kind": "link",
+  "name": "Wall poster",
+  "where": "main map › Menu › Print and download",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "link:map:ribbon.html",
+  "kind": "link",
+  "name": "The trail, mile by mile",
+  "where": "main map › Menu › Explore the trails",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "link:map:ribbon.html#mile=N",
+  "kind": "link",
+  "name": "mile by mile",
+  "where": "main map › Hills along the route › See this place",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "link:map:ribbon/sersland-farm-trail-ribbon.pdf",
+  "kind": "link",
+  "name": "The trail, mile by mile (PDF, 25 pages)",
+  "where": "main map › Menu › Print and download",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "link:map:sersland-farm.gpx",
+  "kind": "link",
+  "name": "The trail for a GPS (GPX file)",
+  "where": "main map › Menu › Print and download",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "link:map:traces.html",
+  "kind": "link",
+  "name": "Traces of the Past",
+  "where": "main map › Menu › Discover the past; main map › Where woods changed › How sure is this?",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "link:map:traces/sersland-farm-traces-guide.pdf",
+  "kind": "link",
+  "name": "Guide to Traces of the Past (PDF)",
+  "where": "main map › Menu › Print and download",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "link:poster.html:index.html",
+  "kind": "link",
+  "name": "← Back to the map",
+  "where": "poster.html",
+  "seen": "static"
+ },
+ {
+  "id": "link:poster.html:poster/sersland-farm-poster.pdf",
+  "kind": "link",
+  "name": "Download to print (PDF)",
+  "where": "poster.html",
+  "seen": "static"
+ },
+ {
+  "id": "link:ribbon.html:3d.html#fly=N",
+  "kind": "link",
+  "name": "Fly along here in 3D",
+  "where": "ribbon.html; ribbon.html › top bar",
+  "seen": "static"
+ },
+ {
+  "id": "link:ribbon.html:index.html",
+  "kind": "link",
+  "name": "← Back to the map",
+  "where": "ribbon.html",
+  "seen": "static"
+ },
+ {
+  "id": "link:ribbon.html:ribbon/sersland-farm-trail-ribbon.pdf",
+  "kind": "link",
+  "name": "Print it (PDF, 25 pages)",
+  "where": "ribbon.html",
+  "seen": "static"
+ },
+ {
+  "id": "link:story-1:https://www.ncei.noaa.gov/pub/data/swdi/stormevents/pub-pdf/storm_1987_07.pdf#page=41",
+  "kind": "link",
+  "name": "Read the original report",
+  "where": "main map › Discover the past › Storms and floods › 1987 tornado › Details and sources",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "link:story-1:https://www.weather.gov/arx/winneshiek",
+  "kind": "link",
+  "name": "National Weather Service tornado history",
+  "where": "main map › Discover the past › Storms and floods › 1987 tornado › Details and sources",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "link:story-2:https://www.mprnews.org/story/2008/06/11/sandbagged-levee-holds-in-iowa-protects-city",
+  "kind": "link",
+  "name": "See the Decorah flood photos",
+  "where": "main map › Discover the past › Storms and floods › 2008 flood › Details and sources",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "link:story-2:https://www.usgs.gov/publications/flood-june-8-9-2008-upper-iowa-river-northeast-iowa",
+  "kind": "link",
+  "name": "USGS flood study",
+  "where": "main map › Discover the past › Storms and floods › 2008 flood › Details and sources",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "link:story-2:https://www.weather.gov/arx/jun0808",
+  "kind": "link",
+  "name": "National Weather Service event record",
+  "where": "main map › Discover the past › Storms and floods › 2008 flood › Details and sources",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "link:story-3:https://mesonet.agron.iastate.edu/cgi-bin/request/gis/lsr.py?sts=2016-08-24T00:00Z&ets=2016-08-25T00:00Z&wfo=ARX&fmt=csv",
+  "kind": "link",
+  "name": "Iowa Environmental Mesonet archive of NWS reports (times are UTC)",
+  "where": "main map › Discover the past › Storms and floods › 2016 flood › Details and sources",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "link:story-3:https://www.kcrg.com/content/news/Trail-repairs-underway-in-Decorah-after-flash-flooding-391932291.html",
+  "kind": "link",
+  "name": "Read about the cleanup",
+  "where": "main map › Discover the past › Storms and floods › 2016 flood › Details and sources",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "link:story-3:https://www.usgs.gov/publications/flood-august-24-25-2016-upper-iowa-river-and-turkey-river-northeastern-iowa",
+  "kind": "link",
+  "name": "USGS flood study",
+  "where": "main map › Discover the past › Storms and floods › 2016 flood › Details and sources",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "link:story-3:https://www.weather.gov/arx/aug2416",
+  "kind": "link",
+  "name": "National Weather Service rainfall, radar and flood photos",
+  "where": "main map › Discover the past › Storms and floods › 2016 flood › Details and sources",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "link:traces.html:index.html",
+  "kind": "link",
+  "name": "← Back to the map",
+  "where": "traces.html › Discoveries",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "link:traces.html:traces.html#N",
+  "kind": "link",
+  "name": "a discovery by its number",
+  "where": "traces.html › the address follows the discovery that is open",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "link:traces.html:traces/sersland-farm-traces-guide.pdf",
+  "kind": "link",
+  "name": "Print the guide",
+  "where": "traces.html › Discoveries",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "message:3d.html:that-picture-did-not-load-check",
+  "kind": "message",
+  "name": "That picture did not load. Check your connection, then choose it again.",
+  "where": "3d.html",
+  "seen": "static"
+ },
+ {
+  "id": "message:3d.html:the-3d-model-did-not-load",
+  "kind": "message",
+  "name": "The 3D model did not load. Check your connection, then try again.",
+  "where": "3d.html",
+  "seen": "static"
+ },
+ {
+  "id": "message:3d.html:the-3d-model-stopped-this-can",
+  "kind": "message",
+  "name": "The 3D model stopped. This can happen when a device runs short of memory.",
+  "where": "3d.html",
+  "seen": "static"
+ },
+ {
+  "id": "message:3d.html:the-bare-ground-did-not-load",
+  "kind": "message",
+  "name": "The bare ground did not load. Check your connection, then try again.",
+  "where": "3d.html",
+  "seen": "static"
+ },
+ {
+  "id": "message:3d.html:the-photo-did-not-load-check",
+  "kind": "message",
+  "name": "The photo did not load. Check your connection, then try again.",
+  "where": "3d.html",
+  "seen": "static"
+ },
+ {
+  "id": "message:3d.html:this-device-cannot-show-the-3d",
+  "kind": "message",
+  "name": "This device cannot show the 3D model. Everything else is on the flat map.",
+  "where": "3d.html",
+  "seen": "static"
+ },
+ {
+  "id": "message:busy",
+  "kind": "message",
+  "name": "Loading…",
+  "where": "main map › while something slow is fetched",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "message:did-not-load:cover",
+  "kind": "message",
+  "name": "The land cover map did not load. Check your connection, then try again.",
+  "where": "main map › a message with “Try again”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "message:did-not-load:parcels",
+  "kind": "message",
+  "name": "The property lines did not load. Check your connection, then try again.",
+  "where": "main map › a message with “Try again”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "message:did-not-load:route",
+  "kind": "message",
+  "name": "The recorded route did not load. Check your connection, then try again.",
+  "where": "main map › a message with “Try again”, and the switch reads “Trails (could not load)”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "message:did-not-load:sinks",
+  "kind": "message",
+  "name": "The sinkholes did not load. Check your connection, then try again.",
+  "where": "main map › a message with “Try again”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "message:did-not-load:soils",
+  "kind": "message",
+  "name": "The soil names did not load. Check your connection, then try again.",
+  "where": "main map › a message with “Try again”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "message:did-not-load:space",
+  "kind": "message",
+  "name": "The satellite pictures did not load. Check your connection, then try again.",
+  "where": "main map › a message with “Try again”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "message:did-not-load:tool-change",
+  "kind": "message",
+  "name": "Where woods changed did not load. Check your connection, then try again.",
+  "where": "main map › a message with “Try again”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "message:did-not-load:tool-crops",
+  "kind": "message",
+  "name": "Crop history did not load. Check your connection, then try again.",
+  "where": "main map › a message with “Try again”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "message:did-not-load:tool-satellite",
+  "kind": "message",
+  "name": "Satellite pictures did not load. Check your connection, then try again.",
+  "where": "main map › a message with “Try again”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "message:did-not-load:tornado",
+  "kind": "message",
+  "name": "The tornado line did not load. Check your connection, then try again.",
+  "where": "main map › a message with “Try again”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "message:did-not-load:trip",
+  "kind": "message",
+  "name": "The trip did not load. Check your connection, then try again.",
+  "where": "main map › a message with “Try again”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "message:did-not-load:water",
+  "kind": "message",
+  "name": "The water map did not load. Check your connection, then try again.",
+  "where": "main map › a message with “Try again”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "message:fields.html:some-of-the-photo-did-not",
+  "kind": "message",
+  "name": "Some of the photo did not load. Check the connection and reload the page.",
+  "where": "fields.html",
+  "seen": "static"
+ },
+ {
+  "id": "message:fields.html:the-field-records-did-not-load",
+  "kind": "message",
+  "name": "The field records did not load. Check the connection and reload the page.",
+  "where": "fields.html",
+  "seen": "static"
+ },
+ {
+  "id": "message:here:away",
+  "kind": "message",
+  "name": "You are about N miles from the farm. The blue dot appears when you…",
+  "where": "main map › Where I am",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "message:here:denied",
+  "kind": "message",
+  "name": "Location is turned off for this page. Allow it in your browser’s settings, then…",
+  "where": "main map › Where I am",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "message:here:dot",
+  "kind": "message",
+  "name": "The blue dot is you, give or take N feet.",
+  "where": "main map › Where I am",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "message:here:finding",
+  "kind": "message",
+  "name": "Finding you…",
+  "where": "main map › Where I am",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "message:here:lost",
+  "kind": "message",
+  "name": "Your location could not be found just now. Try again under open sky.",
+  "where": "main map › Where I am",
+  "seen": "static"
+ },
+ {
+  "id": "message:here:none",
+  "kind": "message",
+  "name": "This device cannot tell this page where it is.",
+  "where": "main map › Where I am",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "message:here:old",
+  "kind": "message",
+  "name": "No new location for about N minutes. The gray dot is where you were…",
+  "where": "main map › Where I am",
+  "seen": "static"
+ },
+ {
+  "id": "message:here:rough",
+  "kind": "message",
+  "name": "Your location is rough right now: give or take N feet. Open sky helps.",
+  "where": "main map › Where I am",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "message:hills-lost",
+  "kind": "message",
+  "name": "The 3D picture stopped. This can happen when a device runs short of memory.",
+  "where": "main map › maplibre.html, when the graphics stop, with “Try again”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "message:no-hills",
+  "kind": "message",
+  "name": "This device cannot show the hills in 3D. Everything else is on the flat…",
+  "where": "main map › maplibre.html, when the device cannot draw the hills, with “Open the flat map”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "message:no-photos",
+  "kind": "message",
+  "name": "The aerial photos have not been added yet. The trails are shown on their…",
+  "where": "content.js only: no script uses it",
+  "seen": "static"
+ },
+ {
+  "id": "message:no-start",
+  "kind": "message",
+  "name": "The map did not load. Check your connection, then try again.",
+  "where": "main map › in the menu, when the map cannot start, with “Try again”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "message:poster.html:the-full-photo-did-not-load",
+  "kind": "message",
+  "name": "The full photo did not load. Check your connection, then try again.",
+  "where": "poster.html",
+  "seen": "static"
+ },
+ {
+  "id": "message:reload:3d.html",
+  "kind": "message",
+  "name": "The page did not finish loading. Reload the page",
+  "where": "3d.html › when a script or style sheet is missing",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "message:reload:fields.html",
+  "kind": "message",
+  "name": "The page did not finish loading. Reload the page",
+  "where": "fields.html › when a script or style sheet is missing",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "message:reload:index.html",
+  "kind": "message",
+  "name": "The page did not finish loading. Reload the page",
+  "where": "index.html › when a script or style sheet is missing",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "message:reload:maplibre.html",
+  "kind": "message",
+  "name": "The page did not finish loading. Reload the page",
+  "where": "maplibre.html › when a script or style sheet is missing",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "message:reload:ribbon.html",
+  "kind": "message",
+  "name": "The page did not finish loading. Reload the page",
+  "where": "ribbon.html › when a script or style sheet is missing",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "message:reload:traces.html",
+  "kind": "message",
+  "name": "The page did not finish loading. Reload the page",
+  "where": "traces.html › when a script or style sheet is missing",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "message:ribbon.html:the-ribbon-did-not-load-check",
+  "kind": "message",
+  "name": "The ribbon did not load. Check your connection, then try again.",
+  "where": "ribbon.html",
+  "seen": "static"
+ },
+ {
+  "id": "message:shifted-map",
+  "kind": "message",
+  "name": "Old map may be shifted. See Key.",
+  "where": "main map › beside the picture’s name, for an old map",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "message:shifted-photo",
+  "kind": "message",
+  "name": "Old photo may be shifted. See Key.",
+  "where": "main map › beside the picture’s name, for an old photo",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "message:spring-down",
+  "kind": "message",
+  "name": "The spring photo did not load. It needs an internet connection. Try again later.",
+  "where": "main map › when the spring photo cannot be fetched",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "message:tiles-down",
+  "kind": "message",
+  "name": "Some of this picture did not load.",
+  "where": "main map › when pieces of a picture are missing, with “Try again”",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "message:traces.html:location-is-turned-off-for-this",
+  "kind": "message",
+  "name": "Location is turned off for this page. Allow it in your browser’s settings, then…",
+  "where": "traces.html",
+  "seen": "static"
+ },
+ {
+  "id": "message:traces.html:the-discoveries-did-not-load-check",
+  "kind": "message",
+  "name": "The discoveries did not load. Check your connection and open the page again.",
+  "where": "traces.html",
+  "seen": "static"
+ },
+ {
+  "id": "message:traces.html:your-location-could-not-be-found",
+  "kind": "message",
+  "name": "Your location could not be found just now. Try again under open sky.",
+  "where": "traces.html",
+  "seen": "static"
+ },
+ {
+  "id": "data:3d/ground.png",
+  "kind": "data",
+  "name": "3d/ground.png",
+  "where": "read by 3d.html",
+  "seen": "static"
+ },
+ {
+  "id": "data:3d/height.png",
+  "kind": "data",
+  "name": "3d/height.png",
+  "where": "read by 3d.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:3d/lidar_canopy.jpg",
+  "kind": "data",
+  "name": "3d/lidar_canopy.jpg (Tree height)",
+  "where": "read by 3d.html",
+  "seen": "static"
+ },
+ {
+  "id": "data:3d/lidar_trails.jpg",
+  "kind": "data",
+  "name": "3d/lidar_trails.jpg (Hidden trails)",
+  "where": "read by 3d.html",
+  "seen": "static"
+ },
+ {
+  "id": "data:3d/naip_2023_nc.jpg",
+  "kind": "data",
+  "name": "3d/naip_2023_nc.jpg (Photo, 2023)",
+  "where": "read by 3d.html",
+  "seen": "static"
+ },
+ {
+  "id": "data:3d/naip_2023_small.webp",
+  "kind": "data",
+  "name": "3d/naip_2023_small.webp",
+  "where": "read by 3d.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:3d/naip_2025_nc.jpg",
+  "kind": "data",
+  "name": "3d/naip_2025_nc.jpg (Photo, 2025)",
+  "where": "read by 3d.html",
+  "seen": "static"
+ },
+ {
+  "id": "data:3d/scene.json",
+  "kind": "data",
+  "name": "3d/scene.json",
+  "where": "read by 3d.html",
+  "seen": "static"
+ },
+ {
+  "id": "data:data/change/cells.png",
+  "kind": "data",
+  "name": "data/change/cells.png",
+  "where": "read by index.html, maplibre.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:data/change/change.json",
+  "kind": "data",
+  "name": "data/change/change.json",
+  "where": "read by index.html, maplibre.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:data/crops/crops.json",
+  "kind": "data",
+  "name": "data/crops/crops.json",
+  "where": "read by fields.html, index.html, maplibre.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:data/flow.json",
+  "kind": "data",
+  "name": "data/flow.json",
+  "where": "read by index.html, maplibre.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:data/flow.png",
+  "kind": "data",
+  "name": "data/flow.png",
+  "where": "read by index.html, maplibre.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:data/landcover.json",
+  "kind": "data",
+  "name": "data/landcover.json",
+  "where": "read by index.html, maplibre.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:data/landcover.png",
+  "kind": "data",
+  "name": "data/landcover.png",
+  "where": "read by index.html, maplibre.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:data/parcels.geojson",
+  "kind": "data",
+  "name": "data/parcels.geojson",
+  "where": "read by index.html, maplibre.html, traces.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:data/profile.json",
+  "kind": "data",
+  "name": "data/profile.json",
+  "where": "read by index.html, maplibre.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:data/route.json",
+  "kind": "data",
+  "name": "data/route.json",
+  "where": "read by 3d.html, index.html, maplibre.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:data/satellite/*.webp",
+  "kind": "data",
+  "name": "23 satellite pictures",
+  "where": "read by index.html, maplibre.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:data/satellite/satellite.json",
+  "kind": "data",
+  "name": "data/satellite/satellite.json",
+  "where": "read by index.html, maplibre.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:data/sinkholes.geojson",
+  "kind": "data",
+  "name": "data/sinkholes.geojson",
+  "where": "read by index.html, maplibre.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:data/soils.geojson",
+  "kind": "data",
+  "name": "data/soils.geojson",
+  "where": "read by index.html, maplibre.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:data/stats.json",
+  "kind": "data",
+  "name": "data/stats.json",
+  "where": "read by 3d.html, index.html, maplibre.html, poster.html, ribbon.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:data/tornado.geojson",
+  "kind": "data",
+  "name": "data/tornado.geojson",
+  "where": "read by index.html, maplibre.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:data/traces.json",
+  "kind": "data",
+  "name": "data/traces.json",
+  "where": "read by traces.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:poster/1906.jpg",
+  "kind": "data",
+  "name": "poster/1906.jpg",
+  "where": "read by poster.html",
+  "seen": "static"
+ },
+ {
+  "id": "data:poster/1930s.jpg",
+  "kind": "data",
+  "name": "poster/1930s.jpg",
+  "where": "read by poster.html",
+  "seen": "static"
+ },
+ {
+  "id": "data:poster/farm_screen.webp",
+  "kind": "data",
+  "name": "poster/farm_screen.webp",
+  "where": "read by poster.html",
+  "seen": "static"
+ },
+ {
+  "id": "data:poster/farm.jpg",
+  "kind": "data",
+  "name": "poster/farm.jpg",
+  "where": "read by poster.html",
+  "seen": "static"
+ },
+ {
+  "id": "data:poster/ground.jpg",
+  "kind": "data",
+  "name": "poster/ground.jpg",
+  "where": "read by poster.html",
+  "seen": "static"
+ },
+ {
+  "id": "data:ribbon/ribbon.json",
+  "kind": "data",
+  "name": "ribbon/ribbon.json",
+  "where": "read by ribbon.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:ribbon/strip_*.webp",
+  "kind": "data",
+  "name": "25 strips of the trail",
+  "where": "read by ribbon.html",
+  "seen": "static"
+ },
+ {
+  "id": "data:sersland-farm.gpx",
+  "kind": "data",
+  "name": "sersland-farm.gpx",
+  "where": "read by traces.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:tiles/backdrop/",
+  "kind": "data",
+  "name": "tiles/backdrop/ (the country around the farm)",
+  "where": "read by index.html, maplibre.html, traces.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:tiles/glo_survey/",
+  "kind": "data",
+  "name": "tiles/glo_survey/ (The surveyors' map)",
+  "where": "read by index.html, maplibre.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:tiles/layers.json",
+  "kind": "data",
+  "name": "tiles/layers.json",
+  "where": "read by index.html, maplibre.html, traces.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:tiles/lidar_canopy/",
+  "kind": "data",
+  "name": "tiles/lidar_canopy/ (Canopy height)",
+  "where": "read by index.html, maplibre.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:tiles/lidar_ground/",
+  "kind": "data",
+  "name": "tiles/lidar_ground/ (Lidar ground)",
+  "where": "read by index.html, maplibre.html, traces.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:tiles/lidar_surface/",
+  "kind": "data",
+  "name": "tiles/lidar_surface/ (Lidar surface)",
+  "where": "read by index.html, maplibre.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:tiles/lidar_trails_50cm/",
+  "kind": "data",
+  "name": "tiles/lidar_trails_50cm/ (Trail relief 50 cm)",
+  "where": "read by index.html, maplibre.html, traces.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:tiles/lidar_trails/",
+  "kind": "data",
+  "name": "tiles/lidar_trails/ (Trail relief)",
+  "where": "read by index.html, maplibre.html",
+  "seen": "static"
+ },
+ {
+  "id": "data:tiles/naip_2004_nc/",
+  "kind": "data",
+  "name": "tiles/naip_2004_nc/ (2004)",
+  "where": "read by index.html, maplibre.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:tiles/naip_2005_nc/",
+  "kind": "data",
+  "name": "tiles/naip_2005_nc/ (2005)",
+  "where": "read by index.html, maplibre.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:tiles/naip_2006_nc/",
+  "kind": "data",
+  "name": "tiles/naip_2006_nc/ (2006)",
+  "where": "read by index.html, maplibre.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:tiles/naip_2007_nc/",
+  "kind": "data",
+  "name": "tiles/naip_2007_nc/ (2007)",
+  "where": "read by index.html, maplibre.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:tiles/naip_2008_nc/",
+  "kind": "data",
+  "name": "tiles/naip_2008_nc/ (2008)",
+  "where": "read by index.html, maplibre.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:tiles/naip_2009_nc/",
+  "kind": "data",
+  "name": "tiles/naip_2009_nc/ (2009)",
+  "where": "read by index.html, maplibre.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:tiles/naip_2010_nc/",
+  "kind": "data",
+  "name": "tiles/naip_2010_nc/ (2010)",
+  "where": "read by index.html, maplibre.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:tiles/naip_2011_nc/",
+  "kind": "data",
+  "name": "tiles/naip_2011_nc/ (2011)",
+  "where": "read by index.html, maplibre.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:tiles/naip_2013_nc/",
+  "kind": "data",
+  "name": "tiles/naip_2013_nc/ (2013)",
+  "where": "read by index.html, maplibre.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:tiles/naip_2014_nc/",
+  "kind": "data",
+  "name": "tiles/naip_2014_nc/ (2014)",
+  "where": "read by index.html, maplibre.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:tiles/naip_2015_nc/",
+  "kind": "data",
+  "name": "tiles/naip_2015_nc/ (2015)",
+  "where": "read by index.html, maplibre.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:tiles/naip_2017_nc/",
+  "kind": "data",
+  "name": "tiles/naip_2017_nc/ (2017)",
+  "where": "read by index.html, maplibre.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:tiles/naip_2019_nc/",
+  "kind": "data",
+  "name": "tiles/naip_2019_nc/ (2019)",
+  "where": "read by index.html, maplibre.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:tiles/naip_2021_nc/",
+  "kind": "data",
+  "name": "tiles/naip_2021_nc/ (2021)",
+  "where": "read by index.html, maplibre.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:tiles/naip_2023_cir/",
+  "kind": "data",
+  "name": "tiles/naip_2023_cir/ (2023 infrared)",
+  "where": "read by index.html, maplibre.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:tiles/naip_2023_nc/",
+  "kind": "data",
+  "name": "tiles/naip_2023_nc/ (2023)",
+  "where": "read by fields.html, index.html, maplibre.html, traces.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:tiles/naip_2025_cir/",
+  "kind": "data",
+  "name": "tiles/naip_2025_cir/ (2025 infrared)",
+  "where": "read by index.html, maplibre.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:tiles/naip_2025_nc/",
+  "kind": "data",
+  "name": "tiles/naip_2025_nc/ (2025)",
+  "where": "read by index.html, maplibre.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:tiles/photo_1930s/",
+  "kind": "data",
+  "name": "tiles/photo_1930s/ (1930s)",
+  "where": "read by index.html, maplibre.html, traces.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:tiles/photo_1950s/",
+  "kind": "data",
+  "name": "tiles/photo_1950s/ (1950s)",
+  "where": "read by index.html, maplibre.html, traces.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:tiles/photo_1960s/",
+  "kind": "data",
+  "name": "tiles/photo_1960s/ (1960s)",
+  "where": "read by index.html, maplibre.html, traces.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:tiles/photo_1970s/",
+  "kind": "data",
+  "name": "tiles/photo_1970s/ (1970s)",
+  "where": "read by index.html, maplibre.html, traces.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:tiles/soil_colour/",
+  "kind": "data",
+  "name": "tiles/soil_colour/ (Soil colors)",
+  "where": "read by index.html, maplibre.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:tiles/terrain/",
+  "kind": "data",
+  "name": "tiles/terrain/ (the shape of the land, for the hills)",
+  "where": "read by maplibre.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:tiles/topo_1906/",
+  "kind": "data",
+  "name": "tiles/topo_1906/ (1906 map)",
+  "where": "read by index.html, maplibre.html, traces.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:tiles/topo_1975/",
+  "kind": "data",
+  "name": "tiles/topo_1975/ (1975)",
+  "where": "read by index.html, maplibre.html, traces.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:tiles/topo_1981/",
+  "kind": "data",
+  "name": "tiles/topo_1981/ (1981 map)",
+  "where": "read by index.html, maplibre.html",
+  "seen": "static+runtime"
+ },
+ {
+  "id": "data:traces/*.jpg",
+  "kind": "data",
+  "name": "55 pictures of the discoveries",
+  "where": "read by traces.html",
+  "seen": "static+runtime"
+ }
+]

@@ -412,7 +412,7 @@
         failed: 'The crop colors did not load. The rest of this topic still works.',
         main: { label: 'See one field, year by year', do: { crops: FARMSTEAD } },
         more: [
-          { label: 'Crops across the farm', hint: 'Every mapped field, year by year', do: { tool: 'crops' } },
+          { label: 'Whole-farm acres', hint: 'How many acres of each crop, year by year', do: { tool: 'crops', wish: { whole: true } } },
           { label: 'Field records to print', hint: 'One page for each field', do: { href: 'fields.html' } },
           { label: 'Soil colors and names', hint: 'Choose a spot for its soil and corn rating', if: 'soil_colour', do: { view: 'soil' } },
           cover.length > 1 && { label: 'What grows there', hint: 'Land cover in ' + cover.join(' and '), if: 'soil_colour', do: { view: 'soil', cover: true } },

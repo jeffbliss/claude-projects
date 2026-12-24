@@ -25,8 +25,18 @@ const openPanel = (page, open) => page.evaluate((want) => {
   const b = document.getElementById('collapse');
   if (b && (b.getAttribute('aria-expanded') === 'true') !== want) b.click();
 }, open);
-const view = (id) => (page) => click(page, `#view-list button[data-id="${id}"]`);
-const tick = (id) => async (page) => { await page.waitForSelector('#' + id, { state: 'attached' }); await click(page, '#' + id); };
+// The views, the switches and the prints are in "Map tools and prints"; the less used views are under "More views and map details".
+const tools = async (page) => {
+  await page.evaluate(() => {
+    const pane = document.getElementById('tools-pane'), more = document.getElementById('more');
+    if (pane && pane.hidden) document.getElementById('tools-open').click();
+    if (more && more.getAttribute('aria-expanded') !== 'true') more.click();
+  });
+};
+const view = (id) => async (page) => { await tools(page); await click(page, `#view-list button[data-id="${id}"]`); };
+const tick = (id) => async (page) => { await tools(page); await page.waitForSelector('#' + id, { state: 'attached' }); await click(page, '#' + id); };
+const topic = (id) => (page) => click(page, `[data-topic="${id}"]`);
+const stop = (n) => async (page) => { await click(page, '#tour-start'); for (let i = 1; i < n; i++) { await page.waitForTimeout(250); await click(page, '#tour-next'); } };
 const tapMap = async (page) => {
   const [w, h] = [page.viewportSize().width, page.viewportSize().height];
   await page.mouse.click(w >= 700 ? w * 0.7 : w / 2, h * 0.55);
@@ -42,25 +52,32 @@ const nextCard = async (page) => { await settle(page); await click(page, '#tour-
 
 /** What the main map offers, read from the page. */
 async function discover(page) {
+  await tools(page);
   return page.evaluate(() => ({
+    topics: [...document.querySelectorAll('[data-topic]')].map((b) => b.dataset.topic),
+    stops: +(/of (\d+)/.exec((document.getElementById('tour-count') || {}).textContent || '') || [])[1] || 9,
     views: [...document.querySelectorAll('#view-list button')].filter((b) => !b.hidden).map((b) => [b.dataset.id, b.textContent.trim()]),
-    overlays: [...document.querySelectorAll('#controls input[type=checkbox]')].filter((c) => !c.checked && !c.closest('[hidden]')).map((c) => c.id),
+    overlays: [...document.querySelectorAll('#controls input[type=checkbox]')].filter((c) => !c.checked && !c.closest('label[hidden], div[hidden]:not(.pane)')).map((c) => c.id),
     pages: [...new Set([...document.querySelectorAll('a[href]')].map((a) => a.getAttribute('href')).filter((h) => /^[\w-]+\.html$/.test(h)))],
   }));
 }
 
-function plan({ views, overlays, pages }) {
+function plan({ views, overlays, pages, topics, stops }) {
   const list = [];
   const add = (name, sizes, ...steps) => { for (const s of sizes) list.push({ name: name + '_' + s, size: s, file: 'index.html', steps }); };
   const all = Object.keys(SIZES), big = ['laptop'];
-  list.push(...all.map((s) => ({ name: 'main_welcome_' + s, size: s, file: 'index.html', welcome: true, steps: [] })));
   add('main_start', all);
-  add('main_panel-open', ['phone', 'tablet', 'wide'], (p) => openPanel(p, true));
-  add('main_oldest-photo', all, setValue('slider', 'first'));
-  add('main_then-and-now', all, setValue('compare', 'last'));
-  add('main_tour', all, (p) => click(p, '#tour-start'));
+  add('main_panel-open', ['phone'], (p) => openPanel(p, true));
+  add('main_tools', all, (p) => openPanel(p, true), tools);
+  add('main_oldest-photo', all, tools, setValue('slider', 'first'));
+  add('main_then-and-now', all, tools, setValue('compare', 'last'));
+  for (let n = 1; n <= stops; n++) add('main_tour-stop-' + n, n === 1 || n === 5 ? all : big, stop(n));
+  for (const id of topics) add('main_topic-' + slug(id), all, (p) => openPanel(p, true), topic(id));
+  add('main_ride', all, (p) => openPanel(p, true), topic('woods'), settle, (p) => click(p, '#ride-toggle'));
+  add('main_field', ['laptop', 'tablet', 'wide'], topic('fields'), settle, (p) => click(p, '#topic-main'));
   add('main_facts', all, (p) => click(p, '#facts-start'));
   add('main_facts-second', big, (p) => click(p, '#facts-start'), nextCard);
+  add('main_stories', all, (p) => click(p, '#storms-start'));
   for (const [id, label] of views) {
     add('main_view-' + slug(id || label), big, view(id));
     if (/water/i.test(id)) add('main_view-' + slug(id) + '-tapped', ['laptop', 'phone'], view(id), settle, tapMap);
@@ -106,7 +123,8 @@ function inspect() {
   const seenAt = (px, py) => document.elementFromPoint(px, py);
   for (const e of controls) {
     const r = e.getBoundingClientRect(), css = getComputedStyle(e);
-    if (!r.width || !r.height || css.visibility === 'hidden') continue;
+    if (!r.width || !r.height || css.visibility === 'hidden' || (r.width <= 1 && r.height <= 1)) continue;
+    if (e.tagName !== 'SUMMARY' && e.closest('details:not([open])')) continue;      // folded away: a browser may still give it a size      // nothing, or words kept only for a screen reader
     if (css.display !== 'inline' && e.scrollWidth > e.clientWidth + 2 && e.tagName !== 'INPUT' && e.tagName !== 'SELECT') out.push('words cut off: ' + name(e));
     const box = scroller(e), x = r.x + r.width / 2, y = r.y + r.height / 2;
     if (box) {

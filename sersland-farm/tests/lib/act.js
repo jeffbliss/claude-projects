@@ -230,7 +230,7 @@ async function layers(page) {
       // The map with hills (MapLibre): each drawing is a source of the same name; the pictures are layers named picture-N and film-ID-N.
       const style = m.getStyle(), SHOWS = { track: 'track-line', parcels: 'parcel-line', sinks: 'sink-line', tornado: 'tornado-line', drops: 'drop-line', ring: 'ring-line' };
       for (const n of NAMES) {
-        const data = (style.sources[n] || {}).data, features = data && data.features ? data.features.length : 0;
+        const data = (style.sources[n] || {}).data, features = data && data.features ? data.features.length : data && (data.geometry || data.coordinates) ? 1 : 0;       // one shape alone counts too: the property lines are drawn as one
         let onScreen = false;
         try { onScreen = features > 0 && m.queryRenderedFeatures({ layers: n === 'sinks' ? ['sink-line', 'sink-old'] : [SHOWS[n]] }).length > 0; } catch (e) { /* the style is still loading */ }
         drawings[n] = { on: features > 0, features, onScreen };

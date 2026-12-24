@@ -147,6 +147,9 @@ a.button { display: inline-flex; align-items: center; justify-self: start; min-h
 
 /* ---- On the map ---- */
 #dock { position: fixed; z-index: 950; right: max(12px, env(safe-area-inset-right)); bottom: calc(var(--foot) + var(--credit) + 10px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+/* The box around the map's buttons is wider than the zoom buttons: its empty part lets a tap through to what lies beside them. */
+#dock { pointer-events: none; }
+#dock > * { pointer-events: auto; }
 /* "Show entire farm": on the 3D model (#home), and above the zoom buttons of the maps (#entire). */
 #home, #entire { display: flex; align-items: center; justify-content: center; gap: 8px; flex: none; min-height: 50px; padding: 4px 16px 4px 13px; border: 2px solid #fff; border-radius: 14px; background: var(--accent); color: var(--on-accent); font: 700 1.05rem/1.1 system-ui, sans-serif; cursor: pointer; box-shadow: 0 2px 12px rgba(0, 0, 0, .4); }
 #home svg { flex: none; }
@@ -279,6 +282,8 @@ a.button { display: inline-flex; align-items: center; justify-self: start; min-h
 .leaflet-container .leaflet-control-attribution { background: rgba(255, 255, 255, .85); color: #17211d; }
 .leaflet-container .leaflet-control-scale-line { background: rgba(255, 255, 255, .85); color: #17211d; }
 .leaflet-right .leaflet-control-scale { margin: 0 10px 4px; }
+/* The words of the scale bar are never cut short where the bar itself is. */
+.leaflet-container .leaflet-control-scale-line, .maplibregl-ctrl-scale { overflow: visible; white-space: nowrap; padding-left: 3px; padding-right: 3px; }
 .leaflet-popup-content { font-size: 1rem; line-height: 1.4; margin: 14px 44px 14px 16px; }
 .leaflet-container a.leaflet-popup-close-button { width: 44px; height: 44px; font-size: 24px; line-height: 44px; color: #17211d; }
 .leaflet-container:focus-visible { outline: none; }

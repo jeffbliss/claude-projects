@@ -1328,10 +1328,12 @@ async function otherPages(browser, st) {
   if (!opt.static) {
     const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     try {
-      if (part('flat')) await mainMap(browser, 'index.html', 'flat');
-      if (part('hills')) await mainMap(browser, 'maplibre.html', 'hills');
-      if (part('messages')) await messages(browser);
-      if (part('pages')) await otherPages(browser, st);
+      // A part that stops is said in the notes and the rest goes on: what it had met by then is kept.
+      const run = async (name, fn) => { if (!part(name)) return; trace('PART ' + name); try { await fn(); } catch (e) { note('STOPPED: the part "' + name + '" did not finish: ' + String(e.message || e).split('\n')[0]); process.exitCode = 3; } };
+      await run('flat', () => mainMap(browser, 'index.html', 'flat'));
+      await run('hills', () => mainMap(browser, 'maplibre.html', 'hills'));
+      await run('messages', () => messages(browser));
+      await run('pages', () => otherPages(browser, st));
     } finally { await browser.close(); }
     for (const [f, e] of Object.entries(seenData)) { const it = add('page', 'data', f, null, null); for (const p of e.pages) it.places.add('r:' + p); it.files = e.files.size; }
   }

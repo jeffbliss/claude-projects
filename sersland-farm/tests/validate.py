@@ -527,7 +527,7 @@ def _():
     ran, bad = [], []
     for p in sorted(glob.glob(path("tests", "*", "*test*.*")) + glob.glob(path("tests", "*", "run.*"))):
         tool = {".py": [sys.executable], ".js": ["node"], ".mjs": ["node"]}.get(os.path.splitext(p)[1])
-        if not tool or p.split(os.sep)[-2] in ("perf", "visual"): continue
+        if not tool or p.split(os.sep)[-2] in ("perf", "visual", "site"): continue      # these need the folder served, and are run by hand
         done = subprocess.run(tool + [p], cwd=ROOT, capture_output=True, text=True, timeout=600)
         ran.append(os.path.relpath(p, ROOT))
         if done.returncode: bad.append("%s exited with %d: %s" % (ran[-1], done.returncode, (done.stdout + done.stderr).strip()[-400:]))

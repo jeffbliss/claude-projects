@@ -866,6 +866,7 @@
       const from = document.activeElement;
       if (tour && opened && opened.stop && !thing.stop) {           // the tour waits
         tour.held = true;
+        tour.heldPlace = tour.moved ? host.keep() : null;       // where the reader had moved the map to at this stop
         sizes.unobserve(opened.element);
         $('tour').hidden = true;
         host.popup(null);
@@ -895,7 +896,9 @@
         opened = tourThing();
         sizes.observe(opened.element);
         $('tour').hidden = false;
+        const place = tour.heldPlace;
         showStop(tour.step, tour.pic, true);
+        if (place) { away(); place(); tour.moved = true; }
         setPane();
         if (was.pushed) retreat();
         const same = [...$('tour-acts').children].find((b) => returnTo && b.textContent === returnTo.textContent);
@@ -1033,7 +1036,7 @@
     function snapshot() {
       const c = host.center(), f = document.activeElement;
       return stamp({ detail: opened && !opened.stop && opened.detail ? opened.detail() : null, look: lookNow(), own: tour ? tour.before : null,
-        at: awayFromMe(c) ? [+c.lat.toFixed(6), +c.lon.toFixed(6), +zoomOf(c).toFixed(3)] : null, overview: !!overview, menu: menuWish, scroll: $('controls').scrollTop, focus: f && f.id ? f.id : null });
+        at: awayFromMe(c) ? [+c.lat.toFixed(6), +c.lon.toFixed(6), +zoomOf(c).toFixed(3)] : null, overview: !!overview, menu: menuWish, scroll: $('controls').scrollTop, focus: f && f.id ? f.id : f && f.closest && f.closest('[id]') && /^(A|BUTTON|SUMMARY)$/.test(f.tagName) ? [f.closest('[id]').id, f.textContent.trim().slice(0, 80)] : null });
     }
     const save = () => { try { history.replaceState(snapshot(), ''); } catch (e) { /* nothing to come back to, then */ } };
     addEventListener('pagehide', save);
@@ -1264,6 +1267,8 @@
     }
     function showStop(i, k = 0, quick, silent) {
       const c = farm.tour[i], t = tour, last = i === farm.tour.length - 1;
+      t.moved = false;
+      t.heldPlace = null;
       $('tour-next').onclick = () => (tour.step + 1 >= farm.tour.length ? endTour() : showStop(tour.step + 1));
       $('tour-back').onclick = () => { showStop(tour.step - 1); if (!tour.step) $('tour-next').focus(); };
       $('tour-picks').hidden = true;
@@ -1516,7 +1521,7 @@
     // "Show entire farm", the opening and "Start over" all use one view: the closest that shows every parcel outline clear, by 12 px, of the
     // menu, the buttons, the Key, the credits and anything open along the bottom (fit.js). Nothing but the outlines decides it.
     function farmView() {
-      return outlines && window.FarmFit ? FarmFit.frame(outlines, { width: innerWidth, height: innerHeight, gap: 12, keepOut: lying() }) : null;
+      return outlines && window.FarmFit ? FarmFit.frame(outlines, { width: innerWidth, height: innerHeight, gap: 13, keepOut: lying() }) : null;
     }
     // A box a component or a card wants seen (a field, say): as close as it can be shown clear of everything, with a little air around it.
     function showBox(box, quick) {
@@ -1557,15 +1562,45 @@
       const c = host.center();
       return Math.abs(Math.log(c.scale / overview.scale)) < 0.05 && distance({ type: 'Point', coordinates: [c.lon, c.lat] }, overview.lat, overview.lon) < 20 * c.scale;
     }
+    let touched = false;
+    for (const type of ['pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(type, () => { touched = true; }, { capture: true, passive: true, once: true });
+    // A slider answers a touch at once, so a finger that only lands on one while scrolling the menu would change it. Its answer is held
+    // back until the finger shows which way it is going: along the slider moves it, across it (or a scroll the browser takes over) does not.
+    let held = null;
+    const relay = (input) => { for (const type of ['input', 'change']) input.dispatchEvent(new Event(type, { bubbles: true })); };
+    addEventListener('touchstart', (e) => {
+      const r = e.touches.length === 1 && e.target.closest && e.target.closest('input[type=range]');
+      held = r ? { input: r, value: r.value, x: e.touches[0].clientX, y: e.touches[0].clientY, way: null, waits: false } : null;
+    }, { capture: true, passive: true });
+    addEventListener('touchmove', (e) => {
+      if (!held || held.way) return;
+      const dx = Math.abs(e.touches[0].clientX - held.x), dy = Math.abs(e.touches[0].clientY - held.y);
+      if (dx < 6 && dy < 6) return;
+      held.way = dx >= dy ? 'along' : 'across';
+      if (held.way === 'across') held.input.value = held.value;
+      else if (held.waits) { const h = held; h.waits = false; relay(h.input); }
+    }, { capture: true, passive: true });
+    for (const type of ['touchend', 'touchcancel']) addEventListener(type, () => {
+      const h = held;
+      held = null;
+      if (!h) return;
+      if (h.way === 'across' || (type === 'touchcancel' && !h.way)) h.input.value = h.value;
+      else if (h.waits) relay(h.input);                          // a tap on the slider, or a drag along it
+    }, { capture: true, passive: true });
+    for (const type of ['input', 'change']) addEventListener(type, (e) => {
+      if (!held || e.target !== held.input || !e.isTrusted || held.way === 'along') return;
+      e.stopImmediatePropagation();
+      if (held.way === 'across') held.input.value = held.value; else held.waits = true;
+    }, true);
     again = (now) => {
       if (!started) return;
       if (aim) { clearTimeout(refit); refit = setTimeout(() => { refit = null; if (aim) showBox(aim); }, 300); return; }
       if (!refit && !atOverview()) return;
       clearTimeout(refit);
-      if (now) return home(true);
+      if (now || !touched) return home(true);              // nothing moves by itself while the page is still settling
       refit = setTimeout(() => { refit = null; home(); }, 300);
     };
-    const moved = () => { aim = null; if (overview === 'coming') { clearTimeout(arriving); overview = null; } };
+    const moved = () => { aim = null; if (tour) tour.moved = true; if (overview === 'coming') { clearTimeout(arriving); overview = null; } };
     for (const id of ['map', 'zoom-in', 'zoom-out']) for (const type of ['pointerdown', 'wheel']) $(id).addEventListener(type, moved, { passive: true });
     addEventListener('resize', () => again());
     // "Show entire farm" only moves the map: the picture, a comparison and every switch stay as they are.
@@ -1797,7 +1832,9 @@
         if (st.overview) home(true);
         else if (Array.isArray(st.at) && st.at.length === 3 && st.at.every(Number.isFinite) && inBox(limit, st.at)) { away(); host.fly(st.at.slice(0, 2), st.at[2], ZERO, { animate: false, exact: true }); }
         $('controls').scrollTop = +st.scroll || 0;
-        const f = typeof st.focus === 'string' && document.getElementById(st.focus);
+        const box = Array.isArray(st.focus) && document.getElementById(String(st.focus[0]));
+        let f = typeof st.focus === 'string' ? document.getElementById(st.focus) : box ? [...box.querySelectorAll('a, button, summary')].find((e) => e.textContent.trim().slice(0, 80) === st.focus[1]) : null;
+        if (!(f && f.getClientRects().length)) f = tour && !tour.held ? $('tour-next') : null;
         if (f && f.getClientRects().length) f.focus({ preventScroll: true });
       } else if (to && to.topic === 'fields' && /^[a-z0-9-]{1,60}$/.test(from.get('near') || '')) nearby(from.get('near'));
     } finally { applying = false; }
@@ -1853,7 +1890,11 @@
       stage.credit(data.credit);
       stage.onTap((lat, lon) => { crops.tap(lat, lon); return true; });
       crops.open(sure(wish));
-      return { element: crops.element, wish: (w) => { const q = sure(w); if (q.field) crops.select(q.field); }, position: () => crops.position(),
+      return { element: crops.element, wish: (w) => {
+        const q = sure(w), more = crops.element.querySelector('.fk-more');
+        if (q.field) crops.select(q.field);
+        else if (w && w.whole && more) { if (more.getAttribute('aria-expanded') !== 'true') more.click(); more.focus({ preventScroll: true }); }       // the acres of each crop over the whole farm
+      }, position: () => crops.position(),
         up() { if (!crops.position().field) return false; crops.select(null); return true; },
         close() { stage.image('fields', null); crops.close(); crops.destroy(); } };
     },
