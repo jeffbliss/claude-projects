@@ -20,12 +20,12 @@
  "source": "Iowa Geographic Map Server, Iowa State University GIS Facility (USDA NAIP)",
  "bounds": [
   [
-   43.229195113965005,
-   -91.68640136718751
+   43.22519255488632,
+   -91.69189453125001
   ],
   [
-   43.257205668363184,
-   -91.64794921875001
+   43.27720532212024,
+   -91.6424560546875
   ]
  ],
  "track": [
@@ -48,9 +48,9 @@
    "maxZoom": 17,
    "minZoom": 13,
    "via": "usda",
-   "tiles": 267,
-   "bytes": 4463792,
-   "flown": "2025-09-08"
+   "flown": "2025-09-08",
+   "tiles": 638,
+   "bytes": 11260160
   },
   {
    "id": "naip_2025_cir",
@@ -60,9 +60,9 @@
    "maxZoom": 17,
    "minZoom": 13,
    "via": "usda",
-   "tiles": 267,
-   "bytes": 5251662,
-   "flown": "2025-09-08"
+   "flown": "2025-09-08",
+   "tiles": 638,
+   "bytes": 13363994
   },
   {
    "id": "naip_2023_nc",
@@ -72,9 +72,9 @@
    "maxZoom": 18,
    "minZoom": 13,
    "via": "geoplatform",
-   "tiles": 1051,
-   "bytes": 34658380,
-   "flown": "2023-08-30"
+   "flown": "2023-08-30",
+   "tiles": 2510,
+   "bytes": 86812110
   },
   {
    "id": "naip_2023_cir",
@@ -84,9 +84,9 @@
    "maxZoom": 18,
    "minZoom": 13,
    "via": "geoplatform",
-   "tiles": 1051,
-   "bytes": 28667414,
-   "flown": "2023-08-30"
+   "flown": "2023-08-30",
+   "tiles": 2510,
+   "bytes": 73029176
   },
   {
    "id": "naip_2021_nc",
@@ -96,9 +96,9 @@
    "maxZoom": 17,
    "minZoom": 13,
    "via": "geoplatform",
-   "tiles": 267,
-   "bytes": 5842294,
-   "flown": "2021-08-22"
+   "flown": "2021-08-22",
+   "tiles": 638,
+   "bytes": 14342732
   },
   {
    "id": "naip_2019_nc",
@@ -108,9 +108,9 @@
    "maxZoom": 17,
    "minZoom": 13,
    "via": "geoplatform",
-   "tiles": 267,
-   "bytes": 5339050,
-   "flown": "2019-09"
+   "flown": "2019-09",
+   "tiles": 638,
+   "bytes": 13445348
   },
   {
    "id": "naip_2017_nc",
@@ -121,8 +121,8 @@
    "minZoom": 13,
    "via": "geoplatform",
    "flown": "2017-08-12",
-   "tiles": 71,
-   "bytes": 2927906
+   "tiles": 170,
+   "bytes": 7125452
   },
   {
    "id": "naip_2015_nc",
@@ -132,9 +132,9 @@
    "maxZoom": 16,
    "minZoom": 13,
    "via": "geoplatform",
-   "tiles": 71,
-   "bytes": 2350590,
-   "flown": "2015-09"
+   "flown": "2015-09",
+   "tiles": 170,
+   "bytes": 6042704
   },
   {
    "id": "naip_2014_nc",
@@ -145,8 +145,8 @@
    "minZoom": 13,
    "via": "geoplatform",
    "flown": "2014-09",
-   "tiles": 71,
-   "bytes": 2216316
+   "tiles": 170,
+   "bytes": 5522920
   },
   {
    "id": "naip_2013_nc",
@@ -157,8 +157,8 @@
    "minZoom": 13,
    "via": "geoplatform",
    "flown": "2013-07-11",
-   "tiles": 71,
-   "bytes": 1990920
+   "tiles": 170,
+   "bytes": 5235400
   },
   {
    "id": "naip_2011_nc",
@@ -169,8 +169,8 @@
    "minZoom": 13,
    "via": "geoplatform",
    "flown": "2011-07-01",
-   "tiles": 71,
-   "bytes": 2061454
+   "tiles": 170,
+   "bytes": 5096184
   },
   {
    "id": "naip_2010_nc",
@@ -180,9 +180,9 @@
    "maxZoom": 16,
    "minZoom": 13,
    "via": "geoplatform",
-   "tiles": 71,
-   "bytes": 1987824,
-   "flown": "2010-09-10"
+   "flown": "2010-09-10",
+   "tiles": 170,
+   "bytes": 5000138
   },
   {
    "id": "naip_2009_nc",
@@ -193,8 +193,8 @@
    "minZoom": 13,
    "via": "geoplatform",
    "flown": "2009-09-17",
-   "tiles": 71,
-   "bytes": 971806
+   "tiles": 170,
+   "bytes": 2484736
   },
   {
    "id": "naip_2008_nc",
@@ -205,8 +205,8 @@
    "minZoom": 13,
    "via": "geoplatform",
    "flown": "2008-08-15",
-   "tiles": 71,
-   "bytes": 1724296
+   "tiles": 170,
+   "bytes": 4425054
   },
   {
    "id": "photo_1970s",
@@ -217,8 +217,8 @@
    "minZoom": 13,
    "via": "iowadnr",
    "flown": null,
-   "tiles": 71,
-   "bytes": 2104824
+   "tiles": 170,
+   "bytes": 4939020
   },
   {
    "id": "photo_1960s",
@@ -229,8 +229,8 @@
    "minZoom": 13,
    "via": "iowadnr",
    "flown": null,
-   "tiles": 71,
-   "bytes": 1830668
+   "tiles": 170,
+   "bytes": 3870500
   },
   {
    "id": "photo_1950s",
@@ -241,8 +241,8 @@
    "minZoom": 13,
    "via": "iowadnr",
    "flown": null,
-   "tiles": 71,
-   "bytes": 1796804
+   "tiles": 170,
+   "bytes": 4824526
   },
   {
    "id": "photo_1930s",
@@ -253,20 +253,8 @@
    "minZoom": 13,
    "via": "iowadnr",
    "flown": null,
-   "tiles": 71,
-   "bytes": 1704518
-  },
-  {
-   "id": "lidar_trails_50cm",
-   "label": "Trail relief 50 cm",
-   "kind": "trails50",
-   "year": 2020,
-   "maxZoom": 18,
-   "minZoom": 13,
-   "via": "usgs",
-   "groundPerM2": 3.86,
-   "tiles": 1051,
-   "bytes": 16690996
+   "tiles": 170,
+   "bytes": 3949586
   },
   {
    "id": "topo_1981",
@@ -276,8 +264,8 @@
    "maxZoom": 16,
    "minZoom": 13,
    "via": "usgs",
-   "tiles": 71,
-   "bytes": 1178268
+   "tiles": 170,
+   "bytes": 2842376
   },
   {
    "id": "topo_1906",
@@ -287,8 +275,20 @@
    "maxZoom": 16,
    "minZoom": 13,
    "via": "usgs",
-   "tiles": 71,
-   "bytes": 743262
+   "tiles": 170,
+   "bytes": 1848170
+  },
+  {
+   "id": "lidar_trails_50cm",
+   "label": "Trail relief 50 cm",
+   "kind": "trails50",
+   "year": 2020,
+   "maxZoom": 18,
+   "minZoom": 13,
+   "via": "usgs",
+   "groundPerM2": 3.66,
+   "tiles": 2510,
+   "bytes": 41955214
   },
   {
    "id": "lidar_ground",
@@ -298,8 +298,8 @@
    "maxZoom": 17,
    "minZoom": 13,
    "via": "geotree",
-   "tiles": 267,
-   "bytes": 2481482
+   "tiles": 638,
+   "bytes": 6426220
   },
   {
    "id": "lidar_surface",
@@ -309,8 +309,8 @@
    "maxZoom": 17,
    "minZoom": 13,
    "via": "geotree",
-   "tiles": 267,
-   "bytes": 6458836
+   "tiles": 638,
+   "bytes": 16726424
   },
   {
    "id": "lidar_canopy",
@@ -320,8 +320,8 @@
    "maxZoom": 17,
    "minZoom": 13,
    "via": "geotree",
-   "tiles": 267,
-   "bytes": 3547288
+   "tiles": 638,
+   "bytes": 8836390
   },
   {
    "id": "lidar_trails",
@@ -331,8 +331,8 @@
    "maxZoom": 17,
    "minZoom": 13,
    "via": "geotree",
-   "tiles": 267,
-   "bytes": 4904298
+   "tiles": 638,
+   "bytes": 12397472
   }
  ]
 }

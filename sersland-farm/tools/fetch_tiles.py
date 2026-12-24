@@ -81,6 +81,18 @@ def track_extent():
     pts = [(float(a), float(b)) for a, b in re.findall(r'lat="([-\d.]+)" lon="([-\d.]+)"', text)]
     lats = [p[0] for p in pts]
     lons = [p[1] for p in pts]
+    track = (min(lats), min(lons), max(lats), max(lons))
+    # The pictures cover the trail and every parcel outline in data/parcels.geojson.
+    parcels = os.path.join(ROOT, "data", "parcels.geojson")
+    if os.path.exists(parcels):
+        def walk(c):
+            if isinstance(c[0], (int, float)):
+                lons.append(c[0]); lats.append(c[1])
+            else:
+                for i in c:
+                    walk(i)
+        for f in json.load(open(parcels))["features"]:
+            walk(f["geometry"]["coordinates"])
     mid = math.radians((min(lats) + max(lats)) / 2)
     pad = MARGIN_M / math.cos(mid)          # mercator metres for MARGIN_M on the ground
     x0, y0 = merc(min(lats), min(lons))
@@ -90,7 +102,7 @@ def track_extent():
     tx1 = int((x1 + pad + ORIGIN) // s)
     ty0 = int((ORIGIN - (y1 + pad)) // s)
     ty1 = int((ORIGIN - (y0 - pad)) // s)
-    return tx0, ty0, tx1, ty1, (min(lats), min(lons), max(lats), max(lons))
+    return tx0, ty0, tx1, ty1, track
 
 
 def http_image(url, timeout=120):

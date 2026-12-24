@@ -94,8 +94,9 @@ def main():
     my = north - (np.arange(H) + 0.5) * step
     lon = np.degrees(mx / ft.R)
     lat = np.degrees(2 * np.arctan(np.exp(my / ft.R)) - math.pi / 2)
-    E, N = utm15(*np.meshgrid(lon, lat))
-    box = (E.min() - 5, N.min() - 5, E.max() + 5, N.max() + 5)
+    # The corners are enough to size the elevation window; the full grid of coordinates is made a band at a time.
+    ex, ey = utm15(np.array([lon[0], lon[-1], lon[0], lon[-1]]), np.array([lat[0], lat[0], lat[-1], lat[-1]]))
+    box = (ex.min() - 5, ey.min() - 5, ex.max() + 5, ey.max() + 5)
     print("UTM box %.0f %.0f %.0f %.0f" % box, flush=True)
 
     cache = os.path.join(sys.argv[1], "geotree.npz") if len(sys.argv) > 1 else None
@@ -111,22 +112,32 @@ def main():
     dem = np.where(np.isnan(dem), np.nanmedian(dem), dem)
     dsm = np.where(np.isnan(dsm), dem, dsm)
 
-    layers = {}
-    ground = sample(hillshade(dem), gx, gy, E, N)
-    layers["lidar_ground"] = Image.fromarray((np.clip(ground * 1.15, 0, 1) * 255).astype(np.uint8)).convert("RGB")
-    surface = sample(hillshade(dsm), gx, gy, E, N)
-    layers["lidar_surface"] = Image.fromarray((np.clip(surface * 1.15, 0, 1) * 255).astype(np.uint8)).convert("RGB")
+    def onto_tiles(grid):
+        """Resample a UTM grid onto the tile grid, a band of rows at a time to stay within memory."""
+        out = np.zeros((H, W), np.float32)
+        for r0 in range(0, H, 1024):
+            E, N = utm15(*np.meshgrid(lon, lat[r0:r0 + 1024]))
+            out[r0:r0 + 1024] = sample(grid, gx, gy, E, N)
+        return out
 
-    height = sample(np.clip(dsm - dem, 0, 60), gx, gy, E, N)
-    base = (0.35 + 0.65 * np.clip(ground * 1.15, 0, 1))[..., None] * np.array([236, 232, 222], dtype=np.float32)
-    colour = np.stack([np.interp(height, RAMP[:, 0], RAMP[:, k]) for k in (1, 2, 3)], axis=-1)
-    colour *= (0.55 + 0.45 * np.clip(surface * 1.15, 0, 1))[..., None]
-    mix = np.clip((height - 1.0) / 1.5, 0, 1)[..., None]
-    layers["lidar_canopy"] = Image.fromarray((base * (1 - mix) + colour * mix).astype(np.uint8))
+    def rgb(grid3):
+        return Image.fromarray(np.stack([onto_tiles(grid3[..., k]) for k in range(3)], axis=-1).clip(0, 255).astype(np.uint8))
 
-    relief = trail_relief(dem, 1.0)
-    layers["lidar_trails"] = Image.fromarray(np.stack(
-        [sample(relief[..., k], gx, gy, E, N) for k in range(3)], axis=-1).astype(np.uint8))
+    def layers():
+        ground = np.clip(hillshade(dem) * 1.15, 0, 1).astype(np.float32)
+        yield "lidar_ground", Image.fromarray((onto_tiles(ground) * 255).astype(np.uint8)).convert("RGB")
+        surface = np.clip(hillshade(dsm) * 1.15, 0, 1).astype(np.float32)
+        yield "lidar_surface", Image.fromarray((onto_tiles(surface) * 255).astype(np.uint8)).convert("RGB")
+        height = np.clip(dsm - dem, 0, 60)
+        base = (0.35 + 0.65 * ground)[..., None] * np.array([236, 232, 222], dtype=np.float32)
+        colour = np.stack([np.interp(height, RAMP[:, 0], RAMP[:, k]) for k in (1, 2, 3)], axis=-1).astype(np.float32)
+        colour *= (0.55 + 0.45 * surface)[..., None]
+        mix = np.clip((height - 1.0) / 1.5, 0, 1)[..., None]
+        canopy = base * (1 - mix) + colour * mix
+        del base, colour, mix, ground, surface, height
+        yield "lidar_canopy", rgb(canopy)
+        del canopy
+        yield "lidar_trails", rgb(trail_relief(dem, 1.0))
 
     info = {
         "lidar_trails": ("Trail relief", "trails"),
@@ -137,7 +148,7 @@ def main():
     path = os.path.join(ft.ROOT, "tiles", "layers.json")
     meta = json.load(open(path))
     meta["layers"] = [l for l in meta["layers"] if l["id"] not in info]
-    for lid, img in layers.items():
+    for lid, img in layers():
         stats = ft.cut_pyramid(img, lid, TOP_Z, X0, Y0)
         print("  %s: %d tiles, %.1f MB" % (lid, stats["tiles"], stats["bytes"] / 1e6), flush=True)
         meta["layers"].append({"id": lid, "label": info[lid][0], "kind": info[lid][1], "year": 2020,
