@@ -1,0 +1,37 @@
+{
+ "grid": 640,
+ "base": 250.0,
+ "unit": 0.01,
+ "bounds": [
+  [
+   43.229195113965005,
+   -91.68640136718751
+  ],
+  [
+   43.257205668363184,
+   -91.64794921875001
+  ]
+ ],
+ "widthMetres": 3118.120738424921,
+ "heightMetres": 3118.120738424921,
+ "low": 287.442138671875,
+ "high": 376.27392578125,
+ "drapes": [
+  {
+   "id": "naip_2023_nc",
+   "label": "Photo, 2023"
+  },
+  {
+   "id": "naip_2025_nc",
+   "label": "Photo, 2025"
+  },
+  {
+   "id": "lidar_canopy",
+   "label": "Tree height"
+  },
+  {
+   "id": "lidar_trails",
+   "label": "Trail finder"
+  }
+ ]
+}

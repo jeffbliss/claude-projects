@@ -5,7 +5,7 @@ Source: Iowa Geographic Map Server (Iowa State University GIS Facility),
 https://ortho.gis.iastate.edu/ - free NAIP and other orthophotos.
 
 Usage:
-    python3 tools/fetch_tiles.py CACHE_DIR [--wait] [--only naip_2025_nc,...] [--source geoplatform|usda]
+    python3 tools/fetch_tiles.py CACHE_DIR [--wait] [--only naip_2025_nc,...] [--source geoplatform|usda|iowadnr] [--backdrop]
 
 Reads  sersland-farm.gpx
 Writes tiles/<layer>/<z>/<x>/<y>.webp and tiles/layers.json
@@ -29,7 +29,9 @@ BLOCK = 4            # tiles per side in one download (2048 px)
 BASE_Z = 16          # every layer covers the same whole tiles at this zoom
 MIN_Z = 13           # smallest overview zoom written
 # Flight date of the photo over the farm, from each service's catalog (quarter quad 4309143 SE).
-FLOWN = {2025: "2025-09-08", 2023: "2023-08-30", 2019: "2019-09-24", 2015: "2015-09-30", 2010: "2010-09-10"}
+FLOWN = {2025: "2025-09-08", 2023: "2023-08-30", 2019: "2019-09-24", 2017: "2017-08-12", 2015: "2015-09-30",
+         2014: "2014-09-07", 2013: "2013-07-11", 2011: "2011-07-01", 2010: "2010-09-10", 2009: "2009-09-17",
+         2008: "2008-08-15"}
 MARGIN_M = 120       # ground margin around the track
 QUALITY = 82
 
@@ -42,8 +44,19 @@ LAYERS = [
     ("naip_2023_cir", "2023 infrared", "cir", 2023, 18),
     ("naip_2021_nc", "2021", "nc", 2021, 17),
     ("naip_2019_nc", "2019", "nc", 2019, 17),
+    ("naip_2017_nc", "2017", "nc", 2017, 16),
     ("naip_2015_nc", "2015", "nc", 2015, 16),
+    ("naip_2014_nc", "2014", "nc", 2014, 16),
+    ("naip_2013_nc", "2013", "nc", 2013, 16),
+    ("naip_2011_nc", "2011", "nc", 2011, 16),
     ("naip_2010_nc", "2010", "nc", 2010, 16),
+    ("naip_2009_nc", "2009", "nc", 2009, 16),
+    ("naip_2008_nc", "2008", "nc", 2008, 16),
+    # Black-and-white county mosaics from Iowa DNR; the year is a stand-in for sorting, the label is what is shown.
+    ("photo_1970s", "1970s", "bw", 1975, 16),
+    ("photo_1960s", "1960s", "bw", 1965, 16),
+    ("photo_1950s", "1950s", "bw", 1955, 16),
+    ("photo_1930s", "1930s", "bw", 1935, 16),
     ("naip_2004_nc", "2004", "nc", 2004, 16),
 ]
 
@@ -91,11 +104,16 @@ def http_image(url, timeout=120):
 GEOPLATFORM = "https://imagery.geoplatform.gov/iipp/rest/services/NAIP/NAIP%s_CONUS/ImageServer/exportImage?"
 # USDA's own service: a single mosaic of the newest NAIP per state (2025 for Iowa).
 USDA = "https://apps.geo.fpac.usda.gov/geo-imagery/rest/services/naip/conus_naip/ImageServer/exportImage?"
+# Iowa DNR: statewide black-and-white mosaics of the 1930s, 1950s, 1960s and 1970s.
+IOWADNR = "https://programs.iowadnr.gov/geospatial/rest/services/reference/imagery%sx/MapServer/export?"
 SOURCE = "iastate"   # or "geoplatform" (federal copy of NAIP, 2004-2023) or "usda" (newest year only)
 
 
 def export_urls(layer, bbox, px):
     b = ",".join("%.3f" % v for v in bbox)
+    if SOURCE == "iowadnr":
+        return [("iowadnr", IOWADNR % layer.split("_")[1][:4] + urllib.parse.urlencode({
+            "bbox": b, "bboxSR": 3857, "imageSR": 3857, "size": "%d,%d" % (px, px), "format": "png24", "f": "image"}))]
     if SOURCE in ("geoplatform", "usda"):
         _, year, kind = layer.split("_")
         base = USDA if SOURCE == "usda" else GEOPLATFORM % year
@@ -153,17 +171,16 @@ def cut_pyramid(mosaic, layer, top_z, x0, y0):
     count = size = 0
     z = top_z
     while z >= MIN_Z:
-        if z < BASE_Z:
-            # Below BASE_Z the area no longer fills whole tiles: pad to the tile grid with transparency.
-            nx0, ny0 = x0 // 2, y0 // 2
-            ox, oy = (x0 - nx0 * 2) * TILE, (y0 - ny0 * 2) * TILE
-            w2 = -(-(ox + mosaic.width) // (2 * TILE)) * 2 * TILE
-            h2 = -(-(oy + mosaic.height) // (2 * TILE)) * 2 * TILE
-            padded = Image.new("RGBA", (w2, h2), (0, 0, 0, 0))
-            padded.paste(mosaic, (ox, oy))
-            mosaic = padded.resize((w2 // 2, h2 // 2), Image.LANCZOS)
-            x0, y0 = nx0, ny0
-        elif z < top_z:
+        if z < top_z:
+            if x0 % 2 or y0 % 2 or mosaic.width % (2 * TILE) or mosaic.height % (2 * TILE):
+                # The area no longer fills whole tiles: pad to the tile grid with transparency.
+                nx0, ny0 = x0 // 2, y0 // 2
+                ox, oy = (x0 - nx0 * 2) * TILE, (y0 - ny0 * 2) * TILE
+                w2 = -(-(ox + mosaic.width) // (2 * TILE)) * 2 * TILE
+                h2 = -(-(oy + mosaic.height) // (2 * TILE)) * 2 * TILE
+                padded = Image.new("RGBA", (w2, h2), (0, 0, 0, 0))
+                padded.paste(mosaic, (ox, oy))
+                mosaic = padded
             mosaic = mosaic.resize((mosaic.width // 2, mosaic.height // 2), Image.LANCZOS)
             x0, y0 = x0 // 2, y0 // 2
         for i in range(mosaic.width // TILE):
@@ -222,6 +239,43 @@ def build_layer(layer, top_z, ext, cache):
     return {"tiles": count, "bytes": size}
 
 
+BACKDROP_Z = 15       # 1.7 m per pixel
+BACKDROP_PAD = 10     # BASE_Z tiles of surrounding country on each side
+BACKDROP_MIN_Z = 11
+
+
+def build_backdrop(cache):
+    """A wide, coarse copy of the 2023 photo so the farm does not float in black."""
+    global MIN_Z
+    tx0, ty0, tx1, ty1, _ = track_extent()
+    f = 1 << (BASE_Z - BACKDROP_Z)
+    X0 = ((tx0 - BACKDROP_PAD) // f) // BLOCK * BLOCK
+    Y0 = ((ty0 - BACKDROP_PAD) // f) // BLOCK * BLOCK
+    X1 = -(-((tx1 + BACKDROP_PAD) // f + 1) // BLOCK) * BLOCK
+    Y1 = -(-((ty1 + BACKDROP_PAD) // f + 1) // BLOCK) * BLOCK
+    raw = os.path.join(cache, "backdrop")
+    os.makedirs(raw, exist_ok=True)
+    mosaic = Image.new("RGB", ((X1 - X0) * TILE, (Y1 - Y0) * TILE))
+    for bx in range(X0, X1, BLOCK):
+        for by in range(Y0, Y1, BLOCK):
+            path = os.path.join(raw, "%d_%d.png" % (bx, by))
+            if not os.path.exists(path):
+                w, s, _, _ = tile_bounds(BACKDROP_Z, bx, by + BLOCK - 1)
+                _, _, e, n = tile_bounds(BACKDROP_Z, bx + BLOCK - 1, by)
+                fetch_block("naip_2023_nc", (w, s, e, n), BLOCK * TILE).save(path, "PNG", compress_level=1)
+            with Image.open(path) as im:
+                mosaic.paste(im, ((bx - X0) * TILE, (by - Y0) * TILE))
+    keep, MIN_Z = MIN_Z, BACKDROP_MIN_Z
+    info = cut_pyramid(mosaic, "backdrop", BACKDROP_Z, X0, Y0)
+    MIN_Z = keep
+    w, s, _, _ = tile_bounds(BACKDROP_Z, X0, Y1 - 1)
+    _, _, e, n = tile_bounds(BACKDROP_Z, X1 - 1, Y0)
+    ll = lambda x, y: (math.degrees(2 * math.atan(math.exp(y / R)) - math.pi / 2), math.degrees(x / R))
+    print("  backdrop: %d tiles, %.1f MB" % (info["tiles"], info["bytes"] / 1e6), flush=True)
+    return {"id": "backdrop", "maxZoom": BACKDROP_Z, "minZoom": BACKDROP_MIN_Z, "via": METHOD.get("naip_2023_nc"),
+            "bounds": [list(ll(w, s)), list(ll(e, n))], **info}
+
+
 def main():
     args = sys.argv[1:]
     cache = args[0]
@@ -269,12 +323,17 @@ def main():
             have[lid] = {"id": lid, "label": label, "kind": kind, "year": year,
                          "maxZoom": top_z, "minZoom": MIN_Z,
                          "via": METHOD.get(lid), "flown": FLOWN.get(year), **info}
+    backdrop = meta.get("backdrop")
+    if "--backdrop" in args:
+        backdrop = build_backdrop(cache)
     meta = {
+        "backdrop": backdrop,
         "source": "Iowa Geographic Map Server, Iowa State University GIS Facility (USDA NAIP)",
         "bounds": [[south, west], [north, east]],
         "track": [[track[0], track[1]], [track[2], track[3]]],
         "tileSize": TILE,
-        "layers": [have[l[0]] for l in LAYERS if l[0] in have],
+        "layers": [have[l[0]] for l in LAYERS if l[0] in have]
+                  + [l for l in meta["layers"] if l["id"].startswith("lidar_")],
     }
     os.makedirs(os.path.dirname(meta_path), exist_ok=True)
     json.dump(meta, open(meta_path, "w"), indent=1)
